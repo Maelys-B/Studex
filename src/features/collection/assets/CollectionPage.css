@@ -48,9 +48,9 @@ html:has(.collection-page)::-webkit-scrollbar {
     max-width: 100%;
     margin: 0 auto 40px;
     padding: 10px 14px 10px 26px;
-    border: 1px solid rgba(120, 190, 255, 0.5);
+    border: 1px solid rgba(255, 190, 150, 0.5);
     border-radius: 999px;
-    background: linear-gradient(180deg, #2b2a8c, #191a66);
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     font-family: 'Nunito', sans-serif;
 }
@@ -68,9 +68,9 @@ html:has(.collection-page)::-webkit-scrollbar {
     appearance: none;
     min-width: 11em;
     padding: 0.45em 2.4em 0.45em 1.1em;
-    border: 1px solid rgba(120, 190, 255, 0.6);
+    border: 1px solid rgba(255, 190, 150, 0.6);
     border-radius: 999px;
-    background: #12144a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.9em center / 1em;
+    background: var(--ink-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.9em center / 1em;
     color: #fff;
     font-weight: 700;
     cursor: pointer;
@@ -82,11 +82,11 @@ html:has(.collection-page)::-webkit-scrollbar {
     outline: none;
     border-color: #fff;
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312144a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.9em center / 1em;
-    color: #12144a;
+    color: var(--ink-deep);
 }
 
 .collection-page__filters option {
-    background: #12144a;
+    background: var(--ink-deep);
     color: #fff;
 }
 
@@ -103,10 +103,10 @@ html:has(.collection-page)::-webkit-scrollbar {
     .collection-page__filters select::picker(select) {
         margin-top: 6px;
         padding: 6px;
-        border: 1px solid rgba(120, 190, 255, 0.6);
+        border: 1px solid rgba(255, 190, 150, 0.6);
         border-radius: 18px;
-        background: #12144a;
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(123, 230, 255, 0.3);
+        background: var(--ink-deep);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
 
     .collection-page__filters option {
@@ -124,7 +124,7 @@ html:has(.collection-page)::-webkit-scrollbar {
     }
 
     .collection-page__filters option:checked {
-        color: #7be6ff;
+        color: var(--accent);
         font-weight: 800;
     }
 
@@ -132,7 +132,7 @@ html:has(.collection-page)::-webkit-scrollbar {
     .collection-page__filters option:focus-visible {
         outline: none;
         background: #fff;
-        color: #12144a;
+        color: var(--ink-deep);
     }
 }
 
@@ -144,7 +144,7 @@ html:has(.collection-page)::-webkit-scrollbar {
 .collection-page__item:hover,
 .collection-page__item:focus-within {
     translate: 0 -12px;
-    filter: drop-shadow(0 14px 18px rgba(10, 18, 70, 0.55)) drop-shadow(0 0 12px rgba(123, 230, 255, 0.45));
+    filter: drop-shadow(0 14px 18px rgba(14, 23, 48, 0.55));
 }
 
 .collection-page__card-button {
@@ -194,7 +194,7 @@ html:has(.collection-page)::-webkit-scrollbar {
     padding: 0;
     border: 2px solid rgba(255, 255, 255, 0.8);
     border-radius: 50%;
-    background: #262938;
+    background: var(--surface);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -211,7 +211,7 @@ html:has(.collection-page)::-webkit-scrollbar {
 
 .collection-modal__close:hover,
 .collection-modal__close:focus-visible {
-    background: #31354a;
+    background: var(--surface-2);
 }
 
 .collection-modal__side {

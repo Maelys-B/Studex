@@ -1,6 +1,6 @@
 .trades__group {
     margin: 0 0 12px;
-    color: rgba(220, 235, 255, 0.85);
+    color: rgba(245, 239, 224, 0.85);
     font-size: 0.95rem;
 }
 
@@ -25,9 +25,9 @@
     flex-direction: column;
     gap: 12px;
     padding: 14px 16px;
-    border: 1px solid rgba(160, 195, 255, 0.3);
+    border: 1px solid rgba(255, 190, 150, 0.3);
     border-radius: 18px;
-    background: rgba(8, 10, 45, 0.55);
+    background: rgba(14, 23, 48, 0.55);
     color: #fff;
 }
 
@@ -46,7 +46,7 @@
 }
 
 .trade-card__date {
-    color: rgba(220, 235, 255, 0.7);
+    color: rgba(245, 239, 224, 0.7);
     font-size: 0.85rem;
 }
 
@@ -79,7 +79,7 @@
 
 .trade-side__empty {
     margin: 0;
-    color: rgba(220, 235, 255, 0.6);
+    color: rgba(245, 239, 224, 0.6);
 }
 
 .trade-side__list {
@@ -152,12 +152,12 @@
 }
 
 .trades .holo-btn--ghost {
-    border-color: rgba(220, 235, 255, 0.6);
+    border-color: rgba(245, 239, 224, 0.6);
     color: #fff;
 }
 
 .trades .holo-btn--ghost:hover:not(:disabled) {
     border-color: #fff;
     background: #fff;
-    color: var(--ink, #12144a);
+    color: var(--ink, var(--ink-deep));
 }

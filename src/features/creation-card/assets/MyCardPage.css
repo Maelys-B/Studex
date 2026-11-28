@@ -1,7 +1,7 @@
 .my-card {
-    --ink: #12144a;
-    --neon: #7be6ff;
-    --violet: #a97bff;
+    --ink: var(--ink-deep);
+    --neon: var(--accent);
+    --violet: var(--accent-dark);
 
     display: grid;
     grid-template-columns: 46fr 54fr;
@@ -26,7 +26,7 @@
     right: 0;
     width: 54vw;
     height: 100vh;
-    background: linear-gradient(180deg, #191a66, #10123f);
+    background: linear-gradient(180deg, var(--navy-dark), var(--night-dark));
     z-index: -1;
 }
 
@@ -46,12 +46,12 @@
 .my-card__status {
     margin: 0;
     padding: 6px 24px;
-    border: 1px solid rgba(86, 216, 255, 0.55);
+    border: 1px solid rgba(255, 190, 150, 0.55);
     border-radius: 999px;
-    background: rgba(10, 18, 70, 0.85);
-    color: #dcebff;
+    background: rgba(14, 23, 48, 0.85);
+    color: var(--cream);
     font-weight: 700;
-    box-shadow: 0 0 14px rgba(86, 216, 255, 0.45);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .my-card__panel {
@@ -65,23 +65,25 @@
 .my-card__title {
     position: relative;
     width: fit-content;
-    margin: 0 0 0 8px;
-    color: #fff;
-    font-family: 'Caveat Brush', 'Nunito', sans-serif;
-    font-size: clamp(2.4rem, 7vh, 3.6rem);
-    font-weight: 400;
-    line-height: 1;
-    rotate: -4deg;
-    margin-bottom: 1.5vh;
+    margin: 0 0 1.5vh;
+    padding-bottom: 0.25em;
+    color: var(--cream);
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(2.2rem, 6vh, 3.2rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 
 .my-card__title-line {
     position: absolute;
-    left: -6%;
-    bottom: -0.32em;
-    width: 112%;
-    height: 0.34em;
-    fill: url(#my-card-swoosh);
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
 }
 
 .my-card__sparks {
@@ -89,13 +91,7 @@
     width: 2.6em;
     aspect-ratio: 1;
     overflow: visible;
-    fill: #dff7ff;
-}
-
-.my-card__title .my-card__sparks {
-    top: -0.24em;
-    left: 100%;
-    width: 0.8em;
+    fill: var(--cream);
 }
 
 .my-card__group {
@@ -109,11 +105,9 @@
     border: 2px solid transparent;
     border-radius: 22px;
     background:
-        linear-gradient(160deg, rgba(30, 32, 120, 0.72), rgba(10, 12, 56, 0.8)) padding-box,
-        linear-gradient(110deg, #7be6ff, #6f8dff 50%, #a97bff) border-box;
+        linear-gradient(rgba(16, 26, 52, 0.82), rgba(16, 26, 52, 0.82)) padding-box,
+        linear-gradient(rgba(255, 190, 150, 0.55), rgba(255, 190, 150, 0.55)) border-box;
     box-shadow:
-        -4px 0 18px rgba(123, 230, 255, 0.45),
-        4px 0 18px rgba(169, 123, 255, 0.45),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(10px);
 }
@@ -131,7 +125,7 @@
     background: var(--ink);
     color: #fff;
     font-weight: 800;
-    box-shadow: 0 0 10px rgba(123, 230, 255, 0.5);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .my-card__legend-icon {
@@ -163,16 +157,16 @@
     height: 40px;
     margin-top: 4px;
     padding: 4px 14px;
-    border: 1px solid rgba(160, 195, 255, 0.45);
+    border: 1px solid rgba(255, 190, 150, 0.45);
     border-radius: 12px;
-    background: rgba(8, 10, 45, 0.75);
+    background: rgba(14, 23, 48, 0.75);
     color: #fff;
 }
 
 .my-card__group input:not([type='color']):focus {
     border-color: var(--neon);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(123, 230, 255, 0.25);
+    box-shadow: 0 0 0 3px rgba(255, 190, 150, 0.25);
 }
 
 .my-card__group--colors {
@@ -190,10 +184,10 @@
     width: 62px;
     height: 36px;
     padding: 0;
-    border: 3px solid rgba(8, 10, 45, 0.9);
+    border: 3px solid rgba(14, 23, 48, 0.9);
     border-radius: 10px;
-    outline: 1px solid rgba(160, 195, 255, 0.45);
-    background: rgba(8, 10, 45, 0.9);
+    outline: 1px solid rgba(255, 190, 150, 0.45);
+    background: rgba(14, 23, 48, 0.9);
     cursor: pointer;
 }
 
@@ -228,7 +222,7 @@
     width: 36px;
     height: 36px;
     padding: 0;
-    border: 2px solid #35c9ee;
+    border: 2px solid var(--accent);
     border-radius: 50%;
     color: #fff;
     font-size: 0.75rem;
@@ -250,9 +244,9 @@
     flex-direction: column;
     gap: 4px;
     padding: 12px 14px;
-    border: 1px solid rgba(160, 195, 255, 0.45);
+    border: 1px solid rgba(255, 190, 150, 0.45);
     border-radius: 14px;
-    background: rgba(8, 10, 45, 0.75);
+    background: rgba(14, 23, 48, 0.75);
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
@@ -263,10 +257,9 @@
 
 .my-card__group .my-card__talent--selected {
     border-color: var(--neon);
-    background: rgba(53, 201, 238, 0.18);
+    background: rgba(255, 190, 150, 0.18);
     box-shadow:
-        0 0 0 2px rgba(123, 230, 255, 0.35),
-        0 0 14px rgba(123, 230, 255, 0.35);
+        0 0 0 2px rgba(255, 190, 150, 0.35);
 }
 
 .my-card__group .my-card__talent:has(input:focus-visible) {
@@ -340,7 +333,7 @@
 
 .my-card__submit,
 .my-card__submit:hover {
-    background: linear-gradient(90deg, #27c4ea, var(--ink) 20%, var(--ink) 72%, #7a35e6);
+    background: var(--accent);
 }
 
 .my-card__submit {
@@ -350,19 +343,17 @@
     gap: 22px;
     width: 100%;
     min-height: clamp(56px, 9vh, 80px);
-    border: 4px solid #eafcff;
+    border: 1px solid var(--accent-dark);
     border-radius: 999px;
-    color: #fff;
+    color: var(--ink-deep);
     font-size: clamp(1.2rem, 3.4vh, 1.7rem);
     font-weight: 800;
-    box-shadow:
-        -4px 0 18px rgba(123, 230, 255, 0.9),
-        4px 4px 18px rgba(169, 123, 255, 0.9);
+    box-shadow: 0 3px 0 var(--accent-dark);
     transition: filter 0.15s, transform 0.05s;
 }
 
 .my-card__submit:hover:not(:disabled) {
-    filter: brightness(1.15);
+    filter: brightness(1.08);
 }
 
 .my-card__submit-icon {
@@ -402,7 +393,7 @@
         padding: 20px 16px 24px;
         gap: 28px;
         overflow-y: visible;
-        background: linear-gradient(180deg, #191a66, #10123f);
+        background: linear-gradient(180deg, var(--navy-dark), var(--night-dark));
     }
 
     .my-card__submit-row {
