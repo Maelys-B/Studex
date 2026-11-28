@@ -15,13 +15,16 @@
   --border: #33467a;
   --text: #eef1f8;
   --text-muted: #a9b3cc;
+  --font-title: 'Baloo 2', 'Rubik', system-ui, sans-serif;
+  --font-body: 'Rubik', system-ui, sans-serif;
+
   --primary: var(--accent);
   --primary-hover: var(--accent-light);
   --radius: 8px;
   --nav-font-size: clamp(13.5px, 1.3vw, 25px);
   --nav-height: calc(var(--nav-font-size) * 4.4);
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.5;
   color: var(--text);
@@ -129,7 +132,7 @@ button:disabled {
   gap: 12px;
   min-height: var(--nav-height);
   padding: 0 1.5em;
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-body);
   font-size: var(--nav-font-size);
 }
 
@@ -178,7 +181,7 @@ button:disabled {
   z-index: 1;
   padding: 0.15em 1em;
   color: var(--cream);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   transition: color 0.25s;
 }
@@ -289,7 +292,7 @@ button:disabled {
   border: 1px solid rgba(255, 190, 150, 0.7);
   border-radius: 999px;
   color: var(--cream);
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
@@ -320,7 +323,7 @@ button:disabled {
   border-radius: 999px;
   background: linear-gradient(180deg, var(--navy), var(--navy-dark));
   color: var(--accent-light);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }

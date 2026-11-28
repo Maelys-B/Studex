@@ -16,7 +16,7 @@
     display: grid;
     grid-template-rows: 1fr auto;
     gap: 0.8cqw;
-    font-family: 'Nunito', system-ui, sans-serif;
+    font-family: var(--font-body);
     color: #fff;
 }
 
@@ -44,7 +44,7 @@
     background: rgba(20, 10, 40, 0.85);
     border: 0.5cqw solid var(--frame);
     font-size: 5cqw;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.1cqw;
 }
 
@@ -60,7 +60,7 @@
 
 .bcard__hp small {
     font-size: 3.5cqw;
-    font-weight: 700;
+    font-weight: 600;
     opacity: 0.8;
 }
 
@@ -106,7 +106,7 @@
 .bcard__attacks p {
     margin: 1cqw 0 0;
     font-size: 4cqw;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.25;
     opacity: 0.85;
 }

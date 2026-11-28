@@ -67,7 +67,7 @@
     display: flex;
     justify-content: space-between;
     color: var(--accent);
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .offer-picker__count {
@@ -156,7 +156,7 @@
     background: rgba(14, 23, 48, 0.85);
     color: #fff;
     font-size: 0.8rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .offer-card__stepper {
@@ -168,7 +168,7 @@
 .offer-card__stepper span {
     min-width: 1.5em;
     text-align: center;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .offer-card__stepper button {

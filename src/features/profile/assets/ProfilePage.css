@@ -28,7 +28,7 @@
 .profile-form__field label {
     margin: 0;
     color: #fff;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .profile-form__field .holo-input {
@@ -44,7 +44,7 @@
     border: 1px solid rgba(255, 143, 163, 0.6);
     background: rgba(70, 10, 40, 0.7);
     color: #ffc2cf;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .profile-form__submit {

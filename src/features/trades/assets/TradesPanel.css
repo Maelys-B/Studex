@@ -42,7 +42,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .trade-card__date {
@@ -93,7 +93,7 @@
 
 .trade-side__coins {
     color: #ffd76b;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .trade-side__card {
@@ -112,7 +112,7 @@
 }
 
 .trade-side__quantity {
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .trade-rarity {
@@ -120,7 +120,7 @@
     padding: 2px 8px;
     border-radius: 999px;
     font-size: 0.75rem;
-    font-weight: 800;
+    font-weight: 700;
     background: rgba(255, 255, 255, 0.12);
 }
 
@@ -148,7 +148,7 @@
 .trade-card__confirm {
     align-self: center;
     margin-right: auto;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .trades .holo-btn--ghost {

@@ -15,7 +15,7 @@
     margin: 0;
     font-family: 'Archivo Black', 'Arial Black', Impact, sans-serif;
     font-size: 17cqw;
-    font-weight: 900;
+    font-weight: 800;
     line-height: 1;
     text-transform: uppercase;
     color: rgb(255, 255, 255);
@@ -27,7 +27,7 @@
 .card__subtitle {
     margin: 2cqw 0 0;
     font-size: 5.5cqw;
-    font-weight: 700;
+    font-weight: 600;
     color: rgb(255, 255, 255);
     position: relative;
     z-index: 1;
