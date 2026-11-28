@@ -1,12 +1,14 @@
 import { BOTS } from '../battle/bots/index.js'
-import type { Participant } from '../battle/room.js'
+import type { BattleRecord, Participant } from '../battle/room.js'
 import { buildSetup, randomLineup, toBattleCards } from '../battle/setup.js'
 import { BattleError } from '../errors/BattleError.js'
 import { cardRepository } from '../repositories/card.repository.js'
 import { userRepository } from '../repositories/user.repository.js'
 import type { Lineup } from '../shared/protocol.js'
 import { TALENTS, type Talent } from '../shared/talent.js'
+import { battleRepository } from '../repositories/battle.repository.js'
 
+const RESULTS = { 0: 'player_a', 1: 'player_b', draw: 'draw' } as const
 const TALENT_LIST = Object.keys(TALENTS) as Talent[]
 
 export const battleService = {
@@ -37,7 +39,25 @@ export const battleService = {
         
         return [
             { kind: 'human', name: user.username, setup },
-            { kind: 'bot', name: bot.name, setup: botSetup, chooseAction: bot.chooseAction }
+            { kind: 'bot', id: bot.id, name: bot.name, setup: botSetup, chooseAction: bot.chooseAction }
         ]
+    },
+
+    async saveBattle(record: BattleRecord) {
+        const [a, b] = record.players
+        const bot = record.players.find(player => player.kind === 'bot')
+
+        await battleRepository.create({
+            id: record.id,
+            player_a_id: a.kind === 'human' ? a.setup.userId : null,
+            player_b_id: b.kind === 'human' ? b.setup.userId : null,
+            bot_id: bot?.kind === 'bot' ? bot.id : null,
+            result: RESULTS[record.result],
+            seed: record.seed,
+            turns: record.turns,
+            log: { setups: [a.setup, b.setup], actions: record.actions },
+            started_at: record.startedAt,
+            ended_at: record.endedAt
+        })
     }
 }

@@ -1,10 +1,11 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import type { ErrorCode, ServerMessage } from '../shared/protocol.js'
 import type { Action, PlayerIndex } from '../shared/type.js'
-import { DEFAULT_TIMINGS, Room, type CreateRoom, type Timings } from './room.js'
+import { DEFAULT_TIMINGS, Room, type BattleRecord, type CreateRoom, type Timings } from './room.js'
 import { BattleError } from '../errors/BattleError.js'
 
-const MAX_SEED = 2 ** 32
+
+const MAX_SEED = 2 ** 31
 
 const ERROR_TEXTS: Partial<Record<ErrorCode, string>> = {
     UNKNOWN_BATTLE: 'Combat introuvable',
@@ -18,9 +19,11 @@ export class RoomManager {
     private seats = new Map<number, Seat>()
     private send: (userId: number, message: ServerMessage) => void
     private timings: Timings
+    private onFinish: (record: BattleRecord) => void
 
-    constructor(send: (userId: number, message: ServerMessage) => void, timings = DEFAULT_TIMINGS) {
+    constructor(send: (userId: number, message: ServerMessage) => void, onFinish: (record: BattleRecord) => void,timings = DEFAULT_TIMINGS) {
         this.send = send
+        this.onFinish = onFinish
         this.timings = timings
     }
 
@@ -37,7 +40,10 @@ export class RoomManager {
             seed: randomInt(MAX_SEED),
             timings: this.timings,
             send: this.send,
-            onEnd: () => humans.forEach(userId => this.seats.delete(userId))
+            onEnd: record => {
+                humans.forEach(userId => this.seats.delete(userId))
+                this.onFinish(record)
+            }
 
         })
 

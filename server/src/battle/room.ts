@@ -19,16 +19,32 @@ export type ChooseAction = (view: PlayerView, random: () => number) => Action
 
 export type Participant = 
     | { kind: 'human', name: string, setup: PlayerSetup }
-    | { kind: 'bot', name: string, setup: PlayerSetup, chooseAction: ChooseAction }
+    | { kind: 'bot', id: string, name: string, setup: PlayerSetup, chooseAction: ChooseAction }
 
 export type CreateRoom = (playerA: Participant, playerB: Participant) => string
+
+export type LoggedAction = {
+    player: PlayerIndex,
+    action: Action | { type: 'FORFEIT'}
+}
+
+export type BattleRecord = {
+    id: string,
+    players: [Participant, Participant],
+    seed: number,
+    result: PlayerIndex | 'draw',
+    turns: number,
+    actions: LoggedAction[],
+    startedAt: Date,
+    endedAt: Date
+}
 
 export type RoomOptions = {
     id: string,
     seed: number,
     timings: Timings,
     send: (userId: number, message: ServerMessage) => void,
-    onEnd: () => void
+    onEnd: (record: BattleRecord ) => void
 }
 
 const INDEXES: PlayerIndex[] = [0, 1]
@@ -39,6 +55,8 @@ export class Room {
     private state: BattleState
     private random: () => number
     private seq = 0
+    private actions: LoggedAction[] = []
+    private startedAt = new Date
     private botTimer?: NodeJS.Timeout
     private turnTimer?: NodeJS.Timeout
     private turnEndsAt = 0
@@ -67,12 +85,14 @@ export class Room {
         } catch {
             return 'ILLEGAL_ACTION'
         }
+        this.actions.push({ player, action })
         this.update(result)
         return null
     }
 
     forfeit(player: PlayerIndex) {
         if (this.state.phase === 'ended') return
+        this.actions.push({ player, action: { type: 'FORFEIT' }})
         this.update(forfeit(this.state, player))
     }
 
@@ -116,7 +136,7 @@ export class Room {
         }
 
         if (this.state.phase === 'ended') {
-            this.options.onEnd()
+            this.options.onEnd(this.record())
         }
     }
 
@@ -166,6 +186,18 @@ export class Room {
         }, this.options.timings.botDelayMs)
     }
 
+    private record(): BattleRecord {
+        return {
+            id: this.options.id,
+            players: this.players,
+            seed: this.options.seed,
+            result: this.state.result ?? 'draw',
+            turns: this.state.turn,
+            actions: this.actions,
+            startedAt: this.startedAt,
+            endedAt: new Date()
+        }
+    }
     private snapshot(player: PlayerIndex): BattleSnapshot {
         return {
             battleId: this.options.id,

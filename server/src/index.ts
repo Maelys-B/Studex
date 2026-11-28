@@ -16,6 +16,7 @@ import { Connections } from './realtime/connection.js'
 import { startSocketServer } from './realtime/socketServer.js'
 import { RoomManager } from './battle/roomManager.js'
 import { createMessageHandler } from './realtime/messageHandler.js'
+import { battleService } from './services/battle.service.js'
 
 const app = express()
 
@@ -45,7 +46,12 @@ const server = app.listen(port, () => {
 })
 
 const connections = new Connections()
-const rooms = new RoomManager((userId, message) => connections.send(userId, message))
+const rooms = new RoomManager(
+    (userId, message) => connections.send(userId, message),
+    record => {
+        battleService.saveBattle(record).catch(err => console.error('Combat non sauvegardé', err))
+    }
+)
 
 startSocketServer(server, connections, {
     readToken,

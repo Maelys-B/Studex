@@ -3,7 +3,10 @@ import { test, type TestContext } from 'node:test'
 import type { BattleSnapshot, ServerMessage } from '../shared/protocol.js'
 import type { BattleCard, PlayerSetup } from '../shared/type.js'
 import { chooseRandomAction } from './bots/randomBot.js'
-import { DEFAULT_TIMINGS, type ChooseAction, type Participant } from './room.js'
+import { DEFAULT_TIMINGS, type BattleRecord, type ChooseAction, type Participant } from './room.js'
+import { applyAction, createBattle, forfeit } from './engine.js'
+import { drawFirstPlayer } from './random.js'
+import type { BattleState } from '../shared/type.js'
 import { RoomManager } from './roomManager.js'
 
 function card(id: number): BattleCard {
@@ -21,20 +24,21 @@ function setup(userId: number): PlayerSetup {
 }
 
 const human = (userId: number): Participant => ({ kind: 'human', name: `Joueur ${userId}`, setup: setup(userId) })
-const bot = (chooseAction: ChooseAction): Participant => ({ kind: 'bot', name: 'Bot', setup: setup(-1), chooseAction })
+const bot = (chooseAction: ChooseAction): Participant => ({ kind: 'bot', id: 'test', name: 'Bot', setup: setup(-1), chooseAction })
 
 function start() {
     const inbox = new Map<number, ServerMessage[]>()
+    const records: BattleRecord[] = []
     const manager = new RoomManager((userId, message) => {
         inbox.set(userId, [...(inbox.get(userId) ?? []), message])
-    }, { ...DEFAULT_TIMINGS, botDelayMs: 0 })
+    }, record => records.push(record), { ...DEFAULT_TIMINGS, botDelayMs: 0 })
     const messages = (userId: number) => inbox.get(userId) ?? []
     const last = (userId: number) => messages(userId)[messages(userId).length - 1]
     const battle = (userId: number): BattleSnapshot => {
         const found = messages(userId).filter(m => m.type === 'BATTLE_STATE' || m.type === 'BATTLE_UPDATE')
         return found[found.length - 1].battle
     }
-    return { manager, messages, last, battle }
+    return { manager, messages, last, battle, records }
 }
 
 function startDuel(t: TestContext) {
@@ -181,4 +185,42 @@ test('plus rien ne se passe après la fin du combat', t => {
     assert.equal(messages(2).filter(m => m.type === 'BATTLE_UPDATE')[0].battle.timeLeftMs, 0)
     t.mock.timers.tick(120000)
     assert.equal(messages(2).length, count)
+})
+
+function replay(record: BattleRecord): BattleState {
+    const [a, b] = record.players
+    let state = createBattle([a.setup, b.setup], drawFirstPlayer(record.seed))
+    for (const { player, action } of record.actions) {
+        state = action.type === 'FORFEIT' ? forfeit(state, player).state : applyAction(state, player, action).state
+    }
+    return state
+}
+
+test('le journal d\u2019un combat contre un bot permet de le rejouer', async () => {
+    const { manager, battle, records } = start()
+    const battleId = manager.createRoom(human(1), bot(chooseRandomAction))
+    const limit = Date.now() + 5000
+    while (records.length === 0) {
+        if (Date.now() > limit) assert.fail('Délai dépassé')
+        const { seq, view } = battle(1)
+        if (view.yourTurn) manager.play(1, battleId, seq, chooseRandomAction(view, Math.random))
+        await new Promise(resolve => setTimeout(resolve, 1))
+    }
+
+    const [record] = records
+    assert.equal(record.id, battleId)
+    assert.ok(record.actions.length > 0)
+    const replayed = replay(record)
+    assert.equal(replayed.result, record.result)
+    assert.equal(replayed.turn, record.turns)
+    assert.equal(battle(1).view.result, record.result)
+})
+
+test('un abandon est enregistré une seule fois, avec le perdant', t => {
+    const { manager, battleId, records } = startDuel(t)
+    manager.forfeit(1, battleId)
+    manager.forfeit(2, battleId)
+    assert.equal(records.length, 1)
+    assert.deepEqual(records[0].actions.at(-1), { player: records[0].players[0].setup.userId === 1 ? 0 : 1, action: { type: 'FORFEIT' } })
+    assert.equal(replay(records[0]).result, records[0].result)
 })
