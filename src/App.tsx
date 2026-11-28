@@ -37,6 +37,12 @@ function App() {
       .catch(() => setHasCard(false))
   }, [isLoggedIn])
 
+  // Le fond vif des Boosters (body::after dans index.css) apparaît en fondu uniquement sur cette page.
+  const onBoosterPage = isLoggedIn && hasCard === true && pathname === '/'
+  useEffect(() => {
+    document.documentElement.classList.toggle('is-booster-page', onBoosterPage)
+  }, [onBoosterPage])
+
   const logout = () => {
     localStorage.removeItem('token')
     setIsLoggedIn(false)

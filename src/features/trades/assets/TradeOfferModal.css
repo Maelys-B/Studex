@@ -125,7 +125,7 @@
     padding: 6px;
     border: 2px solid transparent;
     border-radius: 14px;
-    transition: border-color 0.15s, background 0.15s;
+    transition: var(--hover-transition);
 }
 
 .offer-card--selected {

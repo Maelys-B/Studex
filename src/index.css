@@ -18,6 +18,9 @@
   --font-title: 'Baloo 2', 'Rubik', system-ui, sans-serif;
   --font-body: 'Rubik', system-ui, sans-serif;
 
+  /* Fondu au survol des boutons et éléments cliquables. */
+  --hover-transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease, opacity 0.3s ease, transform 0.1s ease;
+
   --primary: var(--accent);
   --primary-hover: var(--accent-light);
   --radius: 8px;
@@ -58,11 +61,34 @@ body::before {
   z-index: -2;
   /* Vagues d'origine, désaturées et voilées de bleu nuit pour retirer l'effet néon. */
   background:
-    linear-gradient(rgba(14, 23, 48, 0.2), rgba(14, 23, 48, 0.2)),
+    linear-gradient(rgba(14, 23, 48, 0.15), rgba(14, 23, 48, 0.15)),
     url('./features/ui/assets/background.webp') center / cover no-repeat,
     var(--bg);
-  filter: saturate(0.55) brightness(0.85);
+  filter: saturate(0.75) brightness(0.9);
   pointer-events: none;
+}
+
+/* Fond vif de la page Boosters, posé au-dessus des vagues adoucies : il apparaît et disparaît en fondu
+   quand on arrive sur la page ou qu'on la quitte (classe posée par App sur <html>). */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('./features/boosters/assets/fond-booster.webp') center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+html.is-booster-page body::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    transition: none;
+  }
 }
 
 h1, h2, h3, h4 {
@@ -106,7 +132,7 @@ button {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, transform 0.05s;
+  transition: var(--hover-transition);
 }
 
 button:hover {
@@ -222,7 +248,7 @@ button:disabled {
   .booster-page__stage,
   .booster-page__reveal
 ) {
-  animation: deal-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+  animation: deal-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.15) backwards;
   animation-delay: calc(min(var(--deal-i, 0), 10) * 60ms);
 }
 

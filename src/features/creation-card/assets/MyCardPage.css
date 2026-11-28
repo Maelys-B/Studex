@@ -225,7 +225,7 @@
     border-radius: 50%;
     color: #fff;
     font-size: 0.75rem;
-    transition: filter 0.15s, transform 0.05s;
+    transition: var(--hover-transition);
 }
 
 .my-card__step:hover {
@@ -247,7 +247,7 @@
     border-radius: 14px;
     background: rgba(14, 23, 48, 0.75);
     cursor: pointer;
-    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    transition: var(--hover-transition);
 }
 
 .my-card__group .my-card__talent:hover {
@@ -348,7 +348,7 @@
     font-size: clamp(1.2rem, 3.4vh, 1.7rem);
     font-weight: 700;
     box-shadow: 0 3px 0 var(--accent-dark);
-    transition: filter 0.15s, transform 0.05s;
+    transition: var(--hover-transition);
 }
 
 .my-card__submit:hover:not(:disabled) {
