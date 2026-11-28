@@ -34,6 +34,15 @@
   box-sizing: border-box;
 }
 
+/* Barres de défilement masquées sur tout le site : le défilement (molette, clavier, tactile) reste actif. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -251,21 +260,19 @@ button:disabled {
   }
 }
 
-/* Pilule crème derrière le lien survolé ou actif : AppNav règle sa position, la transition fait le glissement. */
-.app-nav__pill {
+/* Goutte liquide derrière le lien survolé ou actif : AppNav déplace les deux formes, le filtre SVG les fusionne. */
+.app-nav__goo {
   position: absolute;
+  inset: 0;
   z-index: 0;
-  border-radius: 999px;
-  background: var(--cream);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
-  transition: left 0.35s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .app-nav__pill {
-    transition: none;
-  }
+.app-nav__goo rect {
+  fill: var(--cream);
 }
 
 .app-nav__logout,
