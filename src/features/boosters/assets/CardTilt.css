@@ -9,6 +9,8 @@
         rotateX(var(--tilt-x, 0deg))
         rotateY(var(--tilt-y, 0deg));
     transition: transform 0.35s ease-out;
+    /* Couche dédiée : la carte n'est pas redessinée à chaque mouvement. */
+    will-change: transform;
 }
 
 .card-tilt__inner[data-pressed] {

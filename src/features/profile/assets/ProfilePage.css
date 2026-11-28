@@ -58,7 +58,8 @@
     overflow: hidden;
     border-radius: 28px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    backdrop-filter: blur(10px);
+    /* Teinte opaque plutôt qu'un flou : le flou était recalculé à chaque image quand la carte bouge. */
+    background: rgba(14, 23, 48, 0.6);
 }
 
 .profile-page__card::after {
