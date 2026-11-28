@@ -111,6 +111,21 @@
     height: auto;
     display: block;
     object-fit: contain;
+    /* Le fond de la vidéo n'est pas tout à fait transparent et le papier arraché sort du cadre par la gauche
+       (attaché au paquet de 1,4 s à 2,4 s) : sans masque, on devine le rectangle de la vidéo et le papier est coupé net.
+       Couches (de haut en bas) :
+       1. bas estompé, 2. côtés estompés : bords du rectangle invisibles, le paquet (7 % à 93 % en largeur, jusqu'à 97 % en hauteur) n'est pas touché ;
+       3. zone du paquet (sous 19,5 % de hauteur) toujours nette ;
+       4. zone du papier (au-dessus) nette, sauf la bande collée au bord gauche qui s'estompe : le papier se fond au lieu d'être coupé. */
+    --pack-mask:
+        linear-gradient(to bottom, #000 97.5%, transparent),
+        linear-gradient(to right, transparent, #000 6.5%, #000 93.5%, transparent),
+        linear-gradient(to bottom, transparent 17%, #000 19.5%),
+        linear-gradient(to right, transparent, #000 14%);
+    -webkit-mask-image: var(--pack-mask);
+    -webkit-mask-composite: source-in, source-in, source-over, source-over;
+    mask-image: var(--pack-mask);
+    mask-composite: intersect, intersect, add, add;
 }
 
 .pack-button {
