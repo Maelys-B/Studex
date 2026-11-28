@@ -142,6 +142,10 @@
     cursor: pointer;
 }
 
+.offer-card__visual:hover {
+    background: none;
+}
+
 .offer-card__visual:disabled {
     cursor: not-allowed;
     opacity: 0.5;
@@ -185,7 +189,8 @@
 }
 
 .offer-card__stepper button:hover:not(:disabled) {
-    background: rgba(255, 190, 150, 0.35);
+    background: var(--accent);
+    color: var(--ink-deep);
 }
 
 .offer-card__stepper button:active {
@@ -230,9 +235,9 @@
 }
 
 .offer-modal .holo-btn--ghost:hover:not(:disabled) {
-    border-color: #fff;
-    background: #fff;
-    color: var(--ink, var(--ink-deep));
+    border-color: var(--cream);
+    background: var(--cream);
+    color: var(--ink-deep);
 }
 
 .offer-picker__grid > .offer-card {

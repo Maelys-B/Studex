@@ -1,6 +1,6 @@
 .booster-page {
     --pack-width: min(calc(max(100vw / 1780, 100vh / 883) * 300), 32vh, 46vw);
-    --reveal-card: min(44vh, 86vw);
+    --reveal-card: min(39vh, 83vw);
     min-height: calc(100vh - var(--nav-height));
     display: flex;
     flex-direction: column;
@@ -29,9 +29,8 @@
 .booster-page__card--out-next { animation: card-out-left 0.2s ease-in both; }
 .booster-page__card--out-previous { animation: card-out-right 0.2s ease-in both; }
 
-.booster-page__arrow,
-.booster-page__arrow:hover {
-    background: linear-gradient(90deg, var(--navy), var(--navy-dark) 75%);
+.booster-page__arrow {
+    background: var(--navy);
 }
 
 .booster-page__arrow {
@@ -60,7 +59,7 @@
     stroke-linejoin: round;
 }
 
-.booster-page__arrow:hover:not(:disabled) { filter: brightness(1.2); }
+.booster-page__arrow:hover:not(:disabled) { background: var(--accent); color: var(--ink-deep); }
 
 .booster-page__arrow--previous { grid-area: previous; }
 .booster-page__arrow--next { grid-area: next; }
@@ -217,9 +216,8 @@
     white-space: nowrap;
 }
 
-.booster-page__open,
-.booster-page__open:hover {
-    background: linear-gradient(90deg, var(--navy), var(--navy-dark) 75%);
+.booster-page__open {
+    background: var(--navy);
 }
 
 .booster-page__open {
@@ -240,7 +238,7 @@
     transition: var(--hover-transition);
 }
 
-.booster-page__open:hover:not(:disabled) { filter: brightness(1.2); }
+.booster-page__open:hover:not(:disabled) { background: var(--accent); color: var(--ink-deep); }
 
 .booster-page__open-icon {
     width: 1.35em;
@@ -328,7 +326,7 @@
 }
 
 @media (max-width: 560px) {
-    .booster-page { --reveal-card: min(44vh, 78vw); }
+    .booster-page { --reveal-card: min(39vh, 75vw); }
 
     .booster-page__reveal {
         grid-template-areas:

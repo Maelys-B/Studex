@@ -136,7 +136,9 @@ button {
 }
 
 button:hover {
-  background: var(--primary-hover);
+  border-color: var(--accent);
+  background: var(--navy-dark);
+  color: var(--accent);
 }
 
 button:active {
@@ -304,9 +306,8 @@ button:disabled {
   fill: var(--cream);
 }
 
-.app-nav__logout,
-.app-nav__logout:hover {
-  background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+.app-nav__logout {
+  background: var(--navy);
 }
 
 .app-nav__logout {
@@ -323,7 +324,9 @@ button:disabled {
 }
 
 .app-nav__logout:hover {
-  filter: brightness(1.2);
+  border-color: var(--accent-dark);
+  background: var(--accent);
+  color: var(--ink-deep);
 }
 
 .app-nav__logout svg {

@@ -100,25 +100,22 @@
     font-weight: 700;
 }
 
-.auth-form__submit,
-.auth-form__submit:hover {
-    background:
-        linear-gradient(var(--accent), var(--accent)) padding-box,
-        linear-gradient(90deg, var(--cream), var(--cream)) border-box;
+.auth-form__submit {
+    background: var(--accent);
 }
 
 .auth-form__submit {
     min-height: 52px;
     margin-top: 6px;
-    border: 3px solid transparent;
+    border: 3px solid var(--cream);
     font-size: 1.1rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .auth-form__submit:hover:not(:disabled) {
-    filter: none;
-    background: #fff;
-    color: var(--ink);
+    border-color: var(--accent);
+    background: var(--navy-dark);
+    color: var(--accent);
 }
 
 .auth-form__switch,

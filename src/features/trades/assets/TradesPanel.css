@@ -157,7 +157,7 @@
 }
 
 .trades .holo-btn--ghost:hover:not(:disabled) {
-    border-color: #fff;
-    background: #fff;
-    color: var(--ink, var(--ink-deep));
+    border-color: var(--cream);
+    background: var(--cream);
+    color: var(--ink-deep);
 }

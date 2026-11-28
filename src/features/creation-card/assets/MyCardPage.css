@@ -209,8 +209,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.my-card__step,
-.my-card__step:hover {
+.my-card__step {
     background: var(--ink);
 }
 
@@ -229,7 +228,8 @@
 }
 
 .my-card__step:hover {
-    filter: brightness(1.35);
+    background: var(--accent);
+    color: var(--ink-deep);
 }
 
 .my-card__group--talent {
@@ -252,6 +252,8 @@
 
 .my-card__group .my-card__talent:hover {
     border-color: var(--neon);
+    background: rgba(255, 190, 150, 0.12);
+    color: inherit;
 }
 
 .my-card__group .my-card__talent--selected {
@@ -330,8 +332,7 @@
     scale: -1 1;
 }
 
-.my-card__submit,
-.my-card__submit:hover {
+.my-card__submit {
     background: var(--accent);
 }
 
@@ -352,7 +353,9 @@
 }
 
 .my-card__submit:hover:not(:disabled) {
-    filter: brightness(1.08);
+    border-color: var(--accent);
+    background: var(--navy-dark);
+    color: var(--accent);
 }
 
 .my-card__submit-icon {

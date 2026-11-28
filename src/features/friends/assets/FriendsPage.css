@@ -146,7 +146,7 @@
 }
 
 .holo-panel--glass .holo-btn--ghost:hover:not(:disabled) {
-    border-color: #fff;
-    background: #fff;
-    color: var(--ink);
+    border-color: var(--cream);
+    background: var(--cream);
+    color: var(--ink-deep);
 }

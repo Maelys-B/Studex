@@ -6,6 +6,28 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: translate 0.3s ease;
+}
+
+/* Survol : se remplit de pêche et la flèche « sort » vers la droite. */
+.profile-page__logout:hover:not(:disabled),
+.profile-page__logout:focus-visible {
+    filter: none;
+    border-color: var(--accent-dark);
+    background: var(--accent);
+    color: var(--ink-deep);
+    box-shadow: 0 2px 0 var(--accent-dark);
+}
+
+.profile-page__logout:hover:not(:disabled) svg,
+.profile-page__logout:focus-visible svg {
+    translate: 3px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-page__logout svg {
+        transition: none;
+    }
 }
 
 .profile-page__account {

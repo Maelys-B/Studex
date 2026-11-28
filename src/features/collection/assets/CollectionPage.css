@@ -233,7 +233,9 @@ html:has(.collection-page)::-webkit-scrollbar {
 }
 
 .collection-modal__sell:hover {
-    background: #ffc95c;
+    border-color: #f5b83d;
+    background: var(--navy-dark);
+    color: #f5b83d;
 }
 
 .collection-modal__sale {
@@ -253,6 +255,7 @@ html:has(.collection-page)::-webkit-scrollbar {
 }
 
 .collection-modal__report:hover {
+    border-color: transparent;
     background: transparent;
     color: #ff8a8a;
 }
