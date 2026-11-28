@@ -7,17 +7,17 @@ html:has(.collection-page)::-webkit-scrollbar {
 }
 
 .collection-page {
-    padding: 100px;
+    padding: 32px 100px 64px;
 }
 
 .collection-page__grid {
-    --card-size: min(300px, calc((100vw - 200px - 4 * 24px) / 5));
+    --card-size: min(300px, calc((100vw - 200px - 4 * 16px) / 5));
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(5, max-content);
-    gap: 24px;
+    gap: 16px;
     justify-content: center;
 }
 
@@ -46,7 +46,7 @@ html:has(.collection-page)::-webkit-scrollbar {
     gap: 12px 28px;
     width: fit-content;
     max-width: 100%;
-    margin: 0 auto 40px;
+    margin: 0 auto 24px;
     padding: 10px 14px 10px 26px;
     border: 1px solid rgba(255, 190, 150, 0.5);
     border-radius: 999px;
@@ -342,11 +342,11 @@ html:has(.collection-page)::-webkit-scrollbar {
 
 @media (max-width: 1000px) {
     .collection-page {
-        padding: 48px 16px;
+        padding: 24px 16px 48px;
     }
 
     .collection-page__grid {
-        --card-size: calc((100vw - 32px - 2 * 24px) / 3);
+        --card-size: calc((100vw - 32px - 2 * 16px) / 3);
         grid-template-columns: repeat(3, max-content);
     }
 }
@@ -365,7 +365,7 @@ html:has(.collection-page)::-webkit-scrollbar {
 
 @media (max-width: 760px) {
     .collection-page__grid {
-        --card-size: calc((100vw - 32px - 24px) / 2);
+        --card-size: calc((100vw - 32px - 16px) / 2);
         grid-template-columns: repeat(2, max-content);
     }
 }
