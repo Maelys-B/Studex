@@ -200,8 +200,38 @@ button:disabled {
   scale: 0;
 }
 
-.app-page {
-  animation: fade-in 0.25s ease-out;
+/* Changement d'onglet : les blocs arrivent l'un après l'autre, comme une main de cartes distribuée.
+   DealIn numérote les blocs présents (--deal-i) ; les cartes de la collection, chargées après, sont numérotées ici. */
+.app-page :is(
+  .page-shell > :not(:has(.holo-panel)),
+  .page-shell .holo-panel,
+  .collection-page__filters,
+  .collection-page__grid > li,
+  .booster-page__stage,
+  .booster-page__reveal
+) {
+  animation: deal-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+  animation-delay: calc(min(var(--deal-i, 0), 10) * 60ms);
+}
+
+.app-page .collection-page__grid > li:nth-child(1) { --deal-i: 1; }
+.app-page .collection-page__grid > li:nth-child(2) { --deal-i: 2; }
+.app-page .collection-page__grid > li:nth-child(3) { --deal-i: 3; }
+.app-page .collection-page__grid > li:nth-child(4) { --deal-i: 4; }
+.app-page .collection-page__grid > li:nth-child(5) { --deal-i: 5; }
+.app-page .collection-page__grid > li:nth-child(6) { --deal-i: 6; }
+.app-page .collection-page__grid > li:nth-child(7) { --deal-i: 7; }
+.app-page .collection-page__grid > li:nth-child(8) { --deal-i: 8; }
+.app-page .collection-page__grid > li:nth-child(n + 9) { --deal-i: 9; }
+
+/* translate/rotate/scale plutôt que transform : ne remplace pas les transform déjà posés (ex. centrage du booster). */
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+    rotate: -2deg;
+    scale: 0.96;
+  }
 }
 
 @keyframes fade-in {
@@ -209,7 +239,14 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-page {
+  .app-page :is(
+    .page-shell > *,
+    .page-shell .holo-panel,
+    .collection-page__filters,
+    .collection-page__grid > li,
+    .booster-page__stage,
+    .booster-page__reveal
+  ) {
     animation: none;
   }
 }

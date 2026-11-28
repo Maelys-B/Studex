@@ -13,6 +13,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router'
 import { fetchMyCard } from './features/creation-card/services/cardApi'
 import { ProfilePage } from './features/profile/components/ProfilePage'
 import type { User } from './features/auth/types'
+import { DealIn } from './features/ui/components/DealIn'
 
 function App() {
   const { pathname } = useLocation()
@@ -100,7 +101,7 @@ function App() {
     <div>
       <AppNav isAdmin={isAdmin} coins={user?.coins} />
 
-      <div className="app-page" key={pathname}>
+      <DealIn key={pathname}>
         <Routes>
           <Route path="/" element={<BoosterOpening />} />
           <Route path="/collection" element={<CollectionPage onCoinsChange={updateCoins} />} />
@@ -109,7 +110,7 @@ function App() {
           <Route path="/profile" element={user && <ProfilePage user={user} onUpdate={reloadProfile} onLogout={logout} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </div>
+      </DealIn>
     </div>
   )
 }
