@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { fetchCollection, sellCards } from '../services/collectionService'
 import { CardByType } from '../../boosters/components/CardByType'
 import { CardTilt } from '../../boosters/components/CardTilt'
+import { RARITY_COLORS } from '../../boosters/components/rarityColors'
 import type { CardKind, Rarity } from '../../boosters/types'
 import type { OwnedCard } from '../types'
 import { ReportModal } from '../../reports/components/ReportModal'
@@ -146,7 +148,11 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
             ) : (
                 <ul className="collection-page__grid">
                     {visibleCards.map(card => (
-                        <li key={card.id} className="collection-page__item">
+                        <li
+                            key={card.id}
+                            className="collection-page__item"
+                            style={{ '--rarity': RARITY_COLORS[card.rarity] } as CSSProperties}
+                        >
                             <button
                                 type="button"
                                 className="collection-page__card-button"
