@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+const apiUrl = process.env.API_URL ?? 'http://localhost:3000'
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -11,9 +13,8 @@ export default defineConfig({
   },
   server: {
     proxy: { 
-        '/api': 'http://localhost:3000', 
-        '/ws': { target: 'ws://localhost:3000', ws: true 
-      }, 
+      '/api': apiUrl, 
+      '/ws': { target: apiUrl.replace(/^http/, 'ws'), ws: true}, 
     },
   },
 })
