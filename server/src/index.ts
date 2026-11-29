@@ -11,6 +11,12 @@ import { profileRouter } from './routes/profile.routes.js'
 import { reportRouter } from './routes/report.routes.js'
 import { tradeRouter } from './routes/trade.routes.js'
 import { errorHandler } from './middleware/errorHandler.js'
+import { readToken } from './lib/token.js'
+import { Connections } from './realtime/connection.js'
+import { startSocketServer } from './realtime/socketServer.js'
+import { RoomManager } from './battle/roomManager.js'
+import { createMessageHandler } from './realtime/messageHandler.js'
+import { battleService } from './services/battle.service.js'
 
 const app = express()
 
@@ -34,8 +40,24 @@ app.use('/api/trades', tradeRouter)
 app.use(errorHandler)
 
 const port = Number(process.env.PORT) || 3000
-app.listen(port, () => {
+
+const server = app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`)
+})
+
+const connections = new Connections()
+const rooms = new RoomManager(
+    (userId, message) => connections.send(userId, message),
+    record => {
+        battleService.saveBattle(record).catch(err => console.error('Combat non sauvegardé', err))
+    }
+)
+
+startSocketServer(server, connections, {
+    readToken,
+    onConnect: userId => rooms.connect(userId),
+    onMessage: createMessageHandler(rooms, (userId, message) => connections.send(userId, message)),
+    onDisconnect: userId => rooms.disconnect(userId)
 })
 
 

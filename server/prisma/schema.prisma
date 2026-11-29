@@ -27,6 +27,8 @@ model User {
   receivedTrades         Trade[]      @relation("TradePartner")
   tradesToAnswer         Trade[]      @relation("TradeTurnUser")
   givenTradeItems        TradeItem[]  @relation("TradeItemGiver")
+  battlesAsPlayerA       Battle[]     @relation("BattlePlayerA")
+  battlesAsPlayerB       Battle[]     @relation("BattlePlayerB")
 
   @@map("users")
 }
@@ -228,4 +230,30 @@ enum TradeStatus {
   accepted
   declined
   cancelled
+}
+
+model Battle {
+  id          String       @id @db.Char(36)
+  player_a_id Int?
+  player_b_id Int?
+  bot_id      String?      @db.VarChar(50)
+  result      BattleResult
+  seed        Int
+  turns       Int
+  log         Json
+  started_at  DateTime     @db.Timestamp(0)
+  ended_at    DateTime     @db.Timestamp(0)
+
+  playerA User? @relation("BattlePlayerA", fields: [player_a_id], references: [id], onDelete: SetNull)
+  playerB User? @relation("BattlePlayerB", fields: [player_b_id], references: [id], onDelete: SetNull)
+
+  @@index([player_a_id])
+  @@index([player_b_id])
+  @@map("battles")
+}
+
+enum BattleResult {
+  player_a
+  player_b
+  draw
 }

@@ -1,0 +1,78 @@
+-- Données de développement : ne jamais exécuter en production
+-- Idempotent : relancé à chaque démarrage du conteneur, il remet les comptes de test dans leur état de départ
+-- Mot de passe de tous les comptes : studex123
+
+USE studex;
+
+-- Hash bcrypt de « studex123 », écrit une seule fois
+SET @pwd = '$2b$10$CttI5dL.WZdVihgYUUG8leWi2mBgeiVh41T/F0KRl/O80R1QOXkhy';
+
+-- Comptes
+INSERT INTO users (id, username, email, password, role, coins) VALUES
+    (1001, 'Admin',     'admin@studex.local',   @pwd, 'admin', 5000),
+    (1002, 'Joueur',    'joueur@studex.local',  @pwd, 'user',  1000),
+    (1003, 'Ami',       'ami@studex.local',     @pwd, 'user',  500),
+    (1004, 'Attente',   'attente@studex.local', @pwd, 'user',  200),
+    (1005, 'Refuse',    'refuse@studex.local',  @pwd, 'user',  200),
+    (1006, 'Nouveau',   'nouveau@studex.local', @pwd, 'user',  0)
+ON DUPLICATE KEY UPDATE username = VALUES(username), email = VALUES(email), password = VALUES(password), role = VALUES(role), coins = VALUES(coins);
+
+-- Cartes étudiantes : une validée par talent, une en attente, une refusée, aucune pour Nouveau
+INSERT INTO cards (id, name, subtitle, color, avatar, rarity, type, created_by, status, talent) VALUES
+    (1001, 'Admin.T',   'Compte administrateur', '#2aa9ad', '{"pose": 0, "skin": "#f1c27d", "hair": 0, "eyes": 0, "mouth": 0, "outfit": 0}', 'common', 'student', 1001, 'approved', 'striker'),
+    (1002, 'Joueur.T',  'Toujours prêt à jouer', '#ffe100', '{"pose": 1, "skin": "#c68642", "hair": 2, "eyes": 1, "mouth": 1, "outfit": 0}', 'common', 'student', 1002, 'approved', 'guardian'),
+    (1003, 'Ami.T',     'Attend une réponse',    '#e100ff', '{"pose": 2, "skin": "#8d5524", "hair": 4, "eyes": 3, "mouth": 2, "outfit": 0}', 'common', 'student', 1003, 'approved', 'energizer'),
+    (1004, 'Attente.T', 'Pas encore validée',    '#00e5ff', '{"pose": 0, "skin": "#ffdbac", "hair": 1, "eyes": 2, "mouth": 3, "outfit": 1}', 'common', 'student', 1004, 'pending',  'striker'),
+    (1005, 'Refuse.T',  'Sous-titre refusé',     '#0800ff', '{"pose": 0, "skin": "#e0ac69", "hair": 3, "eyes": 4, "mouth": 0, "outfit": 2}', 'common', 'student', 1005, 'rejected', 'guardian')
+ON DUPLICATE KEY UPDATE name = VALUES(name), subtitle = VALUES(subtitle), color = VALUES(color), avatar = VALUES(avatar),
+    created_by = VALUES(created_by), status = VALUES(status), talent = VALUES(talent);
+
+-- Collections : on vide puis on remplit, pour repartir du même état à chaque démarrage
+DELETE FROM user_cards WHERE user_id BETWEEN 1001 AND 1006;
+INSERT INTO user_cards (user_id, card_id, quantity) VALUES
+    -- Admin : toutes les cartes de collection et de combat, avec des doublons
+    (1001, 1, 3), (1001, 2, 2), (1001, 3, 1), (1001, 4, 1), (1001, 5, 1),
+    (1001, 6, 1), (1001, 7, 1), (1001, 8, 1), (1001, 9, 1), (1001, 10, 1),
+    (1001, 11, 2), (1001, 12, 1), (1001, 13, 1), (1001, 14, 1), (1001, 15, 1),
+    (1001, 16, 1), (1001, 17, 1), (1001, 18, 1), (1001, 19, 1), (1001, 20, 1),
+    (1001, 32, 1), (1001, 1002, 1),
+    -- Joueur : une partie des cartes, de quoi faire un deck de combat
+    (1002, 1, 1), (1002, 4, 2), (1002, 6, 1),
+    (1002, 15, 1), (1002, 16, 1), (1002, 17, 1), (1002, 18, 1), (1002, 19, 1), (1002, 20, 1),
+    (1002, 1001, 1),
+    -- Ami : juste assez pour combattre (5 cartes de combat)
+    (1003, 2, 1), (1003, 11, 1), (1003, 12, 1), (1003, 13, 1), (1003, 14, 1), (1003, 15, 1),
+    -- Attente et Refuse : quelques cartes, mais pas de carte validée
+    (1004, 1, 1), (1004, 11, 1),
+    (1005, 2, 1), (1005, 12, 1);
+
+-- Boosters : tout le monde au maximum (5), compteur relancé à maintenant
+INSERT INTO user_boosters (user_id, stored_booster, last_gained_at) VALUES
+    (1001, 5, UNIX_TIMESTAMP() * 1000), (1002, 5, UNIX_TIMESTAMP() * 1000), (1003, 5, UNIX_TIMESTAMP() * 1000),
+    (1004, 5, UNIX_TIMESTAMP() * 1000), (1005, 5, UNIX_TIMESTAMP() * 1000), (1006, 5, UNIX_TIMESTAMP() * 1000)
+ON DUPLICATE KEY UPDATE stored_booster = VALUES(stored_booster), last_gained_at = VALUES(last_gained_at);
+
+-- Amitiés : user_low / user_high = le plus petit et le plus grand id, pour la contrainte d'unicité de la paire
+DELETE FROM friendships WHERE requester_id BETWEEN 1001 AND 1006 OR addressee_id BETWEEN 1001 AND 1006;
+INSERT INTO friendships (requester_id, addressee_id, status, user_low, user_high) VALUES
+    (1001, 1002, 'accepted', 1001, 1002),
+    (1003, 1001, 'pending',  1001, 1003),
+    (1002, 1004, 'pending',  1002, 1004);
+
+-- Échanges entre Admin et Joueur (amis) : un à traiter par chacun
+DELETE FROM trades WHERE initiator_id BETWEEN 1001 AND 1006 OR partner_id BETWEEN 1001 AND 1006;
+INSERT INTO trades (id, initiator_id, partner_id, turn_user_id, initiator_coins, partner_coins, status, updated_at) VALUES
+    (1001, 1002, 1001, 1001, 50, 0,   'pending', NOW()),
+    (1002, 1001, 1002, 1002, 0,  100, 'pending', NOW()),
+    (1003, 1002, 1001, 1001, 0,  0,   'declined', NOW());
+INSERT INTO trade_items (trade_id, giver_id, card_id, quantity) VALUES
+    (1001, 1002, 17, 1), (1001, 1001, 3, 1),
+    (1002, 1001, 1, 2),  (1002, 1002, 4, 1),
+    (1003, 1002, 6, 1),  (1003, 1001, 9, 1);
+
+-- Signalements à traiter par l'admin : une carte et un joueur
+DELETE FROM reports WHERE reporter_id BETWEEN 1001 AND 1006;
+INSERT INTO reports (reporter_id, reported_user_id, card_id, reason, message) VALUES
+    (1002, NULL, 1004, 'inappropriate', 'Le sous-titre de cette carte n''est pas correct.'),
+    (1003, 1005, NULL, 'spam', 'Il m''envoie des demandes en boucle.');
+
