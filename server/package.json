@@ -10,7 +10,8 @@
     "db:migrate": "prisma migrate dev",
     "postdb:migrate": "prisma generate",
     "db:deploy": "prisma migrate deploy && prisma generate",
-    "db:seed": "prisma db execute --file db/seed.sql"
+    "db:seed": "prisma db execute --file db/seed.sql",
+    "db:seed:dev": "prisma db execute --file db/dev-seed.sql"
   },
   "type": "module",
   "dependencies": {
