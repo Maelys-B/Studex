@@ -14,5 +14,20 @@ services:
       timeout: 3s
       retries: 10
 
+  server:
+    build: ./server
+    env_file: ./server/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans .env}
+      SMTP_HOST: host.docker.internal
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:
