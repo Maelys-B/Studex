@@ -30,7 +30,7 @@ function rollRarity(): Rarity {
     return 'legendary'
 }
 
-const RARITY_RANK: Record<Rarity, number> = {
+export const RARITY_RANK: Record<Rarity, number> = {
     common: 0,
     uncommon: 1,
     rare: 2,
