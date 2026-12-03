@@ -1,4 +1,5 @@
 import { prisma, type Db } from '../lib/prisma.js'
+import type { Rarity } from '../types.js'
 
 export const collectionRepository = {
     findByUser(userId: number) {
@@ -9,36 +10,36 @@ export const collectionRepository = {
         })
     },
 
-    findOwnedRarity(db: Db, userId: number, cardId: number) {
+    findOwned(db: Db, userId: number, cardId: number, rarity: Rarity) {
         return db.userCard.findUnique({
-            where: { user_id_card_id: { user_id: userId, card_id: cardId } },
-            select: { card: { select: { rarity: true } } },
+            where: { user_id_card_id_rarity: { user_id: userId, card_id: cardId, rarity } },
+            select: { quantity: true },
         })
     },
 
     findQuantities(db: Db, userId: number, cardIds: number[]) {
         return db.userCard.findMany({
             where: { user_id: userId, card_id: { in: cardIds } },
-            select: { card_id: true, quantity: true },
+            select: { card_id: true, rarity: true, quantity: true },
         })
     },
 
-    removeCopies(db: Db, userId: number, cardId: number, count: number) {
+    removeCopies(db: Db, userId: number, cardId: number, rarity: Rarity, count: number) {
         return db.userCard.updateMany({
-            where: { user_id: userId, card_id: cardId, quantity: { gte: count } },
+            where: { user_id: userId, card_id: cardId, rarity, quantity: { gte: count } },
             data: { quantity: { decrement: count } },
         })
     },
 
-    addCopies(db: Db, userId: number, cardId: number, count: number) {
+    addCopies(db: Db, userId: number, cardId: number, rarity: Rarity, count: number) {
         return db.userCard.upsert({
-            where: { user_id_card_id: { user_id: userId, card_id: cardId } },
-            create: { user_id: userId, card_id: cardId, quantity: count },
+            where: { user_id_card_id_rarity: { user_id: userId, card_id: cardId, rarity } },
+            create: { user_id: userId, card_id: cardId, rarity, quantity: count },
             update: { quantity: { increment: count } },
         })
     },
 
-    deleteEmpty(db: Db, userId: number, cardId: number) {
-        return db.userCard.deleteMany({ where: { user_id: userId, card_id: cardId, quantity: 0 } })
+    deleteEmpty(db: Db, userId: number, cardId: number, rarity: Rarity) {
+        return db.userCard.deleteMany({ where: { user_id: userId, card_id: cardId, rarity, quantity: 0 } })
     },
 }

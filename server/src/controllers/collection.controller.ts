@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
+import { isRarity } from '../services/boosterLogic.js'
 import { collectionService } from '../services/collection.service.js'
 
 export const collectionController = {
@@ -8,11 +9,12 @@ export const collectionController = {
     },
 
     async sell(req: Request, res: Response) {
-        const { cardId, count } = req.body ?? {}
+        const { cardId, rarity, count } = req.body ?? {}
 
         if (!Number.isInteger(cardId)) throw new HttpError(400, 'Identifiant de carte invalide')
+        if (!isRarity(rarity)) throw new HttpError(400, 'Rareté invalide')
         if (!Number.isInteger(count) || count < 1) throw new HttpError(400, 'Nombre de cartes à vendre invalide')
 
-        res.json(await collectionService.sell(res.locals.userId, cardId, count))
+        res.json(await collectionService.sell(res.locals.userId, cardId, rarity, count))
     },
 }
