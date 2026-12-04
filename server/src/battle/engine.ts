@@ -1,5 +1,6 @@
 import { TALENTS } from '../shared/talent.js';
 import type { Action, BattleState, PlayerIndex, PlayerSetup, PlayerState, PlayerView, PublicPlayer, ActionResult, BattleEvent } from '../shared/type.js';
+import { actionKey } from'../shared/actions.js';
 
 export const MAX_TURNS = 30
 export const KOS_TO_WIN = 3
@@ -55,15 +56,6 @@ export function getLegalActions(state: BattleState, player: PlayerIndex): Action
 
 function opponent(player: PlayerIndex): PlayerIndex {
     return player ===  0 ? 1 : 0
-}
-
-function actionKey(action: Action): string {
-    switch (action.type) {
-        case 'USE_ABILITY': return `USE_ABILITY:${action.index}`
-        case 'SWITCH': return `SWITCH:${action.from}:${action.to}`
-        case 'PASS': return 'PASS'
-        case 'CHOOSE_NEXT': return `CHOOSE_NEXT:${action.cardId}`
-    }
 }
 
 function totalHp(player: PlayerState): number {

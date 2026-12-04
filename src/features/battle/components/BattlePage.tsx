@@ -1,6 +1,7 @@
 import type { SocketStatus } from '../services/battleSocket'
 import { useBattle } from '../hooks/useBattle'
 import { LineupPicker } from './LineupPicker'
+import { BattleBoard } from './BattleBoard'
 import { PageTitle } from '../../ui/components/PageTitle'
 
 const STATUS_LABELS: Record<SocketStatus, string> = {
@@ -13,7 +14,7 @@ const STATUS_LABELS: Record<SocketStatus, string> = {
 
 export function BattlePage() {
     const battle = useBattle()
-    const inBattle = battle.battle !== null && battle.battle.view.result === null
+    const current = battle.battle && battle.battle.view.result === null ? battle.battle : null
 
     return (
         <section className="page-shell">
@@ -24,12 +25,14 @@ export function BattlePage() {
             {battle.status !== 'open' && <p>{STATUS_LABELS[battle.status]}</p>}
             {battle.error && <p role="alert">{battle.error.message}</p>}
 
-            {inBattle
+            {current
                 ? (
-                    <>
-                        <pre>{JSON.stringify({ opponent: battle.opponentName, seq: battle.battle?.seq, turn: battle.battle?.view.turn }, null, 2)}</pre>
-                        <button type="button" onClick={battle.forfeit}>Abandonner</button>
-                    </>
+                    <BattleBoard
+                        view={current.view}
+                        opponentName={battle.opponentName ?? 'Adversaire'}
+                        onAction={battle.play}
+                        onForfeit={battle.forfeit}
+                    />
                 )
                 : <LineupPicker disabled={battle.status !== 'open'} onConfirm={lineup => battle.playBot(lineup)} />}
         </section>
