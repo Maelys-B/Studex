@@ -240,10 +240,16 @@ button:disabled {
   stroke-linejoin: round;
 }
 
-.app-nav__coins {
+.app-nav__side {
   position: absolute;
   top: 0.75em;
   right: 1.5em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.app-nav__coins {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
@@ -267,7 +273,7 @@ button:disabled {
 }
 
 @media (max-width: 900px) {
-  .app-nav__coins {
+  .app-nav__side {
     position: static;
     margin-top: 0.75em;
   }

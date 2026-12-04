@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Avatar, CardStatus } from '../../boosters/types'
+import type { Avatar, CardStatus, Rarity } from '../../boosters/types'
 import type { AvatarChoice } from '../assets/avatarParts'
 import type { Talent } from '@shared/talent'
 import { CardView } from '../../boosters/components/CardView'
@@ -51,6 +51,7 @@ export function MyCardPage({ onSaved }: MyCardPageProps) {
     const [error, setError] = useState<string | null>(null)
     const [saving, setSaving] = useState(false) 
     const [talent, setTalent] = useState<Talent | null>(null)
+    const [rarity, setRarity] = useState<Rarity>('common')
 
     useEffect(() => {
         fetchMyCard()
@@ -65,6 +66,7 @@ export function MyCardPage({ onSaved }: MyCardPageProps) {
                 setStatus(card.status)
                 setExists(true)
                 setTalent(card.talent)
+                setRarity(card.rarity)
             })
             .catch(err => setError(err.message))
             .finally(() => setLoading(false))
@@ -134,7 +136,7 @@ export function MyCardPage({ onSaved }: MyCardPageProps) {
                             subtitle,
                             color,
                             avatar,
-                            rarity: 'common',
+                            rarity,
                             type: 'student'
                         }}
                     />

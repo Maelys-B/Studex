@@ -1,4 +1,4 @@
-import type { Avatar, CardStatus } from '../../boosters/types'
+import type { Avatar, CardStatus, Rarity } from '../../boosters/types'
 import type { Talent } from '@shared/talent'
 
 export type StudentCardForm = {
@@ -15,6 +15,7 @@ export type MyCard = {
     subtitle: string,
     color: string,
     avatar: Avatar,
+    rarity: Rarity,
     status: CardStatus,
     talent: Talent | null
 }
