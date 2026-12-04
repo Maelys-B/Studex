@@ -1,0 +1,116 @@
+.notification-bell {
+    position: relative;
+}
+
+.notification-bell__button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6em;
+    height: 2.6em;
+    padding: 0;
+    border: 1px solid rgba(120, 190, 255, 0.5);
+    border-radius: 50%;
+    background: linear-gradient(180deg, #2b2a8c, #191a66);
+    color: #fff;
+}
+
+.notification-bell__button:hover,
+.notification-bell__button[aria-expanded='true'] {
+    border-color: #7be6ff;
+    background: linear-gradient(180deg, #2b2a8c, #191a66);
+    box-shadow: 0 0 10px rgba(123, 230, 255, 0.5);
+}
+
+.notification-bell__button svg {
+    width: 1.3em;
+    height: 1.3em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.notification-bell__count {
+    position: absolute;
+    top: -0.35em;
+    right: -0.35em;
+    min-width: 1.5em;
+    padding: 0 0.35em;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #27c4ea, #7a35e6);
+    color: #fff;
+    font-size: 0.75em;
+    font-weight: 800;
+    line-height: 1.5em;
+    text-align: center;
+    box-shadow: 0 0 8px rgba(123, 230, 255, 0.7);
+}
+
+.notification-bell__panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 20;
+    width: min(340px, calc(100vw - 32px));
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 14px;
+    border: 1px solid rgba(120, 190, 255, 0.6);
+    border-radius: 18px;
+    background: #12144a;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 14px rgba(123, 230, 255, 0.25);
+    color: #fff;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.notification-bell__title {
+    margin: 0 0 10px;
+    font-weight: 800;
+}
+
+.notification-bell__empty,
+.notification-bell__error {
+    margin: 0;
+    color: rgba(220, 235, 255, 0.75);
+    font-weight: 700;
+}
+
+.notification-bell__error {
+    color: #ff8a8a;
+}
+
+.notification-bell__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notification-bell__item {
+    padding: 10px 12px;
+    border: 1px solid rgba(160, 195, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.notification-bell__item--new {
+    border-color: #7be6ff;
+    background: rgba(123, 230, 255, 0.1);
+}
+
+.notification-bell__text {
+    margin: 0 0 4px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.notification-bell__date {
+    color: rgba(220, 235, 255, 0.6);
+    font-size: 0.8rem;
+}

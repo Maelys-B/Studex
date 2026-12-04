@@ -1,4 +1,4 @@
-import type { Card } from '../boosters/types'
+import type { Card, Rarity } from '../boosters/types'
 
 export type TradeStatus = 'pending' | 'accepted' | 'declined' | 'cancelled'
 
@@ -19,7 +19,7 @@ export type Trade = {
     receive: TradeSide
 }
 
-export type OfferCard = { cardId: number, quantity: number }
+export type OfferCard = { cardId: number, rarity: Rarity, quantity: number }
 
 export type OfferSide = { coins: number, cards: OfferCard[] }
 

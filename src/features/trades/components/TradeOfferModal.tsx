@@ -6,6 +6,7 @@ import { CardByType } from '../../boosters/components/CardByType'
 import type { CardKind, Rarity } from '../../boosters/types'
 import { counterTrade, createTrade, fetchPartnerCollection } from '../services/tradesApi'
 import type { Offer, OfferSide, TradableCard, Trade, TradeSide } from '../types'
+import { ownedKey, parseOwnedKey, type OwnedKey } from '../../collection/types'
 import '../../collection/assets/CollectionPage.css'
 import '../assets/TradeOfferModal.css'
 
@@ -23,7 +24,7 @@ const RARITY_LABEL: Record<Rarity, string> = {
     legendary: 'Légendaire',
 }
 
-type Selection = Record<number, number>
+type Selection = Partial<Record<OwnedKey, number>>
 
 type Props = {
     partner: { id: number, username: string },
@@ -33,11 +34,11 @@ type Props = {
 }
 
 const toSelection = (side?: TradeSide): Selection =>
-    Object.fromEntries((side?.cards ?? []).map(card => [card.id, card.quantity]))
+    Object.fromEntries((side?.cards ?? []).map(card => [ownedKey(card), card.quantity]))
 
 const toOfferSide = (coins: number, selection: Selection): OfferSide => ({
     coins,
-    cards: Object.entries(selection).map(([cardId, quantity]) => ({ cardId: Number(cardId), quantity })),
+    cards: Object.entries(selection).map(([key, quantity]) => ({ ...parseOwnedKey(key as OwnedKey), quantity: quantity ?? 0 })),
 })
 
 type SetQuantity = (card: TradableCard, quantity: number) => void
@@ -91,15 +92,15 @@ const CardPicker = memo(function CardPicker({ title, cards, selection, pinned, o
         .filter(card => typeFilter === 'all' || card.type === typeFilter)
         .filter(card => rarityFilter === 'all' || card.rarity === rarityFilter)
         .sort((a, b) =>
-            Number(b.id in pinned) - Number(a.id in pinned)
+            Number(ownedKey(b) in pinned) - Number(ownedKey(a) in pinned)
             || RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity)),
     [cards, typeFilter, rarityFilter, pinned])
 
     const setQuantity = useCallback<SetQuantity>((card, quantity) => {
         onChange(previous => {
             const next = { ...previous }
-            if (quantity <= 0) delete next[card.id]
-            else next[card.id] = Math.min(quantity, card.quantity, MAX_QUANTITY)
+            if (quantity <= 0) delete next[ownedKey(card)]
+            else next[ownedKey(card)] = Math.min(quantity, card.quantity, MAX_QUANTITY)
             return next
         })
     }, [onChange])
@@ -135,9 +136,9 @@ const CardPicker = memo(function CardPicker({ title, cards, selection, pinned, o
             ) : (
                 <ul className="offer-picker__grid">
                     {visible.map(card => {
-                        const quantity = selection[card.id] ?? 0
+                        const quantity = selection[ownedKey(card)] ?? 0
                         const canAdd = quantity < card.quantity && quantity < MAX_QUANTITY && (quantity > 0 || !isFull)
-                        return <OfferCardTile key={card.id} card={card} quantity={quantity} canAdd={canAdd} onSet={setQuantity} />
+                        return <OfferCardTile key={ownedKey(card)} card={card} quantity={quantity} canAdd={canAdd} onSet={setQuantity} />
                     })}
                 </ul>
             )}
