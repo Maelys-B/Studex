@@ -30,12 +30,16 @@ function rollRarity(): Rarity {
     return 'legendary'
 }
 
-const RARITY_RANK: Record<Rarity, number> = {
+export const RARITY_RANK: Record<Rarity, number> = {
     common: 0,
     uncommon: 1,
     rare: 2,
     epic: 3,
     legendary: 4
+}
+
+export function isRarity(value: unknown): value is Rarity {
+    return typeof value === 'string' && Object.hasOwn(RARITY_RANK, value)
 }
 
 function pickRandom(pool: Card[], type: CardKind, rarity: Rarity): Card {
@@ -44,6 +48,22 @@ function pickRandom(pool: Card[], type: CardKind, rarity: Rarity): Card {
         throw new Error(`No ${type} card with rarity ${rarity} in the database`)
     }
     return candidates[Math.floor(Math.random() * candidates.length)]
+}
+
+const RARITIES_DESCENDING: Rarity[] = ['legendary', 'epic', 'rare', 'uncommon', 'common']
+
+export function pickStudent(pool: Card[], rarity: Rarity): Card {
+    const students = pool.filter(card => card.type === 'student')
+
+    for (const candidate of RARITIES_DESCENDING.slice(RARITIES_DESCENDING.indexOf(rarity))) {
+        const unlocked = students.filter(card => RARITY_RANK[card.rarity] >= RARITY_RANK[candidate])
+        if (unlocked.length > 0) {
+            const card = unlocked[Math.floor(Math.random() * unlocked.length)]
+            return { ...card, rarity: candidate }
+        }
+    }
+
+    throw new Error('No student card in the database')
 }
 
 export function openBooster(pool: Card[]): BoosterContent {
@@ -60,7 +80,7 @@ export function openBooster(pool: Card[]): BoosterContent {
             pickRandom(pool, 'collection', rarities[2])
         ],
         battle: pickRandom(pool, 'battle', rollRarity()),
-        student: pickRandom(pool, 'student', rollRarity())
+        student: pickStudent(pool, rollRarity())
     }
 }
 

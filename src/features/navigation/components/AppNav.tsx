@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef } from 'react'
 import type { FocusEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
+import { NotificationBell } from '../../notifications/components/NotificationBell'
 
 type AppNavProps = {
     isAdmin: boolean
@@ -210,15 +211,18 @@ export function AppNav({ isAdmin, coins }: AppNavProps) {
                 ))}
             </div>
 
-            {coins !== undefined && (
-                <p className="app-nav__coins" aria-label={`${coins} coins`}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <circle cx="12" cy="12" r="5.5" />
-                    </svg>
-                    <span>{coins.toLocaleString('fr-FR')}</span>
-                </p>
-            )}
+            <div className="app-nav__side">
+                <NotificationBell />
+                {coins !== undefined && (
+                    <p className="app-nav__coins" aria-label={`${coins} coins`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <circle cx="12" cy="12" r="5.5" />
+                        </svg>
+                        <span>{coins.toLocaleString('fr-FR')}</span>
+                    </p>
+                )}
+            </div>
         </nav>
     )
 }

@@ -27,6 +27,10 @@ model User {
   receivedTrades         Trade[]      @relation("TradePartner")
   tradesToAnswer         Trade[]      @relation("TradeTurnUser")
   givenTradeItems        TradeItem[]  @relation("TradeItemGiver")
+  notifications          Notification[] @relation("NotificationRecipient")
+  triggeredNotifications Notification[] @relation("NotificationActor")
+  battlesAsPlayerA       Battle[]     @relation("BattlePlayerA")
+  battlesAsPlayerB       Battle[]     @relation("BattlePlayerB")
 
   @@map("users")
 }
@@ -52,6 +56,7 @@ model Card {
   owners     UserCard[]
   reports    Report[]
   tradeItems TradeItem[]
+  notifications Notification[]
 
   @@map("cards")
 }
@@ -75,13 +80,14 @@ model CardAttack {
 model UserCard {
   user_id     Int
   card_id     Int
+  rarity      Rarity
   quantity    Int       @default(1)
   obtained_at DateTime? @default(now()) @db.Timestamp(0)
 
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "user_cards_ibfk_1")
   card Card @relation(fields: [card_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "user_cards_ibfk_2")
 
-  @@id([user_id, card_id])
+  @@id([user_id, card_id, rarity])
   @@index([card_id], map: "card_id")
   @@map("user_cards")
 }
@@ -161,13 +167,14 @@ model TradeItem {
   trade_id Int
   giver_id Int
   card_id  Int
+  rarity   Rarity
   quantity Int @default(1)
 
   trade Trade @relation(fields: [trade_id], references: [id], onDelete: Cascade)
   giver User  @relation("TradeItemGiver", fields: [giver_id], references: [id], onDelete: Cascade)
   card  Card  @relation(fields: [card_id], references: [id], onDelete: Cascade)
 
-  @@unique([trade_id, giver_id, card_id])
+  @@unique([trade_id, giver_id, card_id, rarity])
   @@index([giver_id])
   @@index([card_id])
   @@map("trade_items")
@@ -228,4 +235,54 @@ enum TradeStatus {
   accepted
   declined
   cancelled
+}
+
+model Notification {
+  id         Int              @id @default(autoincrement())
+  user_id    Int
+  type       NotificationType
+  actor_id   Int?
+  card_id    Int?
+  rarity     Rarity?
+  is_read    Boolean          @default(false)
+  created_at DateTime         @default(now()) @db.Timestamp(0)
+
+  user  User  @relation("NotificationRecipient", fields: [user_id], references: [id], onDelete: Cascade)
+  actor User? @relation("NotificationActor", fields: [actor_id], references: [id], onDelete: SetNull)
+  card  Card? @relation(fields: [card_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, is_read])
+  @@index([actor_id])
+  @@index([card_id])
+  @@map("notifications")
+}
+
+enum NotificationType {
+  rarity_unlocked
+}
+
+model Battle {
+  id          String       @id @db.Char(36)
+  player_a_id Int?
+  player_b_id Int?
+  bot_id      String?      @db.VarChar(50)
+  result      BattleResult
+  seed        Int
+  turns       Int
+  log         Json
+  started_at  DateTime     @db.Timestamp(0)
+  ended_at    DateTime     @db.Timestamp(0)
+
+  playerA User? @relation("BattlePlayerA", fields: [player_a_id], references: [id], onDelete: SetNull)
+  playerB User? @relation("BattlePlayerB", fields: [player_b_id], references: [id], onDelete: SetNull)
+
+  @@index([player_a_id])
+  @@index([player_b_id])
+  @@map("battles")
+}
+
+enum BattleResult {
+  player_a
+  player_b
+  draw
 }

@@ -1,10 +1,12 @@
 import type { TradeOffer } from '../repositories/trade.repository.js'
+import type { Rarity } from '../types.js'
+import { isRarity } from './boosterLogic.js'
 
 export const MAX_CARDS_PER_SIDE = 10
 export const MAX_QUANTITY = 99
 export const MAX_COINS = 1_000_000
 
-export type OfferCard = { cardId: number, quantity: number }
+export type OfferCard = { cardId: number, rarity: Rarity, quantity: number }
 export type OfferSide = { coins: number, cards: OfferCard[] }
 export type OfferInput = { give: OfferSide, receive: OfferSide }
 
@@ -16,18 +18,22 @@ function validateSide(raw: any, label: string): OfferSide | string {
     if (!Array.isArray(cards)) return `Liste de cartes ${label} invalide`
     if (cards.length > MAX_CARDS_PER_SIDE) return `${MAX_CARDS_PER_SIDE} cartes différentes maximum ${label}`
 
-    const seen = new Set<number>()
+    const seen = new Set<string>()
     const parsed: OfferCard[] = []
     for (const card of cards) {
         const cardId = card?.cardId
+        const rarity = card?.rarity
         const quantity = card?.quantity ?? 1
 
         if (!Number.isInteger(cardId)) return `Identifiant de carte ${label} invalide`
+        if (!isRarity(rarity)) return `Rareté de carte ${label} invalide`
         if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) return `Quantité de carte ${label} invalide`
-        if (seen.has(cardId)) return `La même carte apparaît deux fois ${label}`
 
-        seen.add(cardId)
-        parsed.push({ cardId, quantity })
+        const key = `${cardId}-${rarity}`
+        if (seen.has(key)) return `La même carte apparaît deux fois ${label}`
+
+        seen.add(key)
+        parsed.push({ cardId, rarity, quantity })
     }
 
     return { coins, cards: parsed }
@@ -53,8 +59,8 @@ export function buildTradeOffer(input: OfferInput, actorId: number, otherId: num
         initiator_coins: actorIsInitiator ? input.give.coins : input.receive.coins,
         partner_coins: actorIsInitiator ? input.receive.coins : input.give.coins,
         items: [
-            ...input.give.cards.map(card => ({ giver_id: actorId, card_id: card.cardId, quantity: card.quantity })),
-            ...input.receive.cards.map(card => ({ giver_id: otherId, card_id: card.cardId, quantity: card.quantity })),
+            ...input.give.cards.map(card => ({ giver_id: actorId, card_id: card.cardId, rarity: card.rarity, quantity: card.quantity })),
+            ...input.receive.cards.map(card => ({ giver_id: otherId, card_id: card.cardId, rarity: card.rarity, quantity: card.quantity })),
         ],
     }
 }

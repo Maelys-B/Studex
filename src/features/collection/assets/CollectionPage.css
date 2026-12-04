@@ -261,6 +261,107 @@ html:has(.collection-page)::-webkit-scrollbar {
     color: #f5b83d;
 }
 
+.collection-evolution {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: min(320px, 100%);
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 190, 150, 0.4);
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.collection-evolution--ready {
+    border-color: var(--accent);
+}
+
+.collection-evolution__title {
+    margin: 0;
+    color: var(--cream);
+    font-family: var(--font-title);
+    font-weight: 800;
+    font-size: 1.3rem;
+}
+
+.collection-evolution__path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.collection-evolution__path svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.collection-evolution__rarity {
+    padding: 1px 10px;
+    border: 1px solid var(--rarity);
+    border-radius: 999px;
+    background: var(--navy-dark);
+    color: var(--rarity);
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.collection-evolution__bar {
+    height: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 190, 150, 0.4);
+    border-radius: 999px;
+    background: var(--ink-deep);
+}
+
+.collection-evolution__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent-dark), var(--accent-light));
+    transition: width 0.3s ease-out;
+}
+
+.collection-evolution__count {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.collection-evolution__button {
+    border-radius: 999px;
+}
+
+.collection-evolution:not(.collection-evolution--ready) .collection-evolution__button {
+    border-color: rgba(255, 190, 150, 0.6);
+    background: transparent;
+    color: var(--accent-light);
+}
+
+.collection-evolution:not(.collection-evolution--ready) .collection-evolution__button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--ink-deep);
+}
+
+.collection-evolution__done {
+    max-width: 320px;
+    margin: 0;
+    color: var(--accent-light);
+    font-weight: 700;
+    text-align: center;
+}
+
 .collection-modal__sale {
     margin: 0;
     color: #ffd36b;

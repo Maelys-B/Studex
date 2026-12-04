@@ -1,0 +1,190 @@
+.evolution-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    display: flex;
+    padding: 16px;
+    overflow-y: auto;
+    background: rgba(10, 13, 26, 0.9);
+}
+
+.evolution-modal__box {
+    --evolution-card: min(300px, 30vw, calc((100dvh - 320px) * 2 / 3));
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    margin: auto;
+    padding: 32px 40px;
+    border: 1px solid rgba(255, 190, 150, 0.7);
+    border-radius: 24px;
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    color: var(--cream);
+    font-family: var(--font-body);
+}
+
+.evolution-modal__title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.evolution-modal__stage {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.evolution-modal__side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+}
+
+.evolution-modal__caption {
+    color: var(--accent-light);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.evolution-modal__card {
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--rarity) 70%, transparent));
+}
+
+.evolution-modal__card .card {
+    --card-width: var(--evolution-card);
+}
+
+.evolution-modal__side--locked .evolution-modal__card {
+    filter: grayscale(0.6) brightness(0.6);
+}
+
+.evolution-modal__rarity {
+    padding: 4px 18px;
+    border: 1px solid var(--rarity);
+    border-radius: 999px;
+    background: var(--navy-dark);
+    color: var(--rarity);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.evolution-modal__middle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 180px;
+}
+
+.evolution-modal__arrow {
+    width: 64px;
+    height: 64px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.evolution-modal__bar {
+    width: 100%;
+    height: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 190, 150, 0.4);
+    border-radius: 999px;
+    background: var(--ink-deep);
+}
+
+.evolution-modal__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent-dark), var(--accent-light));
+    transition: width 0.3s ease-out;
+}
+
+.evolution-modal__count {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.evolution-modal__hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-align: center;
+}
+
+.evolution-modal__error {
+    margin: 0;
+    color: #ff8a8a;
+    font-weight: 600;
+}
+
+.evolution-modal__actions {
+    display: flex;
+    gap: 16px;
+}
+
+.evolution-modal__actions button {
+    padding: 12px 30px;
+    border-radius: 999px;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.evolution-modal__cancel {
+    border-color: rgba(253, 244, 238, 0.5);
+    background: transparent;
+    color: var(--cream);
+}
+
+.evolution-modal__cancel:hover:not(:disabled) {
+    border-color: var(--cream);
+    background: var(--cream);
+    color: var(--ink-deep);
+}
+
+.evolution-modal__confirm:disabled,
+.evolution-modal__confirm:disabled:hover {
+    border-color: rgba(255, 190, 150, 0.3);
+    background: transparent;
+    color: rgba(253, 244, 238, 0.45);
+    opacity: 1;
+}
+
+.evolution-modal__warning {
+    margin: -8px 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1 / 1) {
+    .evolution-modal__box {
+        --evolution-card: min(40vw, calc((100dvh - 420px) / 2 * 2 / 3));
+        padding: 24px 16px;
+    }
+
+    .evolution-modal__stage {
+        gap: 12px;
+    }
+
+    .evolution-modal__middle {
+        width: 110px;
+    }
+
+    .evolution-modal__arrow {
+        width: 40px;
+        height: 40px;
+    }
+}

@@ -20,7 +20,7 @@ async function assertCanGive(db: Db, offer: TradeOffer, userId: number, coins: n
 
     const owned = await collectionRepository.findQuantities(db, userId, cards.map(card => card.card_id))
     for (const card of cards) {
-        const quantity = owned.find(row => row.card_id === card.card_id)?.quantity ?? 0
+        const quantity = owned.find(row => row.card_id === card.card_id && row.rarity === card.rarity)?.quantity ?? 0
         if (quantity < card.quantity) throw new HttpError(409, `${who} pas assez d'exemplaires d'une des cartes`)
     }
 }
@@ -53,7 +53,7 @@ function toView(trade: TradeDetails, userId: number) {
     const isInitiator = trade.initiator.id === userId
     const cardsOf = (giverId: number) => trade.items
         .filter(item => item.giver_id === giverId)
-        .map(item => ({ ...item.card, quantity: item.quantity }))
+        .map(item => ({ ...item.card, rarity: item.rarity, quantity: item.quantity }))
     const other = isInitiator ? trade.partner : trade.initiator
 
     return {
@@ -86,7 +86,7 @@ export const tradeService = {
         await assertFriends(userId, partnerId)
 
         const cards = await collectionService.list(partnerId)
-        return cards.map(({ can_report: _canReport, sell_price: _sellPrice, ...card }) => card)
+        return cards.map(({ can_report: _canReport, sell_price: _sellPrice, evolution: _evolution, ...card }) => card)
     },
 
     async create(userId: number, partnerId: number, input: OfferInput) {
@@ -124,10 +124,10 @@ export const tradeService = {
             for (const item of trade.items) {
                 const receiverId = item.giver_id === trade.initiator_id ? trade.partner_id : trade.initiator_id
 
-                const removed = await collectionRepository.removeCopies(tx, item.giver_id, item.card_id, item.quantity)
+                const removed = await collectionRepository.removeCopies(tx, item.giver_id, item.card_id, item.rarity, item.quantity)
                 if (removed.count === 0) throw new HttpError(409, 'Une des cartes n\'est plus disponible')
-                await collectionRepository.deleteEmpty(tx, item.giver_id, item.card_id)
-                await collectionRepository.addCopies(tx, receiverId, item.card_id, item.quantity)
+                await collectionRepository.deleteEmpty(tx, item.giver_id, item.card_id, item.rarity)
+                await collectionRepository.addCopies(tx, receiverId, item.card_id, item.rarity, item.quantity)
             }
 
             const transfers = [

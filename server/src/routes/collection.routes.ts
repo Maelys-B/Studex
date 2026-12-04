@@ -8,3 +8,4 @@ collectionRouter.use(verifyToken, requireCard)
 
 collectionRouter.get('/', collectionController.list)
 collectionRouter.post('/sell', collectionController.sell)
+collectionRouter.post('/evolve', collectionController.evolve)

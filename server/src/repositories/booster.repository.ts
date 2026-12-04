@@ -1,5 +1,5 @@
 import { prisma, type Db } from '../lib/prisma.js'
-import type { BoosterState } from '../types.js'
+import type { BoosterState, Rarity } from '../types.js'
 
 export const boosterRepository = {
     ensureState(userId: number, initial: BoosterState) {
@@ -22,11 +22,11 @@ export const boosterRepository = {
         })
     },
 
-    async addCards(tx: Db, userId: number, cardIds: number[]) {
-        for (const cardId of cardIds) {
+    async addCards(tx: Db, userId: number, cards: { id: number, rarity: Rarity }[]) {
+        for (const { id: cardId, rarity } of cards) {
             await tx.userCard.upsert({
-                where: { user_id_card_id: { user_id: userId, card_id: cardId } },
-                create: { user_id: userId, card_id: cardId },
+                where: { user_id_card_id_rarity: { user_id: userId, card_id: cardId, rarity } },
+                create: { user_id: userId, card_id: cardId, rarity },
                 update: { quantity: { increment: 1 } },
             })
         }

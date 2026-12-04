@@ -1,6 +1,7 @@
 import { prisma, type Db } from '../lib/prisma.js'
+import type { Rarity } from '../types.js'
 
-export type TradeItemInput = { giver_id: number, card_id: number, quantity: number }
+export type TradeItemInput = { giver_id: number, card_id: number, rarity: Rarity, quantity: number }
 
 export type TradeOffer = {
     initiator_coins: number
@@ -20,8 +21,9 @@ const tradeDetails = {
     items: {
         select: {
             giver_id: true,
+            rarity: true,
             quantity: true,
-            card: { select: { id: true, name: true, image: true, rarity: true } },
+            card: { select: { id: true, name: true, image: true } },
         },
     },
 } as const
@@ -44,7 +46,7 @@ export const tradeRepository = {
     findById(db: Db, id: number) {
         return db.trade.findUnique({
             where: { id },
-            include: { items: { select: { giver_id: true, card_id: true, quantity: true } } },
+            include: { items: { select: { giver_id: true, card_id: true, rarity: true, quantity: true } } },
         })
     },
 
