@@ -1,6 +1,7 @@
 import { prisma, type Db } from '../lib/prisma.js'
 import type { Prisma } from '../generated/prisma/client.js'
 import { Talent } from '../shared/talent.js';
+import type { Rarity } from '../types.js'
 
 export type StudentCardData = {
     name: string,
@@ -30,6 +31,14 @@ export const cardRepository = {
             },
             orderBy: { id: 'asc' },
         })
+    },
+
+    findForEvolution(db: Db, id: number) {
+        return db.card.findUnique({ where: { id }, select: { type: true, rarity: true, created_by: true } })
+    },
+
+    unlockRarity(db: Db, id: number, from: Rarity, to: Rarity) {
+        return db.card.updateMany({ where: { id, rarity: from }, data: { rarity: to } })
     },
 
     findApprovedWithAttacks(db: Db) {
