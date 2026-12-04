@@ -3,10 +3,15 @@ import type { Action, PlayerView, PublicPlayer } from '@shared/type'
 import { isLegalAction } from '@shared/actions'
 import { FighterCard } from './FighterCard'
 import '../assets/BattleBoard.css'
+import { TURN_MS } from '@shared/protocol'
+import { TurnTimer } from './TurnTimer'
 
 type BattleBoardProps = {
     view: PlayerView,
+    seq: number,
+    timeLeftMs: number,
     opponentName: string,
+    opponentConnected: boolean,
     onAction: (action: Action) => void,
     onForfeit: () => void
 }
@@ -23,7 +28,7 @@ function PlayerHeader({ name, player, reserveCount }: { name: string, player: Pu
     )
 }
 
-export function BattleBoard({ view, opponentName, onAction, onForfeit }: BattleBoardProps) {
+export function BattleBoard({ view, seq, timeLeftMs,  opponentName, opponentConnected, onAction, onForfeit }: BattleBoardProps) {
     const [selectedId, setSelectedId] = useState<number | null>(null)
     const { me, opponent, legalActions } = view
     const can = (action: Action) => isLegalAction(legalActions, action)
@@ -64,6 +69,14 @@ export function BattleBoard({ view, opponentName, onAction, onForfeit }: BattleB
             </section>
 
             <p className="board__status" aria-live="polite">Tour {view.turn} / {view.maxTurns} · {status}</p>
+
+            <TurnTimer key={`${seq}-${timeLeftMs}`} timeLeftMs={timeLeftMs} totalMs={TURN_MS} />
+
+            {!opponentConnected && (
+                <p className="board__warning" role="status">
+                    {opponentName} s'est déconnecté. S'il ne revient pas dans les 60 secondes, tu gagnes.
+                </p>
+            )}
 
             <section className="board__side" aria-label="Ton côté">
                 <div className="board__active">

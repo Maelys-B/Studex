@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import type { SocketStatus } from '../services/battleSocket'
 import { useBattle } from '../hooks/useBattle'
 import { LineupPicker } from './LineupPicker'
 import { BattleBoard } from './BattleBoard'
+import { BattleResult } from './BattleResult'
 import { PageTitle } from '../../ui/components/PageTitle'
 
 const STATUS_LABELS: Record<SocketStatus, string> = {
@@ -14,7 +16,12 @@ const STATUS_LABELS: Record<SocketStatus, string> = {
 
 export function BattlePage() {
     const battle = useBattle()
-    const current = battle.battle && battle.battle.view.result === null ? battle.battle : null
+    const [dismissedId, setDismissedId] = useState<string | null>(null)
+    const snapshot = battle.battle
+    const opponentName = battle.opponentName ?? 'Adversaire'
+
+    const playing = snapshot && snapshot.view.result === null ? snapshot : null
+    const finished = snapshot && snapshot.view.result !== null && snapshot.battleId !== dismissedId ? snapshot : null
 
     return (
         <section className="page-shell">
@@ -25,16 +32,30 @@ export function BattlePage() {
             {battle.status !== 'open' && <p>{STATUS_LABELS[battle.status]}</p>}
             {battle.error && <p role="alert">{battle.error.message}</p>}
 
-            {current
-                ? (
-                    <BattleBoard
-                        view={current.view}
-                        opponentName={battle.opponentName ?? 'Adversaire'}
-                        onAction={battle.play}
-                        onForfeit={battle.forfeit}
-                    />
-                )
-                : <LineupPicker disabled={battle.status !== 'open'} onConfirm={lineup => battle.playBot(lineup)} />}
+            {playing && (
+                <BattleBoard
+                    view={playing.view}
+                    seq={playing.seq}
+                    timeLeftMs={playing.timeLeftMs}
+                    opponentName={opponentName}
+                    opponentConnected={battle.opponentConnected}
+                    onAction={battle.play}
+                    onForfeit={battle.forfeit}
+                />
+            )}
+
+            {finished && (
+                <BattleResult
+                    view={finished.view}
+                    events={battle.events}
+                    opponentName={opponentName}
+                    onReplay={() => setDismissedId(finished.battleId)}
+                />
+            )}
+
+            {!playing && !finished && (
+                <LineupPicker disabled={battle.status !== 'open'} onConfirm={lineup => battle.playBot(lineup)} />
+            )}
         </section>
     )
 }
