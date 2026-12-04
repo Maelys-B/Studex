@@ -236,6 +236,107 @@ html:has(.collection-page)::-webkit-scrollbar {
     background: #ffc95c;
 }
 
+.collection-evolution {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: min(320px, 100%);
+    padding: 14px 16px;
+    border: 1px solid rgba(160, 195, 255, 0.35);
+    border-radius: var(--radius);
+    background: rgba(8, 10, 45, 0.6);
+}
+
+.collection-evolution--ready {
+    border-color: #7be6ff;
+    box-shadow: 0 0 14px rgba(123, 230, 255, 0.4);
+}
+
+.collection-evolution__title {
+    margin: 0;
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.collection-evolution__path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.collection-evolution__path svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: rgba(220, 235, 255, 0.8);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.collection-evolution__rarity {
+    padding: 1px 10px;
+    border: 1px solid var(--rarity);
+    border-radius: 999px;
+    color: var(--rarity);
+    font-size: 0.85rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.collection-evolution__bar {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(220, 235, 255, 0.15);
+}
+
+.collection-evolution__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #27c4ea, #a97bff);
+    transition: width 0.3s ease-out;
+}
+
+.collection-evolution__count {
+    margin: 0;
+    color: rgba(220, 235, 255, 0.85);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.collection-evolution__button {
+    border-color: #7be6ff;
+    background: linear-gradient(90deg, #27c4ea, #12144a 75%);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(123, 230, 255, 0.6);
+}
+
+.collection-evolution__button:hover:not(:disabled) {
+    filter: brightness(1.2);
+}
+
+.collection-evolution__button:disabled {
+    border-color: rgba(220, 235, 255, 0.25);
+    background: rgba(220, 235, 255, 0.08);
+    box-shadow: none;
+    color: rgba(220, 235, 255, 0.45);
+    cursor: not-allowed;
+}
+
+.collection-evolution__done {
+    max-width: 320px;
+    margin: 0;
+    color: #7be6ff;
+    font-weight: bold;
+    text-align: center;
+}
+
 .collection-modal__sale {
     margin: 0;
     color: #ffd36b;

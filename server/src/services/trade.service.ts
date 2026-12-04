@@ -86,7 +86,7 @@ export const tradeService = {
         await assertFriends(userId, partnerId)
 
         const cards = await collectionService.list(partnerId)
-        return cards.map(({ can_report: _canReport, sell_price: _sellPrice, ...card }) => card)
+        return cards.map(({ can_report: _canReport, sell_price: _sellPrice, evolution: _evolution, ...card }) => card)
     },
 
     async create(userId: number, partnerId: number, input: OfferInput) {

@@ -5,6 +5,7 @@ import { userRepository } from '../repositories/user.repository.js'
 import { toAttack } from './card.service.js'
 import type { Rarity } from '../types.js'
 import { SELL_PRICE } from './coinLogic.js'
+import { nextEvolution } from './evolutionLogic.js'
 
 export const collectionService = {
     async list(userId: number) {
@@ -26,6 +27,7 @@ export const collectionService = {
             obtained_at,
             can_report: card.created_by !== null && card.created_by !== userId,
             sell_price: SELL_PRICE[rarity],
+            evolution: nextEvolution(card.type, rarity),
             attacks: card.attacks.length > 0 ? card.attacks.map(toAttack) : undefined,
         }))
     },

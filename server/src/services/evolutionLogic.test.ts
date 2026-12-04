@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { planEvolution, type EvolutionInput } from './evolutionLogic.js'
+import { nextEvolution, planEvolution, type EvolutionInput } from './evolutionLogic.js'
 
 const student = (overrides: Partial<EvolutionInput> = {}): EvolutionInput => ({
     cardType: 'student', ownedRarity: 'common', ownedQuantity: 6, unlockedRarity: 'common', ...overrides
@@ -32,6 +32,12 @@ test('refuse sans assez de doublons', () => {
 
 test('refuse une carte légendaire', () => {
     assert.equal(planEvolution(student({ ownedRarity: 'legendary', unlockedRarity: 'legendary' })), 'Cette carte est déjà légendaire')
+})
+
+test("donne la prochaine évolution d'un exemplaire", () => {
+    assert.deepEqual(nextEvolution('student', 'rare'), { to: 'epic', cost: 3 })
+    assert.equal(nextEvolution('student', 'legendary'), null)
+    assert.equal(nextEvolution('battle', 'common'), null)
 })
 
 test('refuse les cartes qui ne sont pas étudiantes', () => {

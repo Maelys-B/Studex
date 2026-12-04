@@ -16,6 +16,12 @@ const NEXT_RARITY: Record<Rarity, Rarity | null> = {
     legendary: null
 }
 
+export function nextEvolution(cardType: CardKind, rarity: Rarity): { to: Rarity, cost: number } | null {
+    const to = NEXT_RARITY[rarity]
+    if (cardType !== 'student' || to === null) return null
+    return { to, cost: EVOLUTION_COST[rarity as Exclude<Rarity, 'legendary'>] }
+}
+
 export type EvolutionInput = {
     cardType: CardKind,
     ownedRarity: Rarity,

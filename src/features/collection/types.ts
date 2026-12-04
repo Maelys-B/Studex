@@ -13,5 +13,8 @@ export type OwnedCard = Card & {
     quantity: number,
     obtained_at: string,
     can_report: boolean,
-    sell_price: number
+    sell_price: number,
+    evolution: { to: Rarity, cost: number } | null
 }
+
+export type EvolutionResult = { from: Rarity, to: Rarity, duplicatesSpent: number, unlocked: boolean }
