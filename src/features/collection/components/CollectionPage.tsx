@@ -3,7 +3,7 @@ import { fetchCollection, sellCards } from '../services/collectionService'
 import { CardByType } from '../../boosters/components/CardByType'
 import { CardTilt } from '../../boosters/components/CardTilt'
 import type { CardKind, Rarity } from '../../boosters/types'
-import type { OwnedCard } from '../types'
+import { ownedKey, type OwnedCard, type OwnedKey } from '../types'
 import { ReportModal } from '../../reports/components/ReportModal'
 import '../assets/CollectionPage.css'
 
@@ -37,7 +37,7 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
     const [error, setError] = useState('')
     const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
     const [sortOrder, setSortOrder] = useState<SortOrder>('recent')
-    const [selectedId, setSelectedId] = useState<number | null>(null)
+    const [selectedKey, setSelectedKey] = useState<OwnedKey | null>(null)
     const [busy, setBusy] = useState(false)
     const [actionError, setActionError] = useState('')
     const [pendingSellAll, setPendingSellAll] = useState<boolean | null>(null)
@@ -51,10 +51,10 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
             .finally(() => setLoading(false))
     }, [])
 
-    const selectedCard = cards.find(card => card.id === selectedId) ?? null
+    const selectedCard = cards.find(card => ownedKey(card) === selectedKey) ?? null
 
     const closeModal = () => {
-        setSelectedId(null)
+        setSelectedKey(null)
         setActionError('')
         setPendingSellAll(null)
         setLastSale(0)
@@ -62,7 +62,7 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
     }
 
     useEffect(() => {
-        if (selectedId === null) {
+        if (selectedKey === null) {
             return
         }
         const onKeyDown = (e: KeyboardEvent) => {
@@ -77,7 +77,7 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
         }
         window.addEventListener('keydown', onKeyDown)
         return () => window.removeEventListener('keydown', onKeyDown)
-    }, [selectedId, pendingSellAll])
+    }, [selectedKey, pendingSellAll])
 
     const handleSell = async (card: OwnedCard, all: boolean) => {
         const count = all ? card.quantity : 1
@@ -86,9 +86,9 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
         setActionError('')
         setLastSale(0)
         try {
-            const { earned, coins } = await sellCards(card.id, count)
+            const { earned, coins } = await sellCards(card.id, card.rarity, count)
             setCards(current => current
-                .map(c => c.id === card.id ? { ...c, quantity: c.quantity - count } : c)
+                .map(c => ownedKey(c) === ownedKey(card) ? { ...c, quantity: c.quantity - count } : c)
                 .filter(c => c.quantity > 0)
             )
             setLastSale(earned)
@@ -146,11 +146,11 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
             ) : (
                 <ul className="collection-page__grid">
                     {visibleCards.map(card => (
-                        <li key={card.id} className="collection-page__item">
+                        <li key={ownedKey(card)} className="collection-page__item">
                             <button
                                 type="button"
                                 className="collection-page__card-button"
-                                onClick={() => setSelectedId(card.id)}
+                                onClick={() => setSelectedKey(ownedKey(card))}
                                 aria-label={`Voir ${card.name}`}
                             >
                                 <CardByType card={card} />

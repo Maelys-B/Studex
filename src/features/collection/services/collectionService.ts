@@ -1,3 +1,4 @@
+import type { Rarity } from '../../boosters/types'
 import type { OwnedCard } from '../types'
 
 const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` })
@@ -10,11 +11,11 @@ export async function fetchCollection(): Promise<OwnedCard[]> {
     return response.json()
 }
 
-export async function sellCards(cardId: number, count: number): Promise<{ earned: number, coins: number }> {
+export async function sellCards(cardId: number, rarity: Rarity, count: number): Promise<{ earned: number, coins: number }> {
     const response = await fetch('/api/collection/sell', {
         method: 'POST',
         headers: {...authHeaders(), 'Content-Type': 'application/json',},
-        body: JSON.stringify({ cardId, count }),
+        body: JSON.stringify({ cardId, rarity, count }),
     })
 
     const json = await response.json()
