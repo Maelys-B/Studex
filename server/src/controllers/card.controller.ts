@@ -37,8 +37,8 @@ export const cardController = {
     },
 
     async updateMine(req: Request, res: Response) {
-        await cardService.updateMine(res.locals.userId, readStudentCard(req))
-        res.json({ status: 'pending' })
+        const status = await cardService.updateMine(res.locals.userId, readStudentCard(req))
+        res.json({ status })
     },
 
     async updateTalent(req: Request, res: Response) {
