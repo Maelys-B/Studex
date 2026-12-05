@@ -99,7 +99,7 @@ function switchCards(me: PlayerState, from: number, to: number) {
         me.active = to
         me.shield = 0
     } else {
-        me.bench = me.bench.map(id => (id === to ? from : id))
+        me.bench = me.bench.map(id => (id === from ? to : id))
         me.reserve = me.reserve.map(id => (id === to ? from : id))
     }
 }

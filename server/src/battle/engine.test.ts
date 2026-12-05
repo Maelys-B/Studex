@@ -318,3 +318,10 @@ test('le bot aléatoire termine 1000 combats sans action interdite', () => {
 test('la même graine rejoue exactement le même combat', () => {
     assert.deepEqual(botBattle(42), botBattle(42))
 })
+test('échanger une carte du banc avec la réserve', () => {
+    const state = play(createBattle(twoPlayers(), 0), 0, { type: 'SWITCH', from: 12, to: 14 })
+    const me = state.players[0]
+    assert.deepEqual(me.bench, [14, 13])
+    assert.deepEqual(me.reserve, [12, 15])
+    assert.equal(new Set([me.active, ...me.bench, ...me.reserve]).size, 5)
+})
