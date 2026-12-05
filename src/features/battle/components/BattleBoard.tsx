@@ -34,7 +34,7 @@ function PlayerPanel({ name, player, card, side, onReport }: { name: string, pla
                         <span key={index} className={`ko-pip${index < player.knockouts ? ' ko-pip--filled' : ''}`} />
                     ))}
                 </div>
-                <span className="panel__energy">{player.energy} énergie</span>
+                <span className="panel__energy">{player.energy} énergie{player.energy > 1 ? 's' : ''}</span>
             </div>
             <StudentBadge name={name} talent={player.talent} card={card} />
             {onReport && <button type="button" className="panel__report" onClick={onReport}>Signaler</button>}
@@ -244,7 +244,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConne
                                     >
                                         <strong>{ability.name}</strong>
                                         <span>{ability.kind === 'attack' ? `${ability.value} dégâts` : `Bouclier ${ability.value}`}</span>
-                                        <small>{ability.cost} énergie</small>
+                                        <small>{ability.cost} énergie{ability.cost > 1 ? 's' : ''}</small>
                                     </button>
                                 )
                             })}
