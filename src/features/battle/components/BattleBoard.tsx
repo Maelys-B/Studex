@@ -4,6 +4,7 @@ import { isLegalAction } from '@shared/actions'
 import { FighterCard } from './FighterCard'
 import { buildEffects, effectKey } from '../services/battleEffects'
 import { useCardFlight } from '../hooks/useCardFlight'
+import { ReportModal } from '../../reports/components/ReportModal'
 import '../assets/BattleBoard.css'
 import { TURN_MS } from '@shared/protocol'
 import { KOS_TO_WIN } from '@shared/rules'
@@ -24,7 +25,7 @@ type BattleBoardProps = {
 
 type Place = 'my-active' | 'my-bench' | 'my-reserve' | 'opponent'
 
-function PlayerPanel({ name, player, card, side }: { name: string, player: PublicPlayer, card?: MyCard | null, side: 'me' | 'opponent' }) {
+function PlayerPanel({ name, player, card, side, onReport }: { name: string, player: PublicPlayer, card?: MyCard | null, side: 'me' | 'opponent', onReport?: () => void }) {
     return (
         <aside className={`panel board__panel board__panel--${side}`} aria-label={`Infos de ${name}`}>
             <div className="panel__outside">
@@ -36,6 +37,7 @@ function PlayerPanel({ name, player, card, side }: { name: string, player: Publi
                 <span className="panel__energy">{player.energy} énergie</span>
             </div>
             <StudentBadge name={name} talent={player.talent} card={card} />
+            {onReport && <button type="button" className="panel__report" onClick={onReport}>Signaler</button>}
         </aside>
     )
 }
@@ -49,6 +51,7 @@ const benchSlots = (cards: BattleCard[]) => [0, 1].map(index => cards[index] ?? 
 export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConnected, onAction, onForfeit, events }: BattleBoardProps) {
     const [inspected, setInspected] = useState<{ id: number, place: Place } | null>(null)
     const [myCard, setMyCard] = useState<MyCard | null>(null)
+    const [reporting, setReporting] = useState(false)
     const { me, opponent, legalActions } = view
     const effects = useMemo(() => buildEffects(events, view.you, seq), [events, view.you, seq])
     const hitClass = seq % 2 === 0 ? 'fx-hit-a' : 'fx-hit-b'
@@ -124,11 +127,11 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConne
 
     return (
         <div className="board" ref={boardRef}>
-            <PlayerPanel name={opponentName} player={opponent} side="opponent" />
+            <PlayerPanel name={opponentName} player={opponent} side="opponent" onReport={opponent.userId > 0 ? () => setReporting(true) : undefined} />
 
             <div className="board__opponent-hand" aria-label={`${opponent.reserveCount} cartes dans la main de ${opponentName}`}>
                 {Array.from({ length: opponent.reserveCount }, (_, index) => (
-                    <span key={index} className="card-back" aria-hidden="true"><span className="card-back__logo">Studex</span></span>
+                    <span key={index} className="card-back" aria-hidden="true" />
                 ))}
             </div>
 
@@ -200,6 +203,13 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConne
                     Abandonner
                 </button>
             </div>
+
+            {reporting && (
+                <ReportModal
+                    target={{ kind: 'user', id: opponent.userId, name: opponentName }}
+                    onClose={() => setReporting(false)}
+                />
+            )}
 
             {(choosing || benching) && pickCards.length > 0 && (
                 <div className="zoom pick" role="dialog" aria-modal="true" aria-labelledby="pick-title">

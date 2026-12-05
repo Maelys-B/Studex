@@ -426,18 +426,11 @@ button.fighter:active {
 
 .card-back {
     flex: none;
-    display: grid;
-    place-items: center;
     width: var(--back-w);
-    aspect-ratio: 5 / 7;
-    margin: 0 -6px;
-    overflow: hidden;
-    border: 2px solid #b9dcff;
-    border-radius: 10px;
-    background:
-        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.55), transparent 35%),
-        conic-gradient(from 200deg at 50% 45%, #2a1a8f, #3d6bff, #8a3dff, #1b2f9c, #2a1a8f);
-    box-shadow: 0 0 12px rgba(120, 190, 255, 0.7);
+    aspect-ratio: 540 / 728;
+    margin: 0 -8px;
+    background: url('./card-back.webp') center / contain no-repeat;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
     transform-origin: top center;
 }
 
@@ -447,18 +440,6 @@ button.fighter:active {
 
 .card-back:nth-child(even) {
     transform: translateY(3px) rotate(3deg);
-}
-
-.card-back__logo {
-    color: #fff;
-    font-size: calc(var(--back-w) * 0.24);
-    font-weight: 900;
-    font-style: italic;
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
-    transform: rotate(-12deg);
-    -webkit-text-stroke: 1px #5b2bd6;
-    text-shadow: 0 2px 0 #3a1c9c, 0 0 8px rgba(140, 90, 255, 0.9);
 }
 
 .field {
@@ -1011,4 +992,27 @@ button.fighter:active {
 .pick__cards .fighter:focus-visible {
     transform: translateY(-6px) scale(1.03);
     box-shadow: 0 0 0 3px #ffe100, 0 0 24px rgba(255, 225, 0, 0.6);
+}
+
+.panel__report {
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 4px 12px;
+    border: 1px solid rgba(255, 143, 163, 0.7);
+    border-radius: 999px;
+    background: transparent;
+    color: #ff8fa3;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.panel__report:hover,
+.panel__report:focus-visible {
+    background: rgba(255, 143, 163, 0.15);
+}
+
+.result .report-modal {
+    z-index: 60;
 }

@@ -5,6 +5,7 @@ import { KOS_TO_WIN } from '@shared/rules'
 import { fetchMyCard, type MyCard } from '../../creation-card/services/cardApi'
 import { StudentBadge } from './StudentBadge'
 import { FighterCard } from './FighterCard'
+import { ReportModal } from '../../reports/components/ReportModal'
 
 type BattleResultProps = {
     view: PlayerView,
@@ -33,6 +34,8 @@ function KoPips({ count }: { count: number }) {
 
 export function BattleResult({ view, events, opponentName, onReplay }: BattleResultProps) {
     const [myCard, setMyCard] = useState<MyCard | null>(null)
+    const [reporting, setReporting] = useState(false)
+    const canReport = view.opponent.userId > 0
     const outcome = view.result === 'draw' ? 'draw' : view.result === view.you ? 'win' : 'loss'
     const forfeit = events.find(event => event.type === 'FORFEIT')
     const survivors: BattleCard[] = [view.me.active, ...view.me.bench, ...view.me.reserve].filter(card => card.hp > 0)
@@ -62,6 +65,13 @@ export function BattleResult({ view, events, opponentName, onReplay }: BattleRes
                         <span key={index} style={{ left: `${(index * 53) % 100}%`, animationDelay: `${(index % 6) * 0.25}s` }} />
                     ))}
                 </div>
+            )}
+
+            {reporting && (
+                <ReportModal
+                    target={{ kind: 'user', id: view.opponent.userId, name: opponentName }}
+                    onClose={() => setReporting(false)}
+                />
             )}
 
             <div className="result__content">
@@ -108,6 +118,12 @@ export function BattleResult({ view, events, opponentName, onReplay }: BattleRes
                     <button type="button" className="board__action board__action--primary" onClick={onReplay}>Rejouer</button>
                     <Link to="/" className="board__action">Retour à l'accueil</Link>
                 </div>
+
+                {canReport && (
+                    <button type="button" className="panel__report" onClick={() => setReporting(true)}>
+                        Signaler {opponentName}
+                    </button>
+                )}
             </div>
         </div>
     )
