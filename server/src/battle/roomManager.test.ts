@@ -11,7 +11,7 @@ import { RoomManager } from './roomManager.js'
 
 function card(id: number): BattleCard {
     return {
-        id, name: `Carte ${id}`, maxHp: 80, hp: 80,
+        id, name: `Carte ${id}`, image: null, rarity: 'common', maxHp: 80, hp: 80,
         abilities: [
             { name: 'Coup', kind: 'attack', cost: 1, value: 30 },
             { name: 'Garde', kind: 'defense', cost: 1, value: 20 }

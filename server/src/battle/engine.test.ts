@@ -9,7 +9,7 @@ import type { Talent } from '../shared/talent.js'
 
 function card(id: number, hp = 80): BattleCard {
     return {
-        id, name: `Carte ${id}`, maxHp: hp, hp,
+        id, name: `Carte ${id}`, image: null, rarity: 'common', maxHp: hp, hp,
         abilities: [
             { name: 'Coup', kind: 'attack', cost: 1, value: 20 },
             { name: 'Bouclier', kind: 'defense', cost: 1, value: 30 }
