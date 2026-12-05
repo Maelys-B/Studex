@@ -58,8 +58,10 @@ test('les capacités demandent assez d\' énergie', () => {
 test('les échanges possibles au départ', () => {
     const state = createBattle(twoPlayers(), 0)
     const switches = getLegalActions(state, 0).filter(a => a.type === 'SWITCH')
-    assert.equal(switches.length, 6)
-    assert.deepEqual(switches[0], { type: 'SWITCH', from: 11, to: 12 })
+    assert.deepEqual(switches, [
+        { type: 'SWITCH', from: 11, to: 12 },
+        { type: 'SWITCH', from: 11, to: 13 }
+    ])
 })
 
 test('après un K.O., seul le choix de la remplaçante est permis', () => {
@@ -98,19 +100,63 @@ test("le bouclier disparaît à la fin du tour adverse", () => {
     assert.equal(state.players[0].shield, 0)
 })
 
-test('après un K.O., la réserve remonte et le joueur choisit sa carte', () => {
+test('après un K.O., le joueur choisit sa nouvelle active puis la carte qui monte sur le banc', () => {
     let state = createBattle(twoPlayers(), 0)
     state.players[1].cards[16].hp = 20
     state = play(state, 0, { type: 'USE_ABILITY', index: 0 })
     assert.equal(state.players[0].knockouts, 1)
     assert.equal(state.phase, 'choose_next')
     assert.equal(state.current, 1)
-    assert.deepEqual(state.players[1].bench, [17, 18, 19])
+    assert.deepEqual(state.players[1].bench, [17, 18])
 
     state = play(state, 1, { type: 'CHOOSE_NEXT', cardId: 18 })
     assert.equal(state.players[1].active, 18)
-    assert.deepEqual(state.players[1].bench, [17, 19])
+    assert.equal(state.phase, 'choose_bench')
+    assert.deepEqual(getLegalActions(state, 1), [
+        { type: 'CHOOSE_BENCH', cardId: 19 },
+        { type: 'CHOOSE_BENCH', cardId: 20 }
+    ])
+
+    state = play(state, 1, { type: 'CHOOSE_BENCH', cardId: 20 })
+    assert.deepEqual(state.players[1].bench, [17, 20])
+    assert.deepEqual(state.players[1].reserve, [19])
     assert.equal(state.phase, 'action')
+})
+
+test('après un K.O., la nouvelle active se choisit seulement sur le banc', () => {
+    let state = createBattle(twoPlayers(), 0)
+    state.players[1].cards[16].hp = 20
+    state = play(state, 0, { type: 'USE_ABILITY', index: 0 })
+    assert.throws(() => play(state, 1, { type: 'CHOOSE_NEXT', cardId: 19 }))
+})
+
+test('sans banc, la nouvelle active se choisit dans la réserve', () => {
+    let state = createBattle(twoPlayers(), 0)
+    state.players[1].bench = []
+    state.players[1].cards[16].hp = 20
+    state = play(state, 0, { type: 'USE_ABILITY', index: 0 })
+    assert.deepEqual(getLegalActions(state, 1), [
+        { type: 'CHOOSE_NEXT', cardId: 19 },
+        { type: 'CHOOSE_NEXT', cardId: 20 }
+    ])
+    state = play(state, 1, { type: 'CHOOSE_NEXT', cardId: 20 })
+    assert.equal(state.players[1].active, 20)
+    assert.deepEqual(state.players[1].reserve, [19])
+    assert.equal(state.phase, 'action')
+})
+
+test("avec une seule carte en réserve, elle monte seule sur le banc", () => {
+    let state = createBattle(twoPlayers(), 0)
+    state.players[1].reserve = [19]
+    state.players[1].cards[16].hp = 20
+    state = play(state, 0, { type: 'USE_ABILITY', index: 0 })
+    const { state: next, events } = applyAction(state, 1, { type: 'CHOOSE_NEXT', cardId: 17 })
+    assert.deepEqual(next.players[1].bench, [18, 19])
+    assert.equal(next.phase, 'action')
+    assert.deepEqual(events, [
+        { type: 'NEXT_ACTIVE', player: 1, cardId: 17 },
+        { type: 'RESERVE_UP', player: 1, cardId: 19 }
+    ])
 })
 
 test('le troisième K.O. donne la victoire', () => {
@@ -203,14 +249,13 @@ test('le bouclier absorbe les dégâts dans le journal', () => {
     assert.deepEqual(attack.events, [{ type: 'DAMAGE', player: 0, cardId: 11, amount: 0, absorbed: 20 }])
 })
 
-test('un K.O. est suivi de la remontée de la réserve', () => {
+test("un K.O. attend le choix du joueur avant de remonter la réserve", () => {
     const state = createBattle(twoPlayers(), 0)
     state.players[1].cards[16].hp = 20
     const { events } = applyAction(state, 0, { type: 'USE_ABILITY', index: 0 })
     assert.deepEqual(events, [
         { type: 'DAMAGE', player: 1, cardId: 16, amount: 20, absorbed: 0 },
-        { type: 'KO', player: 1, cardId: 16 },
-        { type: 'RESERVE_UP', player: 1, cardId: 19 }
+        { type: 'KO', player: 1, cardId: 16 }
     ])
 })
 
@@ -318,10 +363,14 @@ test('le bot aléatoire termine 1000 combats sans action interdite', () => {
 test('la même graine rejoue exactement le même combat', () => {
     assert.deepEqual(botBattle(42), botBattle(42))
 })
-test('échanger une carte du banc avec la réserve', () => {
-    const state = play(createBattle(twoPlayers(), 0), 0, { type: 'SWITCH', from: 12, to: 14 })
+test("on ne peut pas échanger une carte du banc avec la réserve", () => {
+    assert.throws(() => play(createBattle(twoPlayers(), 0), 0, { type: 'SWITCH', from: 12, to: 14 }))
+})
+
+test("échanger l'active avec le banc garde les 5 cartes", () => {
+    const state = play(createBattle(twoPlayers(), 0), 0, { type: 'SWITCH', from: 11, to: 13 })
     const me = state.players[0]
-    assert.deepEqual(me.bench, [14, 13])
-    assert.deepEqual(me.reserve, [12, 15])
+    assert.equal(me.active, 13)
+    assert.deepEqual(me.bench, [12, 11])
     assert.equal(new Set([me.active, ...me.bench, ...me.reserve]).size, 5)
 })

@@ -39,7 +39,7 @@ export type BattleState = {
     players: [PlayerState, PlayerState],
     current: PlayerIndex,
     turn: number,
-    phase: 'action' | 'choose_next' | 'ended',
+    phase: 'action' | 'choose_next' | 'choose_bench' | 'ended',
     result: PlayerIndex | 'draw' | null
 
 }
@@ -49,6 +49,7 @@ export type Action =
     | { type: 'SWITCH', from: number, to: number }
     | { type: 'PASS' }
     | { type: 'CHOOSE_NEXT', cardId: number}
+    | { type: 'CHOOSE_BENCH', cardId: number }
 
 export type PlayerSetup = {
     userId: number,

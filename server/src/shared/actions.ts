@@ -6,6 +6,7 @@ export function actionKey(action: Action): string {
         case 'SWITCH': return `SWITCH:${action.from}:${action.to}`
         case 'PASS': return 'PASS'
         case 'CHOOSE_NEXT': return `CHOOSE_NEXT:${action.cardId}`
+        case 'CHOOSE_BENCH': return `CHOOSE_BENCH:${action.cardId}`
     }
 }
 
