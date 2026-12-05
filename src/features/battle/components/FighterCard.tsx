@@ -2,18 +2,23 @@ import type { CSSProperties } from 'react'
 import type { BattleCard } from '@shared/type'
 import { getCardImage } from '../../boosters/assets/cardImages'
 import { RARITY_COLORS } from '../../boosters/components/rarityColors'
+import type { CardEffect } from '../services/battleEffects'
 
 type FighterCardProps = {
     card: BattleCard,
     size: 'active' | 'small' | 'zoom',
     selected?: boolean,
     shield?: number,
+    effects?: CardEffect[],
+    fxClass?: string,
+    flight?: string,
+    flightOrigin?: string,
     onClick?: () => void
 }
 
-export function FighterCard({ card, size, selected = false, shield = 0, onClick }: FighterCardProps) {
+export function FighterCard({ card, size, selected = false, shield = 0, effects, fxClass, flight, flightOrigin, onClick }: FighterCardProps) {
     const percent = Math.round((card.hp / card.maxHp) * 100)
-    const className = `fighter fighter--${size}${selected ? ' fighter--selected' : ''}${shield > 0 ? ' fighter--shielded' : ''}`
+    const className = `fighter fighter--${size}${selected ? ' fighter--selected' : ''}${shield > 0 ? ' fighter--shielded' : ''} ${fxClass ?? ''}`
     const image = getCardImage(card.image ?? undefined)
     const style = { '--frame': RARITY_COLORS[card.rarity] } as CSSProperties
 
@@ -24,6 +29,16 @@ export function FighterCard({ card, size, selected = false, shield = 0, onClick 
                     <span aria-hidden="true">🛡️</span>{shield}
                 </span>
             )}
+            {effects?.filter(effect => effect.text).map(effect => (
+                <span
+                    key={effect.key}
+                    className={`fx-float fx-float--${effect.kind}`}
+                    style={{ animationDelay: `${effect.delay}s` }}
+                    aria-hidden="true"
+                >
+                    {effect.text}
+                </span>
+            ))}
             {image
                 ? <img className="fighter__art" src={image} alt="" />
                 : <span className="fighter__art fighter__art--empty" />}
@@ -43,6 +58,6 @@ export function FighterCard({ card, size, selected = false, shield = 0, onClick 
     )
 
     return onClick
-        ? <button type="button" className={className} style={style} aria-pressed={selected} onClick={onClick}>{content}</button>
-        : <div className={className} style={style}>{content}</div>
+        ? <button type="button" className={className} style={style} data-flight={flight} data-flight-origin={flightOrigin} aria-pressed={selected} onClick={onClick}>{content}</button>
+        : <div className={className} style={style} data-flight={flight} data-flight-origin={flightOrigin}>{content}</div>
 }

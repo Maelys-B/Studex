@@ -16,11 +16,12 @@ export function TurnTimer({ timeLeftMs, totalMs }: TurnTimerProps) {
 
     const remaining = Math.max(0, timeLeftMs - elapsed)
     const seconds = Math.ceil(remaining / 1000)
+    const clock = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 
     return (
         <div className={`timer${seconds <= 10 ? ' timer--urgent' : ''}`} role="timer" aria-label={`${seconds} secondes restantes`}>
             <span className="timer__bar" style={{ width: `${(remaining / totalMs) * 100}%` }} />
-            <span className="timer__text">{seconds} s</span>
+            <span className="timer__text">{clock}</span>
         </div>
     )
 }

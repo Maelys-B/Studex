@@ -41,6 +41,7 @@ export function BattlePage() {
                     opponentConnected={battle.opponentConnected}
                     onAction={battle.play}
                     onForfeit={battle.forfeit}
+                    events={battle.events}
                 />
             )}
 

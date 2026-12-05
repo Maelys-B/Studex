@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
-import type { Action, BattleCard, PlayerView, PublicPlayer } from '@shared/type'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Action, BattleCard, BattleEvent, PlayerIndex, PlayerView, PublicPlayer } from '@shared/type'
 import { isLegalAction } from '@shared/actions'
 import { FighterCard } from './FighterCard'
+import { buildEffects, effectKey } from '../services/battleEffects'
+import { useCardFlight } from '../hooks/useCardFlight'
 import '../assets/BattleBoard.css'
 import { TURN_MS } from '@shared/protocol'
+import { KOS_TO_WIN } from '@shared/rules'
 import { TurnTimer } from './TurnTimer'
 import { StudentBadge } from './StudentBadge'
 import { fetchMyCard, type MyCard } from '../../creation-card/services/cardApi'
@@ -15,28 +18,59 @@ type BattleBoardProps = {
     opponentName: string,
     opponentConnected: boolean,
     onAction: (action: Action) => void,
-    onForfeit: () => void
+    onForfeit: () => void,
+    events: BattleEvent[]
 }
 
 type Place = 'my-active' | 'my-bench' | 'my-reserve' | 'opponent'
 
-function PlayerHeader({ name, player, reserveCount, card }: { name: string, player: PublicPlayer, reserveCount: number, card?: MyCard | null }) {
+function PlayerPanel({ name, player, card, side }: { name: string, player: PublicPlayer, card?: MyCard | null, side: 'me' | 'opponent' }) {
     return (
-        <div className="board__header">
+        <aside className={`panel board__panel board__panel--${side}`} aria-label={`Infos de ${name}`}>
+            <div className="panel__outside">
+                <div className="panel__ko" role="img" aria-label={`${player.knockouts} KO sur ${KOS_TO_WIN}`}>
+                    {Array.from({ length: KOS_TO_WIN }, (_, index) => (
+                        <span key={index} className={`ko-pip${index < player.knockouts ? ' ko-pip--filled' : ''}`} />
+                    ))}
+                </div>
+                <span className="panel__energy">{player.energy} énergie</span>
+            </div>
             <StudentBadge name={name} talent={player.talent} card={card} />
-            <span>Énergie : {player.energy}</span>
-            <span>KO : {player.knockouts}</span>
-            <span>Réserve : {reserveCount}</span>
-        </div>
+        </aside>
     )
 }
 
-export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConnected, onAction, onForfeit }: BattleBoardProps) {
+function Slot({ kind, children }: { kind: 'active' | 'bench', children?: ReactNode }) {
+    return <div className={`slot slot--${kind}`}>{children}</div>
+}
+
+const benchSlots = (cards: BattleCard[]) => [0, 1].map(index => cards[index] ?? null)
+
+export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConnected, onAction, onForfeit, events }: BattleBoardProps) {
     const [inspected, setInspected] = useState<{ id: number, place: Place } | null>(null)
     const [myCard, setMyCard] = useState<MyCard | null>(null)
     const { me, opponent, legalActions } = view
+    const effects = useMemo(() => buildEffects(events, view.you, seq), [events, view.you, seq])
+    const hitClass = seq % 2 === 0 ? 'fx-hit-a' : 'fx-hit-b'
+    const opponentIndex: PlayerIndex = view.you === 0 ? 1 : 0
+    const boardRef = useRef<HTMLDivElement>(null)
+    useCardFlight(boardRef, seq)
+    const myFlight = (id: number) => ({ flight: effectKey(view.you, id), flightOrigin: '.board__hand' })
+    const opponentFlight = (id: number) => ({ flight: effectKey(opponentIndex, id), flightOrigin: '.board__opponent-hand' })
+    const myFx = (id: number) => effects.cards[effectKey(view.you, id)]
+    const opponentFx = (id: number) => effects.cards[effectKey(opponentIndex, id)]
+    const fxFor = (player: PlayerIndex, id: number, lunge: string, attacker: 'me' | 'opponent') => [
+        effects.hit.includes(effectKey(player, id)) ? hitClass : '',
+        effects.attacker === attacker ? lunge : ''
+    ].join(' ')
     const can = (action: Action) => isLegalAction(legalActions, action)
     const choosing = view.yourTurn && view.phase === 'choose_next'
+    const benching = view.yourTurn && view.phase === 'choose_bench'
+    const pickIds = legalActions.flatMap(action =>
+        action.type === 'CHOOSE_NEXT' || action.type === 'CHOOSE_BENCH' ? [action.cardId] : []
+    )
+    const pickCards = [...me.bench, ...me.reserve].filter(item => pickIds.includes(item.id))
+    const pick = (cardId: number) => act(choosing ? { type: 'CHOOSE_NEXT', cardId } : { type: 'CHOOSE_BENCH', cardId })
 
     const cardsByPlace: Record<Place, BattleCard[]> = {
         'my-active': [me.active],
@@ -73,15 +107,15 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConne
     }
 
     const open = (id: number, place: Place) => {
-        if (choosing && place === 'my-bench') {
-            act({ type: 'CHOOSE_NEXT', cardId: id })
-            return
-        }
         setInspected({ id, place })
     }
 
-    const status = choosing
-        ? 'Ta carte active est KO : choisis sa remplaçante sur ton banc.'
+    const pickTitle = choosing
+        ? 'Ta carte active est KO : choisis ta nouvelle carte active'
+        : 'Choisis la carte de ta main qui monte sur le banc'
+
+    const status = choosing || benching
+        ? 'Fais ton choix…'
         : view.yourTurn ? 'À toi de jouer !' : `Tour de ${opponentName}...`
 
     const forfeit = () => {
@@ -89,63 +123,98 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConne
     }
 
     return (
-        <div className="board">
-            <section className="board__side board__side--opponent" aria-label={`Côté de ${opponentName}`}>
-                <PlayerHeader name={opponentName} player={opponent} reserveCount={opponent.reserveCount} />
-                <div className="board__row">
-                    {opponent.bench.map(item => (
-                        <FighterCard key={item.id} card={item} size="small" onClick={() => open(item.id, 'opponent')} />
-                    ))}
-                </div>
-                <div className="board__active">
-                    <FighterCard card={opponent.active} size="active" shield={opponent.shield} onClick={() => open(opponent.active.id, 'opponent')} />
-                </div>
-            </section>
+        <div className="board" ref={boardRef}>
+            <PlayerPanel name={opponentName} player={opponent} side="opponent" />
 
-            <div className="board__middle">
-                <p className="board__status" aria-live="polite">Tour {view.turn} / {view.maxTurns} · {status}</p>
+            <div className="board__opponent-hand" aria-label={`${opponent.reserveCount} cartes dans la main de ${opponentName}`}>
+                {Array.from({ length: opponent.reserveCount }, (_, index) => (
+                    <span key={index} className="card-back" aria-hidden="true"><span className="card-back__logo">Studex</span></span>
+                ))}
+            </div>
+
+            <aside className="panel board__turn">
+                <p className="board__turn-count">Tour {view.turn} / {view.maxTurns}</p>
                 <TurnTimer key={`${seq}-${timeLeftMs}`} timeLeftMs={timeLeftMs} totalMs={TURN_MS} />
+                <p className="board__status" aria-live="polite">{status}</p>
                 {!opponentConnected && (
                     <p className="board__warning" role="status">
                         {opponentName} s'est déconnecté. S'il ne revient pas dans les 60 secondes, tu gagnes.
                     </p>
                 )}
-            </div>
+            </aside>
 
-            <section className="board__side" aria-label="Ton côté">
-                <div className="board__active">
-                    <FighterCard card={me.active} size="active" shield={me.shield} onClick={() => open(me.active.id, 'my-active')} />
-                </div>
-                <div className="board__row">
-                    {me.bench.map(item => (
-                        <FighterCard key={item.id} card={item} size="small" onClick={() => open(item.id, 'my-bench')} />
-                    ))}
-                </div>
-                {me.reserve.length > 0 && (
-                    <div className="board__hand">
-                        {me.reserve.map(item => (
-                            <FighterCard key={item.id} card={item} size="small" onClick={() => open(item.id, 'my-reserve')} />
+            <div className="field">
+                <section className="field__half field__half--opponent" aria-label={`Terrain de ${opponentName}`}>
+                    <div className="field__bench">
+                        {benchSlots(opponent.bench).map((item, index) => (
+                            <Slot key={item?.id ?? `empty-${index}`} kind="bench">
+                                {item && <FighterCard card={item} size="small" {...opponentFlight(item.id)} effects={opponentFx(item.id)} onClick={() => open(item.id, 'opponent')} />}
+                            </Slot>
                         ))}
                     </div>
-                )}
-            </section>
+                    <div className="field__active">
+                        <Slot kind="active">
+                            <FighterCard card={opponent.active} size="active" {...opponentFlight(opponent.active.id)} shield={opponent.shield} effects={opponentFx(opponent.active.id)} fxClass={fxFor(opponentIndex, opponent.active.id, 'fx-lunge-down', 'opponent')} onClick={() => open(opponent.active.id, 'opponent')} />
+                        </Slot>
+                    </div>
+                </section>
 
-            <footer className="board__footer">
-                <PlayerHeader name="Toi" player={me} reserveCount={me.reserve.length} card={myCard} />
-                <div className="board__buttons">
-                    <button
-                        type="button"
-                        className="board__action"
-                        disabled={!can({ type: 'PASS' })}
-                        onClick={() => act({ type: 'PASS' })}
-                    >
-                        Passer le tour
-                    </button>
-                    <button type="button" className="board__forfeit" onClick={forfeit}>Abandonner</button>
+                <div className="field__center">
+                    {effects.banner && <p key={seq} className="fx-banner" role="status">{effects.banner}</p>}
                 </div>
-            </footer>
 
-            {inspected && card && (
+                <section className="field__half field__half--me" aria-label="Ton terrain">
+                    <div className="field__active">
+                        <Slot kind="active">
+                            <FighterCard card={me.active} size="active" {...myFlight(me.active.id)} shield={me.shield} effects={myFx(me.active.id)} fxClass={fxFor(view.you, me.active.id, 'fx-lunge-up', 'me')} onClick={() => open(me.active.id, 'my-active')} />
+                        </Slot>
+                    </div>
+                    <div className="field__bench">
+                        {benchSlots(me.bench).map((item, index) => (
+                            <Slot key={item?.id ?? `empty-${index}`} kind="bench">
+                                {item && <FighterCard card={item} size="small" {...myFlight(item.id)} effects={myFx(item.id)} onClick={() => open(item.id, 'my-bench')} />}
+                            </Slot>
+                        ))}
+                    </div>
+                </section>
+            </div>
+
+            <PlayerPanel name="Toi" player={me} card={myCard} side="me" />
+
+            <div className="board__hand" aria-label="Ta main">
+                {me.reserve.map(item => (
+                    <FighterCard key={item.id} card={item} size="small" flight={effectKey(view.you, item.id)} effects={myFx(item.id)} onClick={() => open(item.id, 'my-reserve')} />
+                ))}
+            </div>
+
+            <div className="board__buttons">
+                <button
+                    type="button"
+                    className="board__action board__action--primary"
+                    disabled={!can({ type: 'PASS' })}
+                    onClick={() => act({ type: 'PASS' })}
+                >
+                    Passer le tour
+                </button>
+                <button type="button" className="board__action" onClick={forfeit}>
+                    Abandonner
+                </button>
+            </div>
+
+            {(choosing || benching) && pickCards.length > 0 && (
+                <div className="zoom pick" role="dialog" aria-modal="true" aria-labelledby="pick-title">
+                    <div className="pick__content">
+                        <h2 id="pick-title" className="pick__title">{pickTitle}</h2>
+                        <div className="pick__cards">
+                            {pickCards.map(item => (
+                                <FighterCard key={item.id} card={item} size="zoom" onClick={() => pick(item.id)} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {!choosing && !benching && inspected && card && (
                 <div className="zoom" role="dialog" aria-modal="true" aria-label={card.name} onClick={() => setInspected(null)}>
                     <div className="zoom__content" onClick={event => event.stopPropagation()}>
                         <div className="zoom__card">
@@ -171,27 +240,14 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConne
                             })}
 
                             {inspected.place === 'my-bench' && (
-                                <>
-                                    <button
-                                        type="button"
-                                        className="board__action"
-                                        disabled={!can({ type: 'SWITCH', from: me.active.id, to: card.id })}
-                                        onClick={() => act({ type: 'SWITCH', from: me.active.id, to: card.id })}
-                                    >
-                                        Mettre en active
-                                    </button>
-                                    {me.reserve.map(item => (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            className="board__action"
-                                            disabled={!can({ type: 'SWITCH', from: card.id, to: item.id })}
-                                            onClick={() => act({ type: 'SWITCH', from: card.id, to: item.id })}
-                                        >
-                                            Échanger avec {item.name}
-                                        </button>
-                                    ))}
-                                </>
+                                <button
+                                    type="button"
+                                    className="board__action"
+                                    disabled={!can({ type: 'SWITCH', from: me.active.id, to: card.id })}
+                                    onClick={() => act({ type: 'SWITCH', from: me.active.id, to: card.id })}
+                                >
+                                    Mettre en active
+                                </button>
                             )}
 
                             <button type="button" className="zoom__close" onClick={() => setInspected(null)}>Fermer</button>
