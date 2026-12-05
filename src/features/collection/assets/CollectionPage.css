@@ -139,7 +139,11 @@ html:has(.collection-page)::-webkit-scrollbar {
 .collection-page__item {
     position: relative;
     isolation: isolate;
-    transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+    transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.3, 1), scale 0.1s ease;
+}
+
+.collection-page__item:has(.collection-page__card-button:active) {
+    scale: 0.97;
 }
 
 /* Ombre + halo de la couleur de la rareté (--rarity posé sur le <li>), dessinés une seule fois sur un calque
@@ -179,6 +183,10 @@ html:has(.collection-page)::-webkit-scrollbar {
 .collection-page__card-button:hover,
 .collection-page__card-button:focus-visible {
     background: none;
+}
+
+.collection-page__card-button:active {
+    transform: none;
 }
 
 .collection-modal {
@@ -449,6 +457,7 @@ html:has(.collection-page)::-webkit-scrollbar {
 
 .collection-page__quantity {
     position: absolute;
+    z-index: 2;
     top: 8px;
     right: 8px;
     padding: 2px 10px;

@@ -51,4 +51,5 @@
     margin: 0;
     width: 125%;
     transform: translateX(-50%);
+    clip-path: inset(2px 0 0 0);
 }
