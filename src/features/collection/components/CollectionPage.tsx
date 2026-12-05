@@ -1,16 +1,29 @@
 import { useEffect, useState } from 'react'
-import { fetchCollection, sellCards } from '../services/collectionService'
+import type { CSSProperties } from 'react'
+import { evolveCard, fetchCollection, sellCards } from '../services/collectionService'
 import { CardByType } from '../../boosters/components/CardByType'
 import { CardTilt } from '../../boosters/components/CardTilt'
+import { RARITY_COLORS, RARITY_LABEL } from '../../boosters/components/rarityColors'
 import type { CardKind, Rarity } from '../../boosters/types'
-import type { OwnedCard } from '../types'
+import { ownedKey, type OwnedCard, type OwnedKey } from '../types'
 import { ReportModal } from '../../reports/components/ReportModal'
+import { EvolutionModal } from './EvolutionModal'
 import '../assets/CollectionPage.css'
 
 type TypeFilter = 'all' | CardKind
 type SortOrder = 'recent' | 'oldest' | 'rarity' | 'quantity'
 
 const RARITY_ORDER: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary']
+
+const duplicatesOf = (card: OwnedCard) => Math.max(card.quantity - 1, 0)
+
+function RarityBadge({ rarity }: { rarity: Rarity }) {
+    return (
+        <span className="collection-evolution__rarity" style={{ '--rarity': RARITY_COLORS[rarity] } as CSSProperties}>
+            {RARITY_LABEL[rarity]}
+        </span>
+    )
+}
 
 function sortCards(cards: OwnedCard[], order: SortOrder): OwnedCard[] {
     return [...cards].sort((a, b) => {
@@ -37,12 +50,15 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
     const [error, setError] = useState('')
     const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
     const [sortOrder, setSortOrder] = useState<SortOrder>('recent')
-    const [selectedId, setSelectedId] = useState<number | null>(null)
+    const [selectedKey, setSelectedKey] = useState<OwnedKey | null>(null)
     const [busy, setBusy] = useState(false)
     const [actionError, setActionError] = useState('')
     const [pendingSellAll, setPendingSellAll] = useState<boolean | null>(null)
     const [lastSale, setLastSale] = useState(0)
     const [reporting, setReporting] = useState(false)
+    const [pendingEvolution, setPendingEvolution] = useState(false)
+    const [evolutionMessage, setEvolutionMessage] = useState('')
+    const [evolutionError, setEvolutionError] = useState('')
 
     useEffect(() => {
         fetchCollection()
@@ -51,18 +67,20 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
             .finally(() => setLoading(false))
     }, [])
 
-    const selectedCard = cards.find(card => card.id === selectedId) ?? null
+    const selectedCard = cards.find(card => ownedKey(card) === selectedKey) ?? null
 
     const closeModal = () => {
-        setSelectedId(null)
+        setSelectedKey(null)
         setActionError('')
         setPendingSellAll(null)
         setLastSale(0)
         setReporting(false)
+        setPendingEvolution(false)
+        setEvolutionMessage('')
     }
 
     useEffect(() => {
-        if (selectedId === null) {
+        if (selectedKey === null) {
             return
         }
         const onKeyDown = (e: KeyboardEvent) => {
@@ -71,13 +89,40 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
             }
             if (pendingSellAll !== null) {
                 setPendingSellAll(null)
+            } else if (pendingEvolution) {
+                if (!busy) setPendingEvolution(false)
             } else {
                 closeModal()
             }
         }
         window.addEventListener('keydown', onKeyDown)
         return () => window.removeEventListener('keydown', onKeyDown)
-    }, [selectedId, pendingSellAll])
+    }, [selectedKey, pendingSellAll, pendingEvolution, busy])
+
+    const openEvolution = () => {
+        setEvolutionError('')
+        setPendingEvolution(true)
+    }
+
+    const handleEvolve = async (card: OwnedCard) => {
+        setBusy(true)
+        setActionError('')
+        setEvolutionError('')
+        setLastSale(0)
+        setEvolutionMessage('')
+        try {
+            const result = await evolveCard(card.id, card.rarity)
+            setCards(await fetchCollection())
+            setSelectedKey(ownedKey({ id: card.id, rarity: result.to }))
+            setPendingEvolution(false)
+            const unlocked = result.unlocked ? ' Nouvelle rareté débloquée dans les boosters !' : ''
+            setEvolutionMessage(`${card.name} est passée en ${RARITY_LABEL[result.to].toLowerCase()} !${unlocked}`)
+        } catch (err) {
+            setEvolutionError(err instanceof Error ? err.message : 'Erreur serveur')
+        } finally {
+            setBusy(false)
+        }
+    }
 
     const handleSell = async (card: OwnedCard, all: boolean) => {
         const count = all ? card.quantity : 1
@@ -86,9 +131,9 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
         setActionError('')
         setLastSale(0)
         try {
-            const { earned, coins } = await sellCards(card.id, count)
+            const { earned, coins } = await sellCards(card.id, card.rarity, count)
             setCards(current => current
-                .map(c => c.id === card.id ? { ...c, quantity: c.quantity - count } : c)
+                .map(c => ownedKey(c) === ownedKey(card) ? { ...c, quantity: c.quantity - count } : c)
                 .filter(c => c.quantity > 0)
             )
             setLastSale(earned)
@@ -146,11 +191,11 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
             ) : (
                 <ul className="collection-page__grid">
                     {visibleCards.map(card => (
-                        <li key={card.id} className="collection-page__item">
+                        <li key={ownedKey(card)} className="collection-page__item">
                             <button
                                 type="button"
                                 className="collection-page__card-button"
-                                onClick={() => setSelectedId(card.id)}
+                                onClick={() => setSelectedKey(ownedKey(card))}
                                 aria-label={`Voir ${card.name}`}
                             >
                                 <CardByType card={card} />
@@ -186,6 +231,43 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
                             <p className="collection-modal__quantity">
                                 {selectedCard.quantity} exemplaire{selectedCard.quantity > 1 ? 's' : ''}
                             </p>
+
+                            {selectedCard.evolution && (() => {
+                                const { to, cost } = selectedCard.evolution
+                                const owned = Math.min(duplicatesOf(selectedCard), cost)
+                                const ready = duplicatesOf(selectedCard) >= cost
+                                return (
+                                    <div className={`collection-evolution${ready ? ' collection-evolution--ready' : ''}`}>
+                                        <p className="collection-evolution__title">Évolution</p>
+                                        <p className="collection-evolution__path">
+                                            <RarityBadge rarity={selectedCard.rarity} />
+                                            <svg viewBox="0 0 24 24" aria-label="vers"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                                            <RarityBadge rarity={to} />
+                                        </p>
+                                        <div
+                                            className="collection-evolution__bar"
+                                            role="progressbar"
+                                            aria-valuemin={0}
+                                            aria-valuemax={cost}
+                                            aria-valuenow={owned}
+                                            aria-label="Doublons pour évoluer"
+                                        >
+                                            <span style={{ width: `${(owned / cost) * 100}%` }} />
+                                        </div>
+                                        <p className="collection-evolution__count">{owned} / {cost} doublons</p>
+                                        <button
+                                            type="button"
+                                            className="collection-evolution__button"
+                                            disabled={busy}
+                                            onClick={openEvolution}
+                                        >
+                                            {ready ? 'Faire évoluer' : "Voir l'évolution"}
+                                        </button>
+                                    </div>
+                                )
+                            })()}
+
+                            {evolutionMessage && <p className="collection-evolution__done" role="status">{evolutionMessage}</p>}
 
                             <div className="collection-modal__actions">
                                 <button type="button" className="collection-modal__sell" disabled={busy} onClick={() => setPendingSellAll(false)}>
@@ -239,6 +321,16 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
                                 </div>
                             </div>
                         </div>
+                    )}
+
+                    {pendingEvolution && selectedCard.evolution && (
+                        <EvolutionModal
+                            card={{ ...selectedCard, evolution: selectedCard.evolution }}
+                            busy={busy}
+                            error={evolutionError}
+                            onConfirm={() => handleEvolve(selectedCard)}
+                            onClose={() => setPendingEvolution(false)}
+                        />
                     )}
 
                     {reporting && (

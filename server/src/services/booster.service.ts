@@ -41,7 +41,7 @@ export const boosterService = {
             const content = openBooster(pool)
 
             await boosterRepository.saveState(tx, userId, next)
-            await boosterRepository.addCards(tx, userId, [...content.collection, content.battle, content.student].map(card => card.id))
+            await boosterRepository.addCards(tx, userId, [...content.collection, content.battle, content.student])
             return { state: next, content }
         })
 

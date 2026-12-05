@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { acceptTrade, cancelTrade, declineTrade, fetchTrades } from '../services/tradesApi'
 import type { Trade, TradeSide } from '../types'
+import { ownedKey } from '../../collection/types'
 import { TradeOfferModal } from './TradeOfferModal'
 import '../assets/TradesPanel.css'
 
@@ -29,7 +30,7 @@ function SideContent({ title, side }: { title: string, side: TradeSide }) {
             <ul className="trade-side__list">
                 {side.coins > 0 && <li className="trade-side__coins">{side.coins} coins</li>}
                 {side.cards.map(card => (
-                    <li className="trade-side__card" key={card.id}>
+                    <li className="trade-side__card" key={ownedKey(card)}>
                         <span className={`trade-rarity trade-rarity--${card.rarity}`}>{RARITY_LABEL[card.rarity]}</span>
                         <span className="trade-side__name">{card.name}</span>
                         {card.quantity > 1 && <span className="trade-side__quantity">×{card.quantity}</span>}
