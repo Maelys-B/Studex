@@ -198,6 +198,7 @@ export function AppNav({ isAdmin, coins }: AppNavProps) {
     const pages = [
         { to: '/', label: 'Boosters' },
         { to: '/collection', label: 'Collection' },
+        { to: '/battle', label: 'Combat' },
         ...(isAdmin ? [{ to: '/admin', label: 'Modération' }] : []),
         { to: '/friends', label: 'Amis' },
         { to: '/profile', label: 'Profil' }

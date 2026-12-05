@@ -15,6 +15,7 @@ test('accepte les messages valides', () => {
         { type: 'ACTION', battleId: 'b1', seq: 4, action: { type: 'USE_ABILITY', index: 1 } },
         { type: 'ACTION', battleId: 'b1', seq: 5, action: { type: 'SWITCH', from: 1, to: 2 } },
         { type: 'ACTION', battleId: 'b1', seq: 6, action: { type: 'CHOOSE_NEXT', cardId: 2 } },
+        { type: 'ACTION', battleId: 'b1', seq: 7, action: { type: 'CHOOSE_BENCH', cardId: 3 } },
         { type: 'FORFEIT', battleId: 'b1' }
     ]
     for (const message of messages) assert.deepEqual(parse(message), message)

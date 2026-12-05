@@ -5,7 +5,7 @@ import { buildSetup, randomLineup, toBattleCards, type StoredCard } from './setu
 
 function stored(id: number): StoredCard {
     return {
-        id, name: `Carte ${id}`, hp: 80,
+        id, name: `Carte ${id}`, image: null, rarity: 'common', hp: 80,
         attacks: [
             { name: 'Coup', kind: 'attack', energy_cost: 1, damage: 30 },
             { name: 'Garde', kind: 'defense', energy_cost: 2, damage: 20 }
@@ -17,7 +17,7 @@ const cards = (count: number) => toBattleCards(Array.from({ length: count }, (_,
 
 test('transforme une carte de la base en carte de combat', () => {
     assert.deepEqual(toBattleCards([stored(7)]), [{
-        id: 7, name: 'Carte 7', maxHp: 80, hp: 80,
+        id: 7, name: 'Carte 7', image: null, rarity: 'common', maxHp: 80, hp: 80,
         abilities: [
             { name: 'Coup', kind: 'attack', cost: 1, value: 30 },
             { name: 'Garde', kind: 'defense', cost: 2, value: 20 }

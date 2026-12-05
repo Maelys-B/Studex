@@ -36,6 +36,8 @@ function parseAction(value: unknown): Action | null {
             return isId(value.from) && isId(value.to) ? { type: 'SWITCH', from: value.from, to: value.to } : null
         case 'CHOOSE_NEXT':
             return isId(value.cardId) ? { type: 'CHOOSE_NEXT', cardId: value.cardId } : null
+        case 'CHOOSE_BENCH':
+            return isId(value.cardId) ? { type: 'CHOOSE_BENCH', cardId: value.cardId } : null
         default:
             return null
     }

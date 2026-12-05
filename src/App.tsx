@@ -13,6 +13,8 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router'
 import { fetchMyCard } from './features/creation-card/services/cardApi'
 import { ProfilePage } from './features/profile/components/ProfilePage'
 import type { User } from './features/auth/types'
+import { battleSocket } from './features/battle/services/battleSocket'
+import { BattlePage } from './features/battle/components/BattlePage'
 
 function App() {
   const { pathname } = useLocation()
@@ -42,6 +44,7 @@ function App() {
     setIsAdmin(false)
     setUser(null)
     setHasCard(null)
+    battleSocket.stop()
   }
 
   const updateCoins = (coins: number) => {
@@ -107,6 +110,7 @@ function App() {
           <Route path="/admin" element={isAdmin ? <AdminPage /> : <Navigate to="/" replace />} />
           <Route path="/friends" element={<FriendsPage onBalanceChange={reloadProfile} />} />
           <Route path="/profile" element={user && <ProfilePage user={user} onUpdate={reloadProfile} onLogout={logout} />} />
+          <Route path='/battle' element={<BattlePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

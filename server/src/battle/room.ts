@@ -2,6 +2,7 @@ import type { BattleSnapshot, ErrorCode, ServerMessage } from '../shared/protoco
 import type { Action, ActionResult, BattleState, PlayerIndex, PlayerSetup, PlayerView } from '../shared/type.js'
 import { applyAction, createBattle, forfeit, getPlayerView } from './engine.js'
 import { createRandom, drawFirstPlayer } from './random.js'
+import { TURN_MS } from '../shared/protocol.js'
 
 export type Timings = {
     turnMs: number,
@@ -9,11 +10,7 @@ export type Timings = {
     botDelayMs: number
 }
 
-export const DEFAULT_TIMINGS: Timings = {
-    turnMs: 30000,
-    reconnectMs: 60000,
-    botDelayMs: 1000
-}
+export const DEFAULT_TIMINGS: Timings = { turnMs: TURN_MS, reconnectMs: 60000, botDelayMs: 1000 }
 
 export type ChooseAction = (view: PlayerView, random: () => number) => Action
 

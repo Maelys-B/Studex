@@ -5,6 +5,7 @@ import { cardRepository, type StudentCardData } from '../repositories/card.repos
 import type { Attack, Avatar, Card } from '../types.js'
 import type { StudentCardInput } from './studentCardValidation.js'
 import { Talent } from '../shared/talent.js';
+import { isSameStudentCard } from './studentCardChanges.js'
 
 export function toAttack(attack: Pick<CardAttack, 'name' | 'kind' | 'energy_cost' | 'damage' | 'description'>): Attack {
     return { name: attack.name, kind: attack.kind, cost: attack.energy_cost, damage: attack.damage, description: attack.description }
@@ -71,7 +72,13 @@ export const cardService = {
     },
 
     async updateMine(userId: number, input: StudentCardInput) {
-        const { count } = await cardRepository.updateStudentCard(userId, toStudentCardData(input))
-        if (count === 0) throw new HttpError(404, 'Aucune carte à modifier')
+        const current = await cardRepository.findByCreator(userId)
+        if (!current) throw new HttpError(404, 'Aucune carte à modifier')
+
+        const data = toStudentCardData(input)
+        if (isSameStudentCard(current, data)) return current.status
+
+        await cardRepository.updateStudentCard(userId, data)
+        return 'pending' as const
     },
 }
