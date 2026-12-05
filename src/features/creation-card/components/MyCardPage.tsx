@@ -150,16 +150,7 @@ export function MyCardPage({ onSaved }: MyCardPageProps) {
                 )}
                 <h1 className="my-card__title">
                     Ma carte
-                    <Sparks />
-                    <svg className="my-card__title-line" viewBox="0 0 240 24" preserveAspectRatio="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="my-card-swoosh">
-                                <stop offset="0" stopColor="#fff" />
-                                <stop offset="1" stopColor="#35d4e8" />
-                            </linearGradient>
-                        </defs>
-                        <path d="M2 20C60 8 150 6 238 4L236 13C150 13 70 16 6 24Z" />
-                    </svg>
+                    <span className="my-card__title-line" aria-hidden="true" />
                 </h1>
 
                 <fieldset className="my-card__group my-card__group--identity">

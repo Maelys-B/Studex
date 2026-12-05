@@ -16,7 +16,7 @@ export function ProfilePage({ user, onUpdate, onLogout }: ProfilePageProps) {
         <section className="page-shell profile-page">
             <div className="page-shell__head">
                 <PageTitle>Profil</PageTitle>
-                <button className="profile-page__logout" type="button" onClick={onLogout}>
+                <button className="holo-btn profile-page__logout" type="button" onClick={onLogout}>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" />
                     </svg>

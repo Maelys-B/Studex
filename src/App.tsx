@@ -13,6 +13,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router'
 import { fetchMyCard } from './features/creation-card/services/cardApi'
 import { ProfilePage } from './features/profile/components/ProfilePage'
 import type { User } from './features/auth/types'
+import { DealIn } from './features/ui/components/DealIn'
 import { battleSocket } from './features/battle/services/battleSocket'
 import { BattlePage } from './features/battle/components/BattlePage'
 
@@ -37,6 +38,11 @@ function App() {
       .then(card => setHasCard(card !== null && card.status !== 'rejected'))
       .catch(() => setHasCard(false))
   }, [isLoggedIn])
+
+  const onBoosterPage = isLoggedIn && hasCard === true && pathname === '/'
+  useEffect(() => {
+    document.documentElement.classList.toggle('is-booster-page', onBoosterPage)
+  }, [onBoosterPage])
 
   const logout = () => {
     localStorage.removeItem('token')
@@ -103,7 +109,7 @@ function App() {
     <div>
       <AppNav isAdmin={isAdmin} coins={user?.coins} />
 
-      <div className="app-page" key={pathname}>
+      <DealIn key={pathname}>
         <Routes>
           <Route path="/" element={<BoosterOpening />} />
           <Route path="/collection" element={<CollectionPage onCoinsChange={updateCoins} />} />
@@ -113,7 +119,7 @@ function App() {
           <Route path='/battle' element={<BattlePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </div>
+      </DealIn>
     </div>
   )
 }

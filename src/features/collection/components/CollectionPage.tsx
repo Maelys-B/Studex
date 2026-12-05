@@ -191,7 +191,11 @@ export function CollectionPage({ onCoinsChange }: CollectionPageProps) {
             ) : (
                 <ul className="collection-page__grid">
                     {visibleCards.map(card => (
-                        <li key={ownedKey(card)} className="collection-page__item">
+                        <li
+                            key={ownedKey(card)}
+                            className="collection-page__item"
+                            style={{ '--rarity': RARITY_COLORS[card.rarity] } as CSSProperties}
+                        >
                             <button
                                 type="button"
                                 className="collection-page__card-button"

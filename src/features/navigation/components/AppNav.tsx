@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 import type { FocusEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { NotificationBell } from '../../notifications/components/NotificationBell'
@@ -8,79 +8,72 @@ type AppNavProps = {
     coins?: number
 }
 
-const LEAD_STIFFNESS = 240
+type Spring = { x: number, v: number, target: number, k: number, c: number }
 
-const STRETCH_RATIO = 1.85
+const HEAD_CENTER = { stiffness: 260, damping: 0.72 }
+const HEAD_WIDTH = { stiffness: 200, damping: 0.8 }
+const TAIL_CENTER = { stiffness: 70, damping: 0.62 }
+const TAIL_WIDTH = { stiffness: 120, damping: 0.8 }
 
-const STRETCH_GROW = 20
-const STRETCH_SHRINK = 13
+const TAIL_THIN_DISTANCE = 260
+const TAIL_FLAT_DISTANCE = 300
+const TAIL_MIN_SCALE = 0.55
 
-const ARRIVAL_RATIO = 0.06
+const MAX_STEP = 1 / 240
 
-const NECK_RATIO = 0.41
-
-function buildShape(left: number, right: number, height: number, stretch: number) {
-    const width = right - left
-    const radius = Math.min(height / 2, width / 2)
-    const amount = Math.min(stretch / (height * 1.1), 1)
-    const pinch = amount * amount * (3 - 2 * amount)
-    const neck = (height / 2) * (1 - NECK_RATIO) * pinch
-    const reach = Math.max(width / 2 - radius, 0) * 0.85
-    const middle = left + width / 2
-    const handle = reach * 0.45
-
-    return [
-        `M ${left + radius} 0`,
-        `L ${middle - reach} 0`,
-        `C ${middle - handle} 0 ${middle - handle} ${neck} ${middle} ${neck}`,
-        `C ${middle + handle} ${neck} ${middle + handle} 0 ${middle + reach} 0`,
-        `L ${right - radius} 0`,
-        `A ${radius} ${radius} 0 0 1 ${right - radius} ${height}`,
-        `L ${middle + reach} ${height}`,
-        `C ${middle + handle} ${height} ${middle + handle} ${height - neck} ${middle} ${height - neck}`,
-        `C ${middle - handle} ${height - neck} ${middle - handle} ${height} ${middle - reach} ${height}`,
-        `L ${left + radius} ${height}`,
-        `A ${radius} ${radius} 0 0 1 ${left + radius} 0`,
-        'Z'
-    ].join(' ')
+function makeSpring(x: number, { stiffness, damping }: { stiffness: number, damping: number }): Spring {
+    return { x, v: 0, target: x, k: stiffness, c: 2 * damping * Math.sqrt(stiffness) }
 }
 
-function createBlob(nav: HTMLElement, shape: SVGSVGElement, path: SVGPathElement) {
+function stepSpring(spring: Spring, dt: number) {
+    spring.v += (spring.k * (spring.target - spring.x) - spring.c * spring.v) * dt
+    spring.x += spring.v * dt
+}
+
+function isSettled(spring: Spring) {
+    return Math.abs(spring.target - spring.x) < 0.2 && Math.abs(spring.v) < 2
+}
+
+function placeDrop(rect: SVGRectElement, center: number, width: number, top: number, height: number, scale: number) {
+    const dropHeight = height * scale
+    rect.setAttribute('x', String(center - width / 2))
+    rect.setAttribute('y', String(top + (height - dropHeight) / 2))
+    rect.setAttribute('width', String(Math.max(width, dropHeight)))
+    rect.setAttribute('height', String(dropHeight))
+    rect.setAttribute('rx', String(dropHeight / 2))
+}
+
+function createGoo(nav: HTMLElement, head: SVGRectElement, tail: SVGRectElement) {
     const getLinks = () => Array.from(nav.querySelectorAll<HTMLElement>('a'))
-    const activeIndex = () => Math.max(getLinks().findIndex(link => link.classList.contains('active')), 0)
+    const activeLink = () => getLinks().find(link => link.classList.contains('active')) ?? getLinks()[0]
+    const edgesOf = (link: HTMLElement) => ({
+        center: link.offsetLeft + link.offsetWidth / 2,
+        width: link.offsetWidth,
+        top: link.offsetTop,
+        height: link.offsetHeight
+    })
 
-    const edgesOf = (index: number) => {
-        const link = getLinks()[index]
-        return { left: link.offsetLeft, right: link.offsetLeft + link.offsetWidth }
-    }
-
-    const restWidth = (middle: number) => {
-        const words = getLinks().map(link => ({
-            middle: link.offsetLeft + link.offsetWidth / 2,
-            width: link.offsetWidth
-        }))
-        const next = words.findIndex(word => word.middle >= middle)
-        if (next === 0) return words[0].width
-        if (next === -1) return words[words.length - 1].width
-
-        const previous = words[next - 1]
-        const progress = (middle - previous.middle) / (words[next].middle - previous.middle)
-        return previous.width + (words[next].width - previous.width) * progress
-    }
-
-    let goal = activeIndex()
-    let { left, right } = edgesOf(goal)
-    let movingRight = true
-    let leadSpeed = 0
-    let pull = 0
-    let distance = 0
+    let goal = activeLink()
+    const start = edgesOf(goal)
+    const headCenter = makeSpring(start.center, HEAD_CENTER)
+    const headWidth = makeSpring(start.width, HEAD_WIDTH)
+    const tailCenter = makeSpring(start.center, TAIL_CENTER)
+    const tailWidth = makeSpring(start.width, TAIL_WIDTH)
+    const springs = [headCenter, headWidth, tailCenter, tailWidth]
     let frame = 0
     let lastTime = 0
 
     const draw = () => {
-        const stretch = Math.max(right - left - restWidth((left + right) / 2), 0)
-        path.setAttribute('d', buildShape(left, right, shape.clientHeight, stretch))
+        const { top, height } = edgesOf(goal)
+        const gap = Math.abs(headCenter.x - tailCenter.x)
+        const tailThin = Math.max(TAIL_MIN_SCALE, 1 - gap / TAIL_THIN_DISTANCE)
+        const tailFlat = Math.max(TAIL_MIN_SCALE, 1 - gap / TAIL_FLAT_DISTANCE)
 
+        placeDrop(tail, tailCenter.x, tailWidth.x * tailThin, top, height, tailFlat)
+        placeDrop(head, headCenter.x, headWidth.x, top, height, 1)
+
+        const left = headCenter.x - headWidth.x / 2
+        const right = headCenter.x + headWidth.x / 2
         for (const link of getLinks()) {
             const middle = link.offsetLeft + link.offsetWidth / 2
             link.toggleAttribute('data-lit', middle > left && middle < right)
@@ -88,42 +81,23 @@ function createBlob(nav: HTMLElement, shape: SVGSVGElement, path: SVGPathElement
     }
 
     const snap = () => {
-        ;({ left, right } = edgesOf(goal))
-        leadSpeed = 0
-        pull = 0
+        const { center, width } = edgesOf(goal)
+        for (const spring of [headCenter, tailCenter]) Object.assign(spring, { x: center, v: 0, target: center })
+        for (const spring of [headWidth, tailWidth]) Object.assign(spring, { x: width, v: 0, target: width })
         draw()
     }
 
     const tick = (time: number) => {
-        const delta = Math.min((time - lastTime) / 1000, 1 / 30)
+        let dt = Math.min((time - lastTime) / 1000, 1 / 20)
         lastTime = time
-
-        const target = edgesOf(goal)
-        const leadGoal = movingRight ? target.right : target.left
-        let lead = movingRight ? right : left
-
-        leadSpeed += (LEAD_STIFFNESS * (leadGoal - lead) - 2 * Math.sqrt(LEAD_STIFFNESS) * leadSpeed) * delta
-        lead += leadSpeed * delta
-
-        const leadGap = Math.abs(leadGoal - lead)
-        const pullGoal = leadGap > distance * ARRIVAL_RATIO ? shape.clientHeight * STRETCH_RATIO : 0
-        const rate = pullGoal > pull ? STRETCH_GROW : STRETCH_SHRINK
-        pull += (pullGoal - pull) * (1 - Math.exp(-rate * delta))
-
-        const width = restWidth((left + right) / 2) + pull
-        if (movingRight) {
-            right = lead
-            left = Math.min(Math.max(left, right - width), target.left)
-        } else {
-            left = lead
-            right = Math.max(Math.min(right, left + width), target.right)
+        while (dt > 0) {
+            const step = Math.min(dt, MAX_STEP)
+            for (const spring of springs) stepSpring(spring, step)
+            dt -= step
         }
-
         draw()
 
-        const settled = leadGap < 0.3 && Math.abs(leadSpeed) < 3 && pull < 0.5
-            && Math.abs(target.left - left) < 0.3 && Math.abs(target.right - right) < 0.3
-        if (settled) {
+        if (springs.every(isSettled)) {
             frame = 0
             snap()
         } else {
@@ -131,15 +105,12 @@ function createBlob(nav: HTMLElement, shape: SVGSVGElement, path: SVGPathElement
         }
     }
 
-    const goTo = (target: number) => {
-        if (target === goal && frame) return
-
-        goal = target
-        const edges = edgesOf(goal)
-        const nextMovingRight = edges.left + edges.right > left + right
-        if (nextMovingRight !== movingRight) leadSpeed = 0
-        movingRight = nextMovingRight
-        distance = Math.abs(movingRight ? edges.right - right : edges.left - left)
+    const goTo = (link: HTMLElement | undefined) => {
+        if (!link) return
+        goal = link
+        const { center, width } = edgesOf(link)
+        headCenter.target = tailCenter.target = center
+        headWidth.target = tailWidth.target = width
 
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
             snap()
@@ -149,11 +120,11 @@ function createBlob(nav: HTMLElement, shape: SVGSVGElement, path: SVGPathElement
         }
     }
 
-    draw()
+    snap()
 
     return {
-        goToActive: () => goTo(activeIndex()),
-        goToLink: (link: HTMLElement) => goTo(getLinks().indexOf(link)),
+        goToActive: () => goTo(activeLink()),
+        goToLink: (link: HTMLElement) => goTo(link),
         refresh: () => {
             if (!frame) snap()
         },
@@ -166,33 +137,34 @@ function createBlob(nav: HTMLElement, shape: SVGSVGElement, path: SVGPathElement
 
 export function AppNav({ isAdmin, coins }: AppNavProps) {
     const { pathname } = useLocation()
+    const filterId = `nav-goo-${useId().replace(/:/g, '')}`
     const linksRef = useRef<HTMLDivElement>(null)
-    const shapeRef = useRef<SVGSVGElement>(null)
-    const pathRef = useRef<SVGPathElement>(null)
-    const blobRef = useRef<ReturnType<typeof createBlob>>(null)
+    const headRef = useRef<SVGRectElement>(null)
+    const tailRef = useRef<SVGRectElement>(null)
+    const gooRef = useRef<ReturnType<typeof createGoo>>(null)
 
     useLayoutEffect(() => {
         const links = linksRef.current
-        const shape = shapeRef.current
-        const path = pathRef.current
-        if (!links || !shape || !path) return
+        const head = headRef.current
+        const tail = tailRef.current
+        if (!links || !head || !tail) return
 
-        const blob = createBlob(links, shape, path)
-        blobRef.current = blob
-        const observer = new ResizeObserver(() => blob.refresh())
+        const goo = createGoo(links, head, tail)
+        gooRef.current = goo
+        const observer = new ResizeObserver(() => goo.refresh())
         observer.observe(links)
         return () => {
             observer.disconnect()
-            blob.stop()
+            goo.stop()
         }
     }, [])
 
     useLayoutEffect(() => {
-        blobRef.current?.goToActive()
+        gooRef.current?.goToActive()
     }, [pathname, isAdmin])
 
     const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) blobRef.current?.goToActive()
+        if (!e.currentTarget.contains(e.relatedTarget)) gooRef.current?.goToActive()
     }
 
     const pages = [
@@ -209,18 +181,28 @@ export function AppNav({ isAdmin, coins }: AppNavProps) {
             <div
                 className="app-nav__links"
                 ref={linksRef}
-                onMouseLeave={() => blobRef.current?.goToActive()}
+                onMouseLeave={() => gooRef.current?.goToActive()}
                 onBlur={handleBlur}
             >
-                <svg className="app-nav__shape" ref={shapeRef} aria-hidden="true">
-                    <path ref={pathRef} />
+                <svg className="app-nav__goo" aria-hidden="true">
+                    <defs>
+                        <filter id={filterId} x="-20%" y="-60%" width="140%" height="220%">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
+                            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="goo" />
+                            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+                        </filter>
+                    </defs>
+                    <g filter={`url(#${filterId})`}>
+                        <rect ref={tailRef} />
+                        <rect ref={headRef} />
+                    </g>
                 </svg>
                 {pages.map(page => (
                     <NavLink
                         key={page.to}
                         to={page.to}
-                        onMouseEnter={e => blobRef.current?.goToLink(e.currentTarget)}
-                        onFocus={e => blobRef.current?.goToLink(e.currentTarget)}
+                        onMouseEnter={e => gooRef.current?.goToLink(e.currentTarget)}
+                        onFocus={e => gooRef.current?.goToLink(e.currentTarget)}
                     >
                         {page.label}
                     </NavLink>

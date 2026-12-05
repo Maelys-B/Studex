@@ -38,16 +38,16 @@
     gap: 12px;
     min-height: 54px;
     padding: 6px 8px 6px 6px;
-    border: 1px solid rgba(160, 195, 255, 0.3);
+    border: 1px solid rgba(255, 190, 150, 0.3);
     border-radius: 999px;
-    background: rgba(8, 10, 45, 0.55);
+    background: rgba(14, 23, 48, 0.55);
     color: #fff;
-    transition: background 0.15s, border-color 0.15s;
+    transition: var(--hover-transition);
 }
 
 .friend-row:hover {
-    border-color: rgba(123, 230, 255, 0.6);
-    background: rgba(30, 32, 120, 0.6);
+    border-color: rgba(255, 190, 150, 0.6);
+    background: rgba(31, 47, 87, 0.6);
 }
 
 .friend-row__avatar {
@@ -58,10 +58,10 @@
     height: 40px;
     border: 2px solid var(--neon);
     border-radius: 50%;
-    background: linear-gradient(135deg, #27c4ea, var(--ink) 55%, #7a35e6);
-    color: #fff;
-    font-weight: 800;
-    box-shadow: 0 0 8px rgba(123, 230, 255, 0.6);
+    background: var(--accent);
+    color: var(--ink-deep);
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .friend-row__name {
@@ -70,7 +70,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .friend-row__actions {
@@ -82,20 +82,20 @@
     padding: 4px 14px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.12);
-    color: rgba(220, 235, 255, 0.85);
+    color: rgba(245, 239, 224, 0.85);
     font-size: 0.9rem;
-    font-weight: 800;
+    font-weight: 700;
     white-space: nowrap;
 }
 
 .friend-row__tag--received {
-    background: rgba(169, 123, 255, 0.25);
-    color: #d9c6ff;
+    background: rgba(207, 141, 99, 0.25);
+    color: var(--cream);
 }
 
 .friend-row__tag--friends {
-    background: rgba(123, 230, 255, 0.2);
-    color: #9ff0ff;
+    background: rgba(255, 190, 150, 0.2);
+    color: var(--accent-light);
 }
 
 @media (max-width: 900px) {
@@ -141,12 +141,12 @@
 }
 
 .holo-panel--glass .holo-btn--ghost {
-    border-color: rgba(220, 235, 255, 0.45);
+    border-color: rgba(245, 239, 224, 0.45);
     color: #fff;
 }
 
 .holo-panel--glass .holo-btn--ghost:hover:not(:disabled) {
-    border-color: #fff;
-    background: #fff;
-    color: var(--ink);
+    border-color: var(--cream);
+    background: var(--cream);
+    color: var(--ink-deep);
 }

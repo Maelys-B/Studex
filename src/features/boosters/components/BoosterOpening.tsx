@@ -4,7 +4,6 @@ import { CardView } from './CardView'
 import { CollectionCardView } from './CollectionCardView'
 import { BattleCardView } from './BattleCardView'
 import { BoosterPack } from './BoosterPack'
-import fond from '../assets/fond-booster.webp'
 import { useState } from 'react'
 import type { AnimationEvent } from 'react'
 import type { Card } from '../types'
@@ -60,7 +59,6 @@ export function BoosterOpening() {
 
     return (
         <section className="booster-page">
-            <img className="booster-page__bg" src={fond} alt="" draggable={false} />
             {currentCard ? (
                 <div className="booster-page__reveal">
                     <button

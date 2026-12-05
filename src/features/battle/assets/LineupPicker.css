@@ -30,8 +30,14 @@
     --w: calc(var(--card) - 6px);
 }
 
-.lineup__card--selected {
-    border-color: #ffe100;
+.lineup__card:hover {
+    border-color: rgba(255, 190, 150, 0.5);
+    background: none;
+}
+
+.lineup__card--selected,
+.lineup__card--selected:hover {
+    border-color: var(--accent);
 }
 
 .lineup__role {
@@ -41,8 +47,9 @@
     z-index: 1;
     padding: 2px 10px;
     border-radius: 999px;
-    background: #ffe100;
-    color: #111;
+    border: 1px solid var(--accent-dark);
+    background: var(--accent);
+    color: var(--ink-deep);
     font-size: 0.8rem;
     font-weight: 700;
 }
@@ -53,9 +60,10 @@
     width: 100%;
     margin-top: 16px;
     padding: 14px;
-    border-radius: 12px;
+    border-radius: 999px;
     font-size: 1rem;
     font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     cursor: pointer;
 }
 

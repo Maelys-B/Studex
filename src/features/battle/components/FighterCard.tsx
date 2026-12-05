@@ -51,7 +51,7 @@ export function FighterCard({ card, size, selected = false, shield = 0, effects,
                 aria-valuemax={card.maxHp}
                 aria-valuenow={card.hp}
             >
-                <span className="fighter__hp-bar" style={{ width: `${percent}%` }} />
+                <span className="fighter__hp-bar" style={{ transform: `scaleX(${percent / 100})` }} />
             </span>
             <span className="fighter__hp-text">{card.hp} / {card.maxHp} PV</span>
         </>

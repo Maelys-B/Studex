@@ -20,7 +20,7 @@ export function TurnTimer({ timeLeftMs, totalMs }: TurnTimerProps) {
 
     return (
         <div className={`timer${seconds <= 10 ? ' timer--urgent' : ''}`} role="timer" aria-label={`${seconds} secondes restantes`}>
-            <span className="timer__bar" style={{ width: `${(remaining / totalMs) * 100}%` }} />
+            <span className="timer__bar" style={{ transform: `scaleX(${remaining / totalMs})` }} />
             <span className="timer__text">{clock}</span>
         </div>
     )

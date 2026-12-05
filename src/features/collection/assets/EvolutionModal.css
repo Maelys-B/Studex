@@ -5,9 +5,7 @@
     display: flex;
     padding: 16px;
     overflow-y: auto;
-    background: rgba(5, 6, 20, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(10, 13, 26, 0.9);
 }
 
 .evolution-modal__box {
@@ -19,21 +17,18 @@
     gap: 24px;
     margin: auto;
     padding: 32px 40px;
-    border: 2px solid transparent;
-    border-radius: 28px;
-    background:
-        linear-gradient(160deg, rgba(30, 32, 120, 0.92), rgba(10, 12, 56, 0.95)) padding-box,
-        linear-gradient(110deg, #7be6ff, #6f8dff 50%, #a97bff) border-box;
-    box-shadow:
-        -6px 0 24px rgba(123, 230, 255, 0.4),
-        6px 0 24px rgba(169, 123, 255, 0.4);
-    color: #fff;
-    font-family: 'Nunito', sans-serif;
+    border: 1px solid rgba(255, 190, 150, 0.7);
+    border-radius: 24px;
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    color: var(--cream);
+    font-family: var(--font-body);
 }
 
 .evolution-modal__title {
     margin: 0;
-    font-size: 1.8rem;
+    font-family: var(--font-title);
+    font-size: 2rem;
     font-weight: 800;
     text-align: center;
 }
@@ -53,14 +48,14 @@
 }
 
 .evolution-modal__caption {
-    color: rgba(220, 235, 255, 0.85);
-    font-weight: 800;
+    color: var(--accent-light);
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
 
 .evolution-modal__card {
-    filter: drop-shadow(0 0 18px var(--rarity));
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--rarity) 70%, transparent));
 }
 
 .evolution-modal__card .card {
@@ -73,11 +68,12 @@
 
 .evolution-modal__rarity {
     padding: 4px 18px;
-    border: 2px solid var(--rarity);
+    border: 1px solid var(--rarity);
     border-radius: 999px;
+    background: var(--navy-dark);
     color: var(--rarity);
     font-size: 1.1rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .evolution-modal__middle {
@@ -92,47 +88,47 @@
     width: 64px;
     height: 64px;
     fill: none;
-    stroke: #7be6ff;
+    stroke: var(--accent);
     stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
-    filter: drop-shadow(0 0 8px rgba(123, 230, 255, 0.8));
 }
 
 .evolution-modal__bar {
     width: 100%;
     height: 12px;
     overflow: hidden;
+    border: 1px solid rgba(255, 190, 150, 0.4);
     border-radius: 999px;
-    background: rgba(220, 235, 255, 0.15);
+    background: var(--ink-deep);
 }
 
 .evolution-modal__bar span {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #27c4ea, #a97bff);
+    background: linear-gradient(90deg, var(--accent-dark), var(--accent-light));
     transition: width 0.3s ease-out;
 }
 
 .evolution-modal__count {
     margin: 0;
     font-size: 1.2rem;
-    font-weight: 800;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
 .evolution-modal__hint {
     margin: 0;
-    color: rgba(220, 235, 255, 0.8);
-    font-weight: 700;
+    color: var(--text-muted);
+    font-weight: 600;
     text-align: center;
 }
 
 .evolution-modal__error {
     margin: 0;
     color: #ff8a8a;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .evolution-modal__actions {
@@ -141,46 +137,35 @@
 }
 
 .evolution-modal__actions button {
-    padding: 14px 32px;
+    padding: 12px 30px;
     border-radius: 999px;
     font-size: 1.1rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .evolution-modal__cancel {
-    border: 2px solid rgba(220, 235, 255, 0.6);
+    border-color: rgba(253, 244, 238, 0.5);
     background: transparent;
-    color: #fff;
+    color: var(--cream);
 }
 
 .evolution-modal__cancel:hover:not(:disabled) {
-    border-color: #fff;
-    background: #fff;
-    color: #12144a;
+    border-color: var(--cream);
+    background: var(--cream);
+    color: var(--ink-deep);
 }
 
-.evolution-modal__confirm {
-    border: 2px solid #eafcff;
-    background: linear-gradient(90deg, #27c4ea, #12144a 75%);
-    color: #fff;
-    box-shadow: 0 0 16px rgba(123, 230, 255, 0.7);
-}
-
-.evolution-modal__confirm:hover:not(:disabled) {
-    filter: brightness(1.2);
-}
-
-.evolution-modal__confirm:disabled {
-    border-color: rgba(220, 235, 255, 0.25);
-    background: rgba(220, 235, 255, 0.08);
-    box-shadow: none;
-    color: rgba(220, 235, 255, 0.45);
-    cursor: not-allowed;
+.evolution-modal__confirm:disabled,
+.evolution-modal__confirm:disabled:hover {
+    border-color: rgba(255, 190, 150, 0.3);
+    background: transparent;
+    color: rgba(253, 244, 238, 0.45);
+    opacity: 1;
 }
 
 .evolution-modal__warning {
     margin: -8px 0 0;
-    color: rgba(220, 235, 255, 0.7);
+    color: var(--text-muted);
     font-size: 0.9rem;
 }
 
