@@ -78,7 +78,6 @@
     font-weight: 700;
 }
 
-/* Panneau façon carte à jouer : fond crème, double filet doré. */
 .holo-panel {
     position: relative;
     display: flex;
@@ -226,7 +225,6 @@
     transition: var(--hover-transition);
 }
 
-/* Survol : les couleurs du fond et du texte s'inversent. */
 .holo-btn:hover:not(:disabled) {
     border-color: var(--accent-dark);
     background: var(--accent);

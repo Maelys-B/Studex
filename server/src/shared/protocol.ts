@@ -1,5 +1,7 @@
 import type { Action, BattleEvent, PlayerView } from './type.js'
 
+export const TURN_MS = 30000
+
 export type Lineup = {
     active: number,
     bench: [number, number]

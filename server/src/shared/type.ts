@@ -2,6 +2,8 @@ import type { Talent } from './talent.js'
 
 export type PlayerIndex = 0 | 1
 
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
+
 export type Ability = {
     name: string,
     kind: 'attack' | 'defense',
@@ -13,6 +15,8 @@ export type Ability = {
 export type BattleCard = {
     id: number,
     name: string,
+    image: string | null,
+    rarity: Rarity,
     maxHp: number,
     hp: number,
     abilities: [Ability, Ability]
@@ -35,7 +39,7 @@ export type BattleState = {
     players: [PlayerState, PlayerState],
     current: PlayerIndex,
     turn: number,
-    phase: 'action' | 'choose_next' | 'ended',
+    phase: 'action' | 'choose_next' | 'choose_bench' | 'ended',
     result: PlayerIndex | 'draw' | null
 
 }
@@ -45,6 +49,7 @@ export type Action =
     | { type: 'SWITCH', from: number, to: number }
     | { type: 'PASS' }
     | { type: 'CHOOSE_NEXT', cardId: number}
+    | { type: 'CHOOSE_BENCH', cardId: number }
 
 export type PlayerSetup = {
     userId: number,

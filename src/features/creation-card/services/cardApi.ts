@@ -32,7 +32,7 @@ export async function fetchMyCard(): Promise<MyCard | null> {
     return res.json()
 }
 
-export async function saveMyCard(form: StudentCardForm, exists: boolean, talent: Talent | null): Promise<void> {
+export async function saveMyCard(form: StudentCardForm, exists: boolean, talent: Talent | null): Promise<CardStatus> {
     const res = await fetch('/api/cards/mine', {
         method: exists ? 'PUT' : 'POST',
         headers: authHeaders(),
@@ -42,6 +42,8 @@ export async function saveMyCard(form: StudentCardForm, exists: boolean, talent:
         const body = await res.json().catch(() => null)
         throw new Error(body?.error ?? 'Erreur serveur')
     }
+    const body: { status: CardStatus } = await res.json()
+    return body.status
 }
 
 export async function saveMyTalent(talent: Talent): Promise<void> {

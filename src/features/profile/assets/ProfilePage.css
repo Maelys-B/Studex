@@ -9,7 +9,6 @@
     transition: translate 0.3s ease;
 }
 
-/* Survol : se remplit de pêche et la flèche « sort » vers la droite. */
 .profile-page__logout:hover:not(:disabled),
 .profile-page__logout:focus-visible {
     filter: none;
@@ -80,7 +79,6 @@
     overflow: hidden;
     border-radius: 28px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    /* Teinte opaque plutôt qu'un flou : le flou était recalculé à chaque image quand la carte bouge. */
     background: rgba(14, 23, 48, 0.6);
 }
 

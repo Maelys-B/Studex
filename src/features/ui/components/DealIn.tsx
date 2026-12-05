@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 
-// Blocs distribués à l'arrivée sur une page : doit rester aligné avec la règle .app-page :is(...) de index.css.
 const DEAL_TARGETS = [
     '.page-shell > :not(:has(.holo-panel))',
     '.page-shell .holo-panel',

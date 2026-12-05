@@ -239,9 +239,10 @@
 
 .my-card__group .my-card__talent {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 12px;
     padding: 12px 14px;
     border: 1px solid rgba(255, 190, 150, 0.45);
     border-radius: 14px;
@@ -281,12 +282,20 @@
     pointer-events: none;
 }
 
+.my-card__talent-icon {
+    grid-row: 1 / span 2;
+    width: 48px;
+    height: 48px;
+}
+
 .my-card__talent-name {
+    align-self: end;
     color: #fff;
     font-weight: 700;
 }
 
 .my-card__talent-desc {
+    align-self: start;
     color: rgba(255, 255, 255, 0.75);
     font-size: 0.85rem;
     font-weight: 500;

@@ -38,6 +38,7 @@
     aspect-ratio: 2 / 3;
     perspective: 1000px;
     animation: auth-float 3.2s ease-in-out infinite;
+    will-change: translate;
 }
 
 .auth-page__card .ccard,

@@ -14,6 +14,8 @@ import { fetchMyCard } from './features/creation-card/services/cardApi'
 import { ProfilePage } from './features/profile/components/ProfilePage'
 import type { User } from './features/auth/types'
 import { DealIn } from './features/ui/components/DealIn'
+import { battleSocket } from './features/battle/services/battleSocket'
+import { BattlePage } from './features/battle/components/BattlePage'
 
 function App() {
   const { pathname } = useLocation()
@@ -37,7 +39,6 @@ function App() {
       .catch(() => setHasCard(false))
   }, [isLoggedIn])
 
-  // Le fond vif des Boosters (body::after dans index.css) apparaît en fondu uniquement sur cette page.
   const onBoosterPage = isLoggedIn && hasCard === true && pathname === '/'
   useEffect(() => {
     document.documentElement.classList.toggle('is-booster-page', onBoosterPage)
@@ -49,6 +50,7 @@ function App() {
     setIsAdmin(false)
     setUser(null)
     setHasCard(null)
+    battleSocket.stop()
   }
 
   const updateCoins = (coins: number) => {
@@ -114,6 +116,7 @@ function App() {
           <Route path="/admin" element={isAdmin ? <AdminPage /> : <Navigate to="/" replace />} />
           <Route path="/friends" element={<FriendsPage onBalanceChange={reloadProfile} />} />
           <Route path="/profile" element={user && <ProfilePage user={user} onUpdate={reloadProfile} onLogout={logout} />} />
+          <Route path='/battle' element={<BattlePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </DealIn>

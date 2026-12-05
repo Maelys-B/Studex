@@ -1,8 +1,9 @@
 import { TALENTS } from '../shared/talent.js';
 import type { Action, BattleState, PlayerIndex, PlayerSetup, PlayerState, PlayerView, PublicPlayer, ActionResult, BattleEvent } from '../shared/type.js';
+import { actionKey } from'../shared/actions.js';
+import { KOS_TO_WIN } from '../shared/rules.js'
 
 export const MAX_TURNS = 30
-export const KOS_TO_WIN = 3
 
 function createPlayer(setup: PlayerSetup): PlayerState {
     return {
@@ -32,7 +33,11 @@ export function getLegalActions(state: BattleState, player: PlayerIndex): Action
     const me = state.players[player]
 
     if (state.phase === 'choose_next') {
-        return me.bench.map((cardId): Action => ({ type: 'CHOOSE_NEXT', cardId}))
+        return nextCandidates(me).map((cardId): Action => ({ type: 'CHOOSE_NEXT', cardId }))
+    }
+
+    if (state.phase === 'choose_bench') {
+        return me.reserve.map((cardId): Action => ({ type: 'CHOOSE_BENCH', cardId }))
     }
 
     const actions: Action[] = [{ type: 'PASS' }]
@@ -45,9 +50,6 @@ export function getLegalActions(state: BattleState, player: PlayerIndex): Action
 
     for (const benchId of me.bench) {
         actions.push({ type: 'SWITCH', from: me.active, to: benchId})
-        for (const reserveId of me.reserve) {
-            actions.push({ type: 'SWITCH', from: benchId, to: reserveId })
-        }
     }
 
     return actions
@@ -55,15 +57,6 @@ export function getLegalActions(state: BattleState, player: PlayerIndex): Action
 
 function opponent(player: PlayerIndex): PlayerIndex {
     return player ===  0 ? 1 : 0
-}
-
-function actionKey(action: Action): string {
-    switch (action.type) {
-        case 'USE_ABILITY': return `USE_ABILITY:${action.index}`
-        case 'SWITCH': return `SWITCH:${action.from}:${action.to}`
-        case 'PASS': return 'PASS'
-        case 'CHOOSE_NEXT': return `CHOOSE_NEXT:${action.cardId}`
-    }
 }
 
 function totalHp(player: PlayerState): number {
@@ -101,15 +94,10 @@ function endTurn(state: BattleState) {
     state.phase = 'action'
 }
 
-function switchCards(me: PlayerState, from: number, to: number) {
-    if (from === me.active) {
-        me.bench = me.bench.map(id => (id === to ? from : id))
-        me.active = to
-        me.shield = 0
-    } else {
-        me.bench = me.bench.map(id => (id === to ? from : id))
-        me.reserve = me.reserve.map(id => (id === to ? from : id))
-    }
+function switchActive(me: PlayerState, to: number) {
+    me.bench = me.bench.map(id => (id === to ? me.active : id))
+    me.active = to
+    me.shield = 0
 }
 
 function useAbility(state: BattleState, player: PlayerIndex, index: 0 | 1, events: BattleEvent[]) {
@@ -147,24 +135,44 @@ function useAbility(state: BattleState, player: PlayerIndex, index: 0 | 1, event
         return
     }
 
-    const fromReserve = foe.reserve.shift()
-    if (fromReserve !== undefined) {
-        foe.bench.push(fromReserve)
-        events.push({ type: 'RESERVE_UP', player: foeIndex, cardId: fromReserve})
-    }
-
     endTurn(state)
     if (state.phase === 'ended') {
         return
     }
 
-    if (foe.bench.length > 1) {
+    const candidates = nextCandidates(foe)
+    if (candidates.length > 1) {
         state.phase = 'choose_next'
     } else {
-        foe.active = foe.bench[0]
-        foe.bench = []
-        events.push({ type: 'NEXT_ACTIVE', player: foeIndex, cardId: foe.active})
+        chooseNext(state, foeIndex, candidates[0], events)
     }
+}
+
+function nextCandidates(me: PlayerState): number[] {
+    return me.bench.length > 0 ? me.bench : me.reserve
+}
+
+function moveToBench(me: PlayerState, cardId: number, player: PlayerIndex, events: BattleEvent[]) {
+    me.reserve = me.reserve.filter(id => id !== cardId)
+    me.bench.push(cardId)
+    events.push({ type: 'RESERVE_UP', player, cardId })
+}
+
+function chooseNext(state: BattleState, player: PlayerIndex, cardId: number, events: BattleEvent[]) {
+    const me = state.players[player]
+    const fromBench = me.bench.includes(cardId)
+    me.active = cardId
+    me.bench = me.bench.filter(id => id !== cardId)
+    me.reserve = me.reserve.filter(id => id !== cardId)
+    events.push({ type: 'NEXT_ACTIVE', player, cardId })
+    state.phase = 'action'
+
+    if (!fromBench || me.reserve.length === 0) return
+    if (me.reserve.length === 1) {
+        moveToBench(me, me.reserve[0], player, events)
+        return
+    }
+    state.phase = 'choose_bench'
 }
 
 export function applyAction(state: BattleState, player: PlayerIndex, action: Action): ActionResult {
@@ -182,7 +190,7 @@ export function applyAction(state: BattleState, player: PlayerIndex, action: Act
             useAbility(next, player, action.index, events)
             break
         case 'SWITCH':
-            switchCards(me, action.from, action.to)
+            switchActive(me, action.to)
             events.push({ type: 'SWITCH', player, from: action.from, to: action.to})
             endTurn(next)
             break
@@ -190,10 +198,11 @@ export function applyAction(state: BattleState, player: PlayerIndex, action: Act
             endTurn(next)
             break
         case 'CHOOSE_NEXT':
-            me.active = action.cardId
-            me.bench = me.bench.filter(id => id !== action.cardId)
+            chooseNext(next, player, action.cardId, events)
+            break
+        case 'CHOOSE_BENCH':
+            moveToBench(me, action.cardId, player, events)
             next.phase = 'action'
-            events.push({ type: 'NEXT_ACTIVE', player, cardId: action.cardId })
             break
     }
 

@@ -146,8 +146,6 @@ html:has(.collection-page)::-webkit-scrollbar {
     scale: 0.97;
 }
 
-/* Ombre + halo de la couleur de la rareté (--rarity posé sur le <li>), dessinés une seule fois sur un calque
-   derrière la carte : au survol seule l'opacité change, ce qui reste fluide (pas de filtre recalculé). */
 .collection-page__item::before {
     content: "";
     position: absolute;
@@ -196,7 +194,6 @@ html:has(.collection-page)::-webkit-scrollbar {
     display: flex;
     padding: 16px;
     overflow-y: auto;
-    /* Voile opaque plutôt qu'un flou : le flou plein écran était recalculé à chaque mouvement de la carte inclinable. */
     background: rgba(10, 13, 26, 0.9);
 }
 

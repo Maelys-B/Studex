@@ -10,13 +10,11 @@ type AppNavProps = {
 
 type Spring = { x: number, v: number, target: number, k: number, c: number }
 
-// La tête est vive, la queue est molle : l'écart entre les deux crée l'étirement de la goutte.
 const HEAD_CENTER = { stiffness: 260, damping: 0.72 }
 const HEAD_WIDTH = { stiffness: 200, damping: 0.8 }
 const TAIL_CENTER = { stiffness: 70, damping: 0.62 }
 const TAIL_WIDTH = { stiffness: 120, damping: 0.8 }
 
-// Plus la queue est loin de la tête, plus elle s'amincit, jusqu'à se détacher.
 const TAIL_THIN_DISTANCE = 260
 const TAIL_FLAT_DISTANCE = 300
 const TAIL_MIN_SCALE = 0.55
@@ -172,6 +170,7 @@ export function AppNav({ isAdmin, coins }: AppNavProps) {
     const pages = [
         { to: '/', label: 'Boosters' },
         { to: '/collection', label: 'Collection' },
+        { to: '/battle', label: 'Combat' },
         ...(isAdmin ? [{ to: '/admin', label: 'Modération' }] : []),
         { to: '/friends', label: 'Amis' },
         { to: '/profile', label: 'Profil' }
@@ -187,7 +186,6 @@ export function AppNav({ isAdmin, coins }: AppNavProps) {
             >
                 <svg className="app-nav__goo" aria-hidden="true">
                     <defs>
-                        {/* Flou puis seuil sur l'opacité : les deux formes fusionnent comme du liquide. */}
                         <filter id={filterId} x="-20%" y="-60%" width="140%" height="220%">
                             <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
                             <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="goo" />

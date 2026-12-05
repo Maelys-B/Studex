@@ -90,13 +90,13 @@ export function MyCardPage({ onSaved }: MyCardPageProps) {
 
         setSaving(true)
         try {
-            await saveMyCard(
+            const nextStatus = await saveMyCard(
                 { first_name: firstName, last_name: lastName, subtitle, color, avatar },
                 exists,
                 talent
             )
             setExists(true)
-            setStatus('pending')
+            setStatus(nextStatus)
             onSaved?.()
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Erreur serveur')
@@ -255,6 +255,7 @@ export function MyCardPage({ onSaved }: MyCardPageProps) {
                                 onChange={() => chooseTalent(t.id)}
                                 required={!exists}
                             />
+                            <img className="my-card__talent-icon" src={t.icon} alt="" draggable={false} />
                             <span className="my-card__talent-name">{t.label}</span>
                             <span className="my-card__talent-desc">{t.description}</span>
                         </label>
