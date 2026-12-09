@@ -1,0 +1,45 @@
+# Journal de bord (current)
+
+Les entrées les plus récentes sont en haut. On ajoute, on ne réécrit pas l'historique. Règles complètes dans `CLAUDE.md`, section 10.
+
+Format d'une entrée :
+
+```
+## AAAA-MM-JJ : titre court (IA ou auteur)
+- **Fait** : ce qui a été ajouté ou modifié.
+- **Pourquoi** : la raison du choix, les alternatives écartées.
+- **Fichiers** : liste des fichiers touchés.
+- **À suivre** : points ouverts, tests manquants, risques.
+```
+
+---
+
+## 2026-12-07 : correction de CLAUDE.md et dossier de documentation (Claude)
+- **Fait** : `CLAUDE.md` aligné sur le code (avatar, couches, deck, signalement, écarts connus) ; création du dossier `docs/documentation/` pour la documentation rédigée par les IA.
+- **Pourquoi** : le fichier décrivait des choses absentes ou différentes dans le code. Les exigences de sécurité sont conservées et les manques listés en section 9. La règle sur `any` en commentaire est remplacée, car l'équipe ne commente pas le TypeScript.
+- **Fichiers** : `CLAUDE.md`, `docs/current.md`, `docs/documentation/README.md`.
+- **À suivre** : combler les manques de la section 9, en commençant par la sécurité ; écrire `docs/documentation/architecture.md`.
+
+## 2026-12-07 : ajout de CLAUDE.md et du journal dans le dépôt (Claude)
+- **Fait** : enregistrement de `CLAUDE.md` et `docs/current.md` à partir des textes fournis par l'équipe, avec la mise en forme Markdown rétablie.
+- **Pourquoi** : les deux fichiers n'étaient pas présents sur la branche `archi-ia`. Les écarts constatés avec le code sont listés ci-dessous sans être corrigés, l'équipe doit les trancher.
+- **Fichiers** : `CLAUDE.md`, `docs/current.md`.
+- **À suivre** :
+  - `docs/architecture.md`, cité par `CLAUDE.md` (section 10) et par l'entrée du 2026-12-05, est absent du dépôt.
+  - `boosterLogic.test.ts` et `evolutionLogic.test.ts` ne sont pas dans le script `test` de `server/package.json`.
+  - `any` sans commentaire dans `studentCardValidation.ts` et `tradeLogic.ts`.
+  - Le skill de commit et de PR est dans `skill/SKILL-PR.md`, pas dans `.claude/skills/` (section 11).
+  - La carte étudiante stocke un `avatar` ; l'envoi de photo est abandonné, alors que les sections 1 et 5 parlent de photo.
+  - Aucun champ de consentement trouvé dans `schema.prisma` (section 5, règle 10).
+
+## 2026-12-05 : ajout de docs/architecture.md (Claude)
+- **Fait** : carte du code (données, couches du back, flux complet du combat) et tableau « quoi mettre à jour quand on change X » ; renvoi ajouté dans `CLAUDE.md` section 10.
+- **Pourquoi** : qu'une IA comprenne vite le projet et sache exactement quels fichiers, tests et docs mettre à jour après un changement.
+- **Fichiers** : `docs/architecture.md`, `CLAUDE.md`, `docs/current.md`.
+- **À suivre** : relire la carte avec l'équipe ; elle est écrite d'après la lecture du code, sans exécution.
+
+## 2026-12-05 : mise en place du CLAUDE.md et du dossier docs (Claude)
+- **Fait** : ajout de `CLAUDE.md` à la racine (contexte, stack, architecture, règles de code, sécurité, règles du jeu, état d'avancement) et création de `docs/current.md`.
+- **Pourquoi** : que chaque IA et chaque membre de l'équipe ait le même contexte et laisse une trace de ce qui est modifié et pourquoi.
+- **Fichiers** : `CLAUDE.md`, `docs/current.md`.
+- **À suivre** : copier dans `docs/` les règles de combat V1, le plan du système de combat et le plan infra Docker ; trancher les écarts de la section 9 de `CLAUDE.md`.

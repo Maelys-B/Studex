@@ -1,0 +1,215 @@
+# CLAUDE.md : Studex (TCG étudiant)
+
+Ce fichier donne à toute IA (Claude Code, Cursor, Copilot, etc.) le contexte du projet. **Lis-le en entier avant de toucher au code.** Si le code et ce fichier se contredisent, dis-le à l'équipe au lieu de choisir en silence, puis mets ce fichier à jour.
+
+## 1. Le projet
+
+Studex est un jeu de cartes à collectionner en ligne pour les étudiants de toute la France. Chaque étudiant crée sa propre carte (nom, prénom, année, école, avatar, rôle). Il n'y a pas d'envoi de photo : la carte utilise un avatar composé dans l'application. Le jeu mélange des cartes étudiantes, des cartes de collection (memes de la vie étudiante) et des cartes de combat.
+
+Fonctionnalités visées : ouverture de boosters, création de sa carte, collection, échanges, combat, classement, signalement, amis, ligues, boutique.
+
+**Sécurité des utilisateurs = priorité n°1.** Les joueurs sont de vrais étudiants, dont des mineurs ou de jeunes adultes. Aucune fonctionnalité ne doit permettre à un prédateur de contacter, repérer ou profiler un joueur (voir section 5).
+
+## 2. Stack et lancement
+
+| Partie | Techno |
+| --- | --- |
+| Front (racine) | React 19, TypeScript, Vite, React Router 7, CSS par feature |
+| Back (`server/`) | Node 22, Express 5, TypeScript, Prisma 7 (adaptateur MariaDB), MySQL 8.4 |
+| Temps réel | WebSocket avec `ws`, même port que l'API (3000), proxy Vite `/ws` |
+| Auth | JWT (`jsonwebtoken`), mots de passe `bcryptjs` |
+| Mails | `nodemailer`, Mailpit en local (http://localhost:8025) |
+| Dev | Docker Compose : `db`, `server`, `web`, `mailpit` |
+
+Commandes :
+
+```bash
+docker compose up --watch            # tout lancer (front 5173, API 3000, Mailpit 8025)
+cd server && npm run dev             # API seule avec rechargement
+cd server && npm test                # tests listés dans le script test de server/package.json
+cd server && npm run db:migrate -- --name ce_qui_change   # nouvelle migration Prisma
+cd server && npm run db:deploy       # appliquer les migrations
+cd server && npm run db:seed         # cartes du jeu ; db:seed:dev pour les comptes de test
+npm run lint && npm run build        # front (racine)
+```
+
+Quand tu changes du code, lance `npm test` côté serveur et `npm run lint` + `npm run build` côté front avant de dire que c'est fini.
+
+## 3. Architecture
+
+### Back (`server/src/`)
+
+Chaque requête traverse les couches dans cet ordre, chaque couche n'appelle que celle du dessous :
+
+`routes/` → `controllers/` → `services/` → `repositories/` → Prisma (`lib/prisma.ts`)
+
+- **routes** : URL, middlewares, controller.
+- **controllers** : lisent la requête, valident le format (400), appellent le service, répondent.
+- **services** : règles du jeu et transactions (`prisma.$transaction`). Erreurs via `HttpError` (404, 409…).
+- **repositories** : seul endroit qui écrit des requêtes. Les services n'importent Prisma que pour ouvrir une transaction et passer le client aux repositories.
+- **middleware** : `verifyToken`, `verifyAdmin`, `requireCard`, `errorHandler`.
+- Logique pure et testable dans `services/*Logic.ts`, `wordFilter.ts`, `*Validation.ts`.
+- `battle/` : moteur de combat pur (`engine.ts`), salles (`room.ts`, `roomManager.ts`), bots (`bots/`).
+- `realtime/` : serveur WebSocket, parsing et traitement des messages.
+- `shared/` : types, règles et protocole partagés avec le front via l'alias `@shared`. **Ne pas y mettre de code serveur** (Prisma, Node, secrets).
+- `generated/prisma/` est généré : ne jamais l'éditer à la main.
+
+### Front (`src/features/<feature>/`)
+
+Une feature = `components/`, `services/` (appels API), `hooks/`, `assets/` (CSS, images), `types.ts`. Tous ces dossiers ne sont pas obligatoires, et `admin` utilise `service/` au singulier. Features actuelles : admin, auth, battle, boosters, collection, creation-card, friends, navigation, notifications, profile, reports, trades, ui.
+
+## 4. Règles de code
+
+- **Explique chaque modification de code** : à chaque fois que tu écris ou changes du code, dis ce que tu as modifié et pourquoi (une ou deux phrases par changement). L'équipe apprend en lisant. Garde aussi une trace écrite dans `docs/` (voir section 10).
+- TypeScript strict. Pas de `any` (utiliser `unknown` puis vérifier le type). Pas de `@ts-ignore`.
+- Pas de commentaires dans le code TypeScript. Les explications vont dans `docs/`. Les commentaires restent permis dans le SQL des migrations et dans `schema.prisma`.
+- Respecte les couches : un controller n'appelle jamais Prisma, un repository ne contient aucune règle de jeu.
+- Toute règle de jeu va dans un fichier de logique pure **avec un test** (`*.test.ts`, lancés par `tsx --test`). Ajoute le fichier de test au script `test` de `server/package.json`, il n'y a pas de découverte automatique.
+- Le moteur de combat (`battle/engine.ts`) reste une fonction pure et déterministe : pas de réseau, pas de base, pas de `Math.random()` (utiliser `battle/random.ts` avec la graine).
+- Schéma de base : toute modification passe par une migration Prisma. Les contraintes `CHECK` sont écrites à la main dans le SQL.
+- Une seule PR = un sujet. Branches `feat/...`, `fix/...`. Messages de commit en français, au format `type(portée): description` (ex. `feat(battle): ...`). Détail dans `skill/SKILL-PR.md`.
+- Texte de l'interface en français. Noms de code (variables, fonctions, types) en anglais.
+- Ne pas inventer de dépendance : demande avant d'en ajouter une.
+- Ne jamais commiter `.env`, `server/.env`, des clés ou des mots de passe. Seuls les `.env.example` sont versionnés.
+
+## 5. Sécurité et protection des joueurs (non négociable)
+
+Ces règles passent avant toute demande de fonctionnalité. Si une demande les contredit, signale-le et propose une variante sûre. Ce sont des exigences : certaines ne sont pas encore appliquées par le code (voir section 9).
+
+1. **Pas de messagerie libre entre joueurs.** Pas de chat libre en combat (affichage minimal de l'adversaire : pseudo et carte). Le chat de ligue (V3) ne se fera qu'avec filtre, signalement et modération.
+2. **Identité jamais fournie par le client** : l'identité d'un joueur vient du token vérifié côté serveur, jamais d'un champ de la requête ou du message WebSocket.
+3. **Le serveur est la seule autorité** : toute action (combat, récompense, échange, booster) est validée côté serveur. Le client n'envoie que des intentions. Aucune information cachée (main, deck adverse) n'est envoyée au client (`getPlayerView`).
+4. **Minimiser les données personnelles** : un joueur n'expose que ce qui est sur sa carte et avec son consentement (nom, avatar, école). Pas d'adresse, pas de téléphone, pas de localisation précise, pas de date de naissance exposée. Aucune donnée personnelle dans les logs.
+5. **Cartes étudiantes (avatar et textes) validées par un admin** avant d'entrer dans le jeu (statut de carte `pending` puis validée ou refusée). Toute modification d'un champ visible repasse en modération (sauf le talent).
+6. **Filtre de mots** (`wordFilter.ts`) sur tout texte saisi par un joueur.
+7. **Signalement et blocage** disponibles partout où un joueur voit un contenu ou un autre joueur. Un signalement ne déclenche jamais de ban automatique (trop facile à détourner) : on masque et on file à la modération.
+8. **Échanges et amis** : entre amis uniquement, après acceptation d'une demande. La recherche de joueurs ne doit pas permettre de profiler (pas d'énumération, résultats limités).
+9. **Vérification étudiant** par e-mail d'école (pas de pièce d'identité stockée ; si carte étudiante vérifiée à la main, l'image est supprimée dès la validation).
+10. **RGPD** : consentement explicite pour l'affichage de la carte, suppression de compte complète (la carte disparaît ou est anonymisée chez tous), hébergement en Europe, durée de conservation des logs et journaux de combat à fixer.
+11. **Anti-abus** : limitation de débit sur l'API et les messages WebSocket, plafond quotidien de combats récompensés, un seul combat à la fois, pas de rematch en boucle.
+12. Requêtes SQL : uniquement via Prisma (pas de SQL construit à la main avec des entrées utilisateur). CORS strict en production (aujourd'hui `cors()` est ouvert, voir section 9). Les requêtes brutes ne sont permises qu'avec `$queryRaw` en gabarit étiqueté, qui paramètre les valeurs.
+
+## 6. Règles du jeu (état figé)
+
+### Cartes et boosters
+
+- Types de cartes : `collection` (memes), `battle` (combat), `student` (carte d'un étudiant).
+- Raretés : commune, peu commune, rare, épique, légendaire. Tirage actuel : 60 / 25 / 10 / 4 / 1 %.
+- Un booster = 5 cartes (3 collection, 1 combat, 1 étudiant). Un booster toutes les 2 h, 5 stockables.
+- La rareté est portée **par exemplaire** (une carte peut exister en plusieurs raretés dans la collection).
+- Monnaie : les « coins ». Revente d'une carte : commune 1, peu commune 2, rare 6, épique 15, légendaire 60.
+- Cartes de combat conçues par l'équipe uniquement. Illustrations faites maison, jamais d'images de memes existants, jamais de meme sur une personne précise sans son accord.
+
+### Carte étudiante et évolution
+
+- Chaque étudiant crée sa carte à l'inscription ; elle entre dans le pool en commune après validation admin.
+- Seules les versions communes tombent des boosters. On monte en rareté en fusionnant des doublons de la même carte.
+- Coûts d'évolution dans le code (`evolutionLogic.ts`) : commune→peu commune 5, peu commune→rare 4, rare→épique 3, épique→légendaire 2. (Le Notion indique 10/5/3/2, voir section 9.)
+- La carte étudiante n'a **aucun rôle en combat** (collection et profil seulement).
+- Bonus créateur envisagé : 1 exemplaire par jour de sa propre carte, car la tirer est rare avec peu d'étudiants.
+- Statut Diplômé : le joueur garde tout, sa carte sort du pool des boosters et devient « vintage ».
+
+### Combat V1 (règles figées le 16 novembre 2026)
+
+- 1v1, une seule partie, **le premier à 3 KO gagne**. Limite de 30 tours (`MAX_TURNS`), départage par KO puis PV restants, égalité parfaite = nul.
+- Deck de 5 cartes de combat : 3 posées (1 active + 2 sur le banc), 2 en réserve. Premier joueur tiré au sort.
+- Énergie : +1 par tour, **sans plafond**.
+- Une action par tour : `USE_ABILITY(index)`, `SWITCH(from, to)`, `PASS` (automatique à la fin du timer de 30 s), puis `CHOOSE_NEXT` / `CHOOSE_BENCH` après un KO.
+- Chaque carte a des PV et **2 capacités** (type `attack` ou `defense`, coût 1 à 3, valeur). Le type est sur la capacité.
+- Défense = bouclier en points qui absorbe la prochaine attaque puis disparaît. Rien ne se restaure : une carte retirée garde ses PV.
+- Talents (présents dans le code, pas encore dans les docs) : `striker` (+10 dégâts d'attaque), `guardian` (+15 de bouclier), `energizer` (+1 énergie de départ). Un talent est choisi par le joueur et modifiable sans repasser en modération.
+- Pas de types élémentaires ni de cartes objet en V1.
+- MMR : Elo caché, départ 1000, K = 32 sur les 20 premiers combats classés puis 16, sans bonus de marge. Bots, amicaux et nuls ne changent pas le MMR.
+- Bots toujours étiquetés « Bot », plusieurs profils de MMR (800, 1000, 1200, 1400), proposés quand la file est vide après 20 à 30 s.
+- S'inspirer des mécaniques de Pokémon, **jamais de ses noms ni de ses visuels**. Aucun personnage, logo ou visuel protégé.
+
+### Social (V2/V3)
+
+- Amis : recherche + demande à accepter. Échanges cartes ou monnaie entre amis uniquement.
+- Ligues par établissement et par promo, raids 10 contre 10 simultanés, classements par saison (top 10 affiché, pas de classement au temps joué). Boutique en argent réel pour des bonus : éviter le pay-to-win sur les classements.
+
+## 7. Où en est le projet
+
+| Domaine | État |
+| --- | --- |
+| Inscription, connexion, profil, mot de passe | Fait |
+| Création de la carte étudiante + validation admin | Fait |
+| Boosters (stock dans le temps, ouverture) | Fait |
+| Collection, revente contre coins | Fait |
+| Évolution des cartes étudiantes + notifications | Fait |
+| Amis (recherche, demandes) | Fait |
+| Échanges | Fait (routes et front présents) |
+| Signalement + e-mail aux admins | Fait (sans masquage ni écran de modération des signalements) |
+| Moteur de combat pur + tests | Fait |
+| Serveur temps réel (WebSocket, salles, timer, forfait, reconnexion) | Fait |
+| Écran de combat + choix des cartes de départ | Fait (contre un bot) |
+| Bot aléatoire | Fait (un seul bot : `random`) |
+| Sauvegarde des combats (résultat, graine, journal) | Fait (`battles`) |
+| Constitution du deck (5 cartes) | Provisoire : le joueur choisit 3 cartes, les 2 de réserve sont tirées au hasard |
+| Matchmaking joueur contre joueur, MMR, bots multi-niveaux | À faire (phases 6-7) |
+| Combat entre amis par invitation | À faire |
+| Récompenses de combat + plafond quotidien, anti-abus | À faire (phase 8) |
+| Simulations bot contre bot, équilibrage | À faire (phase 9) |
+| Bêta fermée (comptes de test uniquement) | À faire (phase 10) |
+| Classements, boutique, ligues, raids, succès | À faire (V2/V3) |
+
+## 8. Plan d'infrastructure
+
+- **Infra 1 (dev temps réel)** : Docker avec base, API+WebSocket, front, Mailpit sont en place. Restent : Redis (file d'attente, présence), proxy Caddy, validation des variables d'environnement au démarrage.
+- **Infra 2 (production maison pour la bêta)** : compose de prod (images multi-étapes, utilisateur non-root, base non exposée), Cloudflare Tunnel + HTTPS, sauvegardes quotidiennes avec test de restauration, logs sans donnée personnelle, surveillance, en-têtes de sécurité, limitation de débit.
+- **Infra 3 (avant l'ouverture publique)** : VPS en Europe, CI/CD GitHub Actions, staging, test de charge WebSocket, RGPD hébergement, plan de reprise.
+
+## 9. Écarts connus entre docs et code (à trancher avec l'équipe)
+
+- **Base de données** : les docs parlent de `pg_dump` (PostgreSQL), le code utilise MySQL 8.4. Choisir et aligner le plan de sauvegarde (`mysqldump`).
+- **Coûts d'évolution** : Notion 10 / 5 / 3 / 2, code 5 / 4 / 3 / 2.
+- **Talents** : existent dans le code, absents des règles figées. À documenter ou retirer.
+- **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
+- **CORS ouvert** (`cors()`) et pas de limitation de débit : à corriger avant toute ouverture publique.
+- **Pas de Redis** pour l'instant : l'état des combats est en mémoire, donc perdu au redémarrage du serveur.
+- **Blocage de joueur** : exigé (section 5, règle 7), absent du code.
+- **Consentement et suppression de compte** : exigés (règle 10), absents du code.
+- **Vérification par e-mail d'école** : exigée (règle 9), absente du code.
+- **Filtre de mots** : appliqué au pseudo à l'inscription et à la carte étudiante, pas à la modification du profil ni au message d'un signalement (règle 6).
+- **Tests non lancés** : `boosterLogic.test.ts` et `evolutionLogic.test.ts` manquent dans le script `test`.
+- **`any`** encore présent dans `studentCardValidation.ts` et `tradeLogic.ts`.
+- **Comptes de test** : `server/Dockerfile` lance `db:seed:dev` à chaque démarrage, à retirer pour la production.
+- **WAMP** est encore décrit dans `server/README.md` ; la voie officielle est Docker.
+- Points de règles encore ouverts : formule de puissance de deck pour le matchmaking, stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.
+
+## 10. Documentation obligatoire (`docs/`)
+
+**Toute IA qui modifie le projet documente son travail dans `docs/`, dans la même PR que le code. Pas de documentation = travail non terminé.**
+
+1. **`docs/current.md` : journal de bord, à mettre à jour à CHAQUE intervention.** Ajoute une entrée en haut du fichier (la plus récente d'abord) avec : la date, l'IA ou la personne, ce qui a été fait, pourquoi, les fichiers modifiés, ce qui reste à faire ou à vérifier. Format :
+
+   ```
+   ## 2026-12-05 : titre court (IA ou auteur)
+   - **Fait** : ce qui a été ajouté ou modifié.
+   - **Pourquoi** : la raison du choix, les alternatives écartées.
+   - **Fichiers** : liste des fichiers touchés.
+   - **À suivre** : points ouverts, tests manquants, risques.
+   ```
+
+2. **Documentation par sujet, dans le dossier `docs/documentation/`** : quand tu crées ou changes une fonctionnalité, une règle de jeu, une route, un schéma de base ou un choix d'infra, écris ou mets à jour le document correspondant (ex. `docs/documentation/combat.md`, `boosters.md`, `securite.md`, `infra.md`). Toute documentation rédigée par une IA va dans ce dossier ; suis son `README.md`. Explique ce que fait la fonctionnalité, **pourquoi** elle est faite ainsi, et ce que tu as modifié par rapport à avant.
+
+3. Les décisions (règle de jeu tranchée, choix technique, écart corrigé de la section 9) sont notées dans `docs/current.md` et reportées dans ce fichier si elles changent le contexte général.
+
+4. Ne supprime jamais l'historique de `docs/current.md` : on ajoute, on ne réécrit pas.
+
+5. **Carte du code** : `docs/documentation/architecture.md` n'existe pas encore dans le dépôt. Une fois ajoutée, lis-la après ce fichier et tiens-la à jour.
+
+Si `docs/` n'existe pas encore, crée-le avec `current.md` avant de commencer.
+
+## 11. Skills
+
+Si le dépôt contient des skills (`skill/SKILL-PR.md` pour les commits et les PR, dossier `.claude/skills/` ou skills fournis par l'outil), **suis-les**. Avant une tâche, vérifie s'il en existe un qui correspond (code, revue, tests, documentation, design, déploiement, etc.), lis son `SKILL.md` en entier et applique ses étapes à la lettre. Un skill ne remplace pas les règles de ce fichier : en cas de conflit, la section 5 (sécurité) l'emporte toujours, et signale le conflit à l'équipe.
+
+## 12. Comment travailler avec ce projet
+
+- Avant de coder, lis le code voisin et imite son style (indentation, nommage, structure en couches).
+- Fais le plus petit changement qui répond à la demande. Pas de refactor non demandé.
+- Si une règle de jeu manque ou est ambiguë, **ne l'invente pas** : liste les options et pose la question.
+- Si ta modification change une règle, une route ou l'état d'avancement, mets à jour ce fichier, `docs/current.md` et la documentation du sujet dans la même PR.
+- Les documents de référence (règles de combat V1, plan du système de combat, plan infra Docker, Notion « tcg étudiant ») sont dans le Projet Claude « TCG - Étudiant ». Pour que toute IA les ait aussi, copie-les dans le dossier `docs/documentation/` du dépôt.
+- Ne mets jamais de vraies données d'étudiants dans les seeds, les tests ou la bêta. Comptes de test uniquement.
