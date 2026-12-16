@@ -5,6 +5,7 @@ import { FighterCard } from './FighterCard'
 import { buildEffects, effectKey } from '../services/battleEffects'
 import { useCardFlight } from '../hooks/useCardFlight'
 import { ReportModal } from '../../reports/components/ReportModal'
+import { ConfirmModal } from '../../ui/components/ConfirmModal'
 import '../assets/BattleBoard.css'
 import { TURN_MS } from '@shared/protocol'
 import { KOS_TO_WIN } from '@shared/rules'
@@ -35,12 +36,37 @@ function PlayerPanel({ name, player, card, side, isBot, onReport }: { name: stri
                         <span key={index} className={`ko-pip${index < player.knockouts ? ' ko-pip--filled' : ''}`} />
                     ))}
                 </div>
-                <span className="panel__energy">{player.energy} énergie{player.energy > 1 ? 's' : ''}</span>
             </div>
             {isBot && <span className="panel__bot">Bot</span>}
             <StudentBadge name={name} talent={player.talent} card={card} />
             {onReport && <button type="button" className="panel__report" onClick={onReport}>Signaler</button>}
         </aside>
+    )
+}
+
+const ORB_CAP = 8
+
+function EnergyOrbs({ amount, owner, side }: { amount: number, owner: string, side: 'me' | 'opponent' }) {
+    const shown = Math.min(amount, ORB_CAP)
+
+    return (
+        <div className={`energy energy--${side}`} role="img" aria-label={`${owner} : ${amount} énergie${amount > 1 ? 's' : ''}`}>
+            {amount === 0 && <span className="energy__orb energy__orb--empty" />}
+            {Array.from({ length: shown }, (_, index) => (
+                <span key={index} className="energy__orb" />
+            ))}
+            {amount > ORB_CAP && <span className="energy__more">+{amount - ORB_CAP}</span>}
+        </div>
+    )
+}
+
+function CostOrbs({ cost }: { cost: number }) {
+    return (
+        <span className="cost" aria-label={`${cost} énergie${cost > 1 ? 's' : ''}`}>
+            {Array.from({ length: cost }, (_, index) => (
+                <span key={index} className="cost__orb" aria-hidden="true" />
+            ))}
+        </span>
     )
 }
 
@@ -54,6 +80,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
     const [inspected, setInspected] = useState<{ id: number, place: Place } | null>(null)
     const [myCard, setMyCard] = useState<MyCard | null>(null)
     const [reporting, setReporting] = useState(false)
+    const [forfeiting, setForfeiting] = useState(false)
     const { me, opponent, legalActions } = view
     const effects = useMemo(() => buildEffects(events, view.you, seq), [events, view.you, seq])
     const hitClass = seq % 2 === 0 ? 'fx-hit-a' : 'fx-hit-b'
@@ -123,15 +150,13 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
         ? 'Fais ton choix…'
         : view.yourTurn ? 'À toi de jouer !' : `Tour de ${opponentName}...`
 
-    const forfeit = () => {
-        if (window.confirm('Abandonner le combat ?')) onForfeit()
-    }
+    const forfeit = () => setForfeiting(true)
 
     return (
-        <div className="board" ref={boardRef}>
-            <PlayerPanel name={opponentName} player={opponent} side="opponent" isBot={opponentIsBot} onReport={opponentIsBot ? undefined : () => setReporting(true)} />
-
+        <div className={`board${seq === 0 ? ' board--entering' : ''}`} ref={boardRef}>
             <div className="board__opponent-hand" aria-label={`${opponent.reserveCount} cartes dans la main de ${opponentName}`}>
+                <PlayerPanel name={opponentName} player={opponent} side="opponent" isBot={opponentIsBot} onReport={opponentIsBot ? undefined : () => setReporting(true)} />
+
                 {Array.from({ length: opponent.reserveCount }, (_, index) => (
                     <span key={index} className="card-back" aria-hidden="true" />
                 ))}
@@ -149,6 +174,9 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
             </aside>
 
             <div className="field">
+                <EnergyOrbs amount={opponent.energy} owner={opponentName} side="opponent" />
+                <EnergyOrbs amount={me.energy} owner="Toi" side="me" />
+
                 <section className="field__half field__half--opponent" aria-label={`Terrain de ${opponentName}`}>
                     <div className="field__bench">
                         {benchSlots(opponent.bench).map((item, index) => (
@@ -184,9 +212,9 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
                 </section>
             </div>
 
-            <PlayerPanel name="Toi" player={me} card={myCard} side="me" />
-
             <div className="board__hand" aria-label="Ta main">
+                <PlayerPanel name="Toi" player={me} card={myCard} side="me" />
+
                 {me.reserve.map(item => (
                     <FighterCard key={item.id} card={item} size="small" flight={effectKey(view.you, item.id)} effects={myFx(item.id)} onClick={() => open(item.id, 'my-reserve')} />
                 ))}
@@ -201,10 +229,25 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
                 >
                     Passer le tour
                 </button>
-                <button type="button" className="board__action" onClick={forfeit}>
+                <button type="button" className="board__action board__action--danger" onClick={forfeit}>
                     Abandonner
                 </button>
             </div>
+
+            {forfeiting && (
+                <ConfirmModal
+                    title="Abandonner le combat ?"
+                    message="Tu perdras ce combat immédiatement. Cette action est définitive."
+                    confirmLabel="Abandonner"
+                    cancelLabel="Continuer à jouer"
+                    danger
+                    onConfirm={() => {
+                        setForfeiting(false)
+                        onForfeit()
+                    }}
+                    onCancel={() => setForfeiting(false)}
+                />
+            )}
 
             {reporting && (
                 <ReportModal
@@ -246,7 +289,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
                                     >
                                         <strong>{ability.name}</strong>
                                         <span>{ability.kind === 'attack' ? `${ability.value} dégâts` : `Bouclier ${ability.value}`}</span>
-                                        <small>{ability.cost} énergie{ability.cost > 1 ? 's' : ''}</small>
+                                        <CostOrbs cost={ability.cost} />
                                     </button>
                                 )
                             })}
