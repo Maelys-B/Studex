@@ -75,6 +75,19 @@ INSERT INTO user_cards (user_id, card_id, rarity, quantity) VALUES
     (1001, 32,   'uncommon',  3),  -- Théo.B : 2 doublons sur 4
     (1001, 32,   'rare',      1);  -- Théo.B aussi en rare
 
+-- Decks de combat : 5 cartes de combat possédées par chaque compte qui peut combattre
+-- Attente, Refuse et Nouveau n'en ont pas : leur carte étudiante n'est pas validée
+-- La suppression d'un deck emporte ses deck_cards (ON DELETE CASCADE)
+DELETE FROM decks WHERE user_id BETWEEN 1001 AND 1006;
+INSERT INTO decks (id, user_id, name) VALUES
+    (1001, 1001, 'Deck Admin'),
+    (1002, 1002, 'Deck Joueur'),
+    (1003, 1003, 'Deck Ami');
+INSERT INTO deck_cards (deck_id, card_id) VALUES
+    (1001, 11), (1001, 12), (1001, 13), (1001, 14), (1001, 15),
+    (1002, 15), (1002, 16), (1002, 17), (1002, 18), (1002, 19),
+    (1003, 11), (1003, 12), (1003, 13), (1003, 14), (1003, 15);
+
 -- Boosters : tout le monde au maximum (5), compteur relancé à maintenant
 INSERT INTO user_boosters (user_id, stored_booster, last_gained_at) VALUES
     (1001, 5, UNIX_TIMESTAMP() * 1000), (1002, 5, UNIX_TIMESTAMP() * 1000), (1003, 5, UNIX_TIMESTAMP() * 1000),

@@ -31,7 +31,7 @@ model User {
   triggeredNotifications Notification[] @relation("NotificationActor")
   battlesAsPlayerA       Battle[]     @relation("BattlePlayerA")
   battlesAsPlayerB       Battle[]     @relation("BattlePlayerB")
-  decks                  Deck[]
+  deck                   Deck?
 
   @@map("users")
 }
@@ -96,8 +96,8 @@ model UserCard {
 
 model Deck {
   id         Int       @id @default(autoincrement())
-  user_id    Int
-  name       String    @db.VarChar(50)
+  user_id    Int       @unique(map: "uniq_deck_user")
+  name       String    @default("Mon deck") @db.VarChar(50)
   created_at DateTime? @default(now()) @db.Timestamp(0)
 
   user      User       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "decks_ibfk_1")

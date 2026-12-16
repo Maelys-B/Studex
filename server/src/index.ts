@@ -11,6 +11,7 @@ import { profileRouter } from './routes/profile.routes.js'
 import { reportRouter } from './routes/report.routes.js'
 import { tradeRouter } from './routes/trade.routes.js'
 import { notificationRouter } from './routes/notification.routes.js'
+import { deckRouter } from './routes/deck.routes.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { readToken } from './lib/token.js'
 import { Connections } from './realtime/connection.js'
@@ -38,6 +39,7 @@ app.use('/api/profile', profileRouter)
 app.use('/api/reports', reportRouter)
 app.use('/api/trades', tradeRouter)
 app.use('/api/notifications', notificationRouter)
+app.use('/api/deck', deckRouter)
 
 app.use(errorHandler)
 
