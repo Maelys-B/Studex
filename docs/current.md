@@ -14,6 +14,76 @@ Format d'une entrée :
 
 ---
 
+## 2026-12-16 : écrans du deck et des cartes de départ (Claude)
+- **Fait** : page `/deck` refaite sur deux colonnes, avec un panneau de deck fixe à droite
+  (compteur, jauge, une ligne par carte avec un filet de l'illustration et la couleur de rareté,
+  clic pour retirer). Écran des cartes de départ refait en main alignée horizontalement : les
+  cartes choisies montent, les 2 cartes qui partent en réserve sont estompées. La logique de
+  sélection et le modèle d'animation sont extraits dans `features/ui` et partagés par les deux
+  écrans.
+- **Pourquoi** : s'inspirer de MTG Arena et Hearthstone, où le deck reste visible pendant qu'on
+  choisit. Les deux écrans faisaient la même chose chacun de son côté, ce qui a produit plusieurs
+  bugs identiques : il n'y a plus qu'une source. Le point important est la séparation des axes :
+  **la sélection monte la carte (Y), le survol l'avance vers la caméra (Z)**. Tant que les deux
+  écrivaient `transform`, la règle la plus spécifique écrasait l'autre, ce qui faisait redescendre
+  une carte sélectionnée au survol et donnait l'impression d'un double saut au clic. Chaque état
+  écrit maintenant sa propre variable (`--lift`, `--pop`) et un seul `transform` les combine, donc
+  la spécificité n'a plus rien à arbitrer. L'animation `@keyframes` est supprimée : la transition
+  élastique suffit et son état final ne peut plus diverger de l'état statique.
+- **Fichiers** : `src/features/ui/hooks/useCardSelection.ts`, `src/features/ui/assets/cardPick.css`,
+  `src/features/deck/components/DeckPage.tsx`, `src/features/deck/assets/DeckPage.css`,
+  `src/features/battle/components/LineupPicker.tsx`, `src/features/battle/assets/LineupPicker.css`,
+  `server/src/repositories/deck.repository.ts`.
+- **Corrigé au passage** : à l'enregistrement du deck, toute la grille passait en `:disabled`
+  (opacité 0.4) le temps de la requête et les lignes du panneau se réordonnaient, car la réponse
+  du serveur était réinjectée dans la sélection alors qu'elle arrive triée par `card_id`. Seul le
+  bouton réagit maintenant à l'attente, et l'ordre choisi par le joueur est conservé. La requête
+  Prisma n'avait aucun `orderBy` : l'ordre des lignes n'était donc pas garanti d'une lecture à
+  l'autre, il est maintenant explicite.
+- **À suivre** : l'ordre des cartes du deck reste un confort d'affichage, il n'est pas stocké
+  (pas de colonne de position). Le plateau de combat lui-même n'est pas encore repris.
+
+## 2026-12-16 : deck de 5 cartes de bout en bout (Claude)
+- **Fait** : la constitution du deck est terminée, du schéma jusqu'à l'écran. Reprise du commit
+  `76d9084` de la branche `deck-back` (modèles `Deck` et `DeckCard`, sans migration ni code),
+  ajout de la migration manquante, du repository, du service, des routes `GET` et `PUT /api/deck`,
+  de la page `/deck` et du choix des 3 cartes de départ dans le deck. `validateDeck`, qui était
+  écrit et testé mais appelé nulle part, devient la règle unique : il valide l'enregistrement du
+  deck **et** est rejoué au début de chaque combat. Deck de test ajouté au seed de développement.
+- **Pourquoi** : la constitution du deck était marquée « provisoire » dans `CLAUDE.md` (le joueur
+  choisissait 3 cartes et le serveur complétait avec 2 cartes tirées au sort dans toute sa
+  collection). Un deck enregistré était nécessaire avant le matchmaking (phase 7), qui a besoin
+  d'une composition stable. Choix retenus avec l'équipe : **un seul deck par joueur** (contrainte
+  d'unicité sur `user_id`, API minimale, pas de notion de deck actif) et **puissance du deck
+  reportée** à la phase 7, pour ne pas figer une formule avant d'en connaître l'usage.
+  Le hasard disparaît de la préparation du combat : la réserve est exactement les 2 cartes du
+  deck non mises en jeu, donc `buildSetup` devient déterministe.
+- **Fichiers** : `server/prisma/schema.prisma`, `server/prisma/migrations/20261216000000_add_decks/migration.sql`,
+  `server/db/dev-seed.sql`, `server/src/repositories/deck.repository.ts`,
+  `server/src/repositories/card.repository.ts`, `server/src/services/deck.service.ts`,
+  `server/src/controllers/deck.controller.ts`, `server/src/routes/deck.routes.ts`,
+  `server/src/index.ts`, `server/src/battle/setup.ts`, `server/src/battle/setup.test.ts`,
+  `server/src/services/battle.service.ts`, `src/features/deck/` (page, service, types, CSS),
+  `src/features/battle/components/LineupPicker.tsx`, `src/features/battle/assets/LineupPicker.css`,
+  `src/App.tsx`, `src/features/navigation/components/AppNav.tsx`, `CLAUDE.md`,
+  `docs/documentation/combat.md`, `docs/documentation/README.md`.
+- **Vérifié** : `npm test` côté serveur (74 tests, dont 3 nouveaux sur la réserve déterministe et
+  le deck du bot), `tsc --noEmit`, `npm run lint` et `npm run build` côté front. Les 9 migrations
+  et les deux seeds ont été rejoués sur un MySQL 8.4 neuf, puis l'API a été lancée contre cette
+  base pour vérifier en vrai : `GET`/`PUT /api/deck`, les 5 messages de refus, le combat contre
+  le bot (réserve = les 2 cartes non choisies, réserve de l'adversaire non exposée), et les refus
+  au lancement (carte hors deck, deck absent, deck incomplet, carte du deck revendue).
+- **À suivre** :
+  - Formule de puissance du deck à trancher au début de la phase 7.
+  - Une carte revendue ou échangée reste affichée dans le deck ; le combat est refusé mais la page
+    `/deck` ne le signale pas. À corriger côté revente/échange ou côté affichage.
+  - Le champ `name` de `decks` ne sert à rien tant qu'il n'y a qu'un deck par joueur.
+  - Reste des phases 6 à 10 : bots de niveaux 2 et 3, MMR et matchmaking, récompenses et
+    anti-abus, simulations d'équilibrage, bêta fermée.
+  - Constaté au passage, sans rapport avec le deck : un joueur qui a créé une carte étudiante ne
+    peut pas être supprimé (`cards.created_by` est en `ON DELETE NO ACTION`), ce qui bloque la
+    suppression de compte exigée par la règle 10 (RGPD).
+
 ## 2026-12-07 : correction de CLAUDE.md et dossier de documentation (Claude)
 - **Fait** : `CLAUDE.md` aligné sur le code (avatar, couches, deck, signalement, écarts connus) ; création du dossier `docs/documentation/` pour la documentation rédigée par les IA.
 - **Pourquoi** : le fichier décrivait des choses absentes ou différentes dans le code. Les exigences de sécurité sont conservées et les manques listés en section 9. La règle sur `any` en commentaire est remplacée, car l'équipe ne commente pas le TypeScript.

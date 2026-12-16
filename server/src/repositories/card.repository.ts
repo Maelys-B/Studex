@@ -89,6 +89,13 @@ export const cardRepository = {
         return prisma.card.updateMany({ where: { id, created_by: { not: null } }, data: { status } })
     },
 
+    findOwnedTypes(userId: number) {
+        return prisma.card.findMany({
+            where: { status: 'approved', owners: { some: { user_id: userId } } },
+            select: { id: true, type: true },
+        })
+    },
+
     findOwnedBattleCards(userId: number) {
         return prisma.card.findMany({
             where: { type: 'battle', status: 'approved', owners: { some: { user_id: userId }}},

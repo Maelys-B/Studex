@@ -1,0 +1,149 @@
+# Combat et deck
+
+## Ce que ça fait
+
+### Le deck
+
+Chaque joueur possède **un seul deck de 5 cartes de combat**, enregistré en base. Il le
+constitue sur la page `/deck` en choisissant 5 cartes différentes parmi les cartes de
+combat de sa collection, puis l'enregistre. Le deck est conservé d'un combat à l'autre.
+
+Au lancement d'un combat, le joueur choisit **3 cartes de départ** parmi les 5 de son deck :
+1 carte active et 2 cartes de banc. Les **2 cartes restantes partent automatiquement en
+réserve** : elles montent sur le banc quand une carte est mise KO.
+
+Règles vérifiées côté serveur (`validateDeck`) :
+
+| Règle | Message |
+| --- | --- |
+| Exactement 5 cartes | `Le deck doit contenir 5 cartes` |
+| Pas deux fois la même carte | `Le deck ne peut pas contenir deux fois la même carte` |
+| Cartes possédées | `Le deck contient une carte que tu ne possèdes pas` |
+| Cartes de combat uniquement | `Seules les cartes de combat peuvent être utilisées` |
+| Carte jouable (PV + 2 capacités) | `Une carte du deck est inutilisable en combat` |
+
+Le deck est **revalidé au début de chaque combat**, pas seulement à l'enregistrement : si le
+joueur a revendu ou échangé une carte de son deck entre-temps, le combat est refusé avec
+`NOT_READY`. C'est la règle de sécurité n°3 (le serveur est la seule autorité) : le client
+n'envoie qu'une intention, jamais la composition de son deck.
+
+### Le combat (V1, rappel)
+
+1v1, premier à 3 KO, 30 tours maximum. Une action par tour : `USE_ABILITY`, `SWITCH`, `PASS`
+(automatique au bout du timer de 30 s), puis `CHOOSE_NEXT` / `CHOOSE_BENCH` après un KO.
+Énergie +1 par tour sans plafond. Les détails des règles figées sont dans `CLAUDE.md`, section 6.
+
+## Pourquoi c'est fait ainsi
+
+**Un seul deck par joueur.** Le schéma autorise techniquement plusieurs decks (table `decks`
+séparée, avec un champ `name`), mais une contrainte d'unicité sur `user_id` n'en permet qu'un
+pour l'instant. C'est le choix le plus simple pour la bêta : pas de notion de « deck actif » à
+gérer, pas d'écran de sélection, une API minimale (`GET` / `PUT` sur une seule ressource).
+Garder une table à part plutôt que d'accrocher les 5 cartes directement à `users` permettra de
+passer à plusieurs decks plus tard sans réécrire les cartes du deck ni migrer de données.
+
+**La réserve n'est plus tirée au hasard.** Avant, le joueur choisissait 3 cartes et le serveur
+complétait avec 2 cartes tirées au sort dans toute sa collection. Deux problèmes : le joueur
+ne savait pas avec quoi il allait finir le combat, et deux combats identiques pouvaient se
+dérouler différemment. Maintenant la réserve est exactement « les 2 cartes du deck que le
+joueur n'a pas mises en jeu ». `buildSetup` n'a donc plus besoin de source d'aléa, ce qui rend
+la préparation d'un combat déterministe et testable.
+
+**La contrainte de 5 cartes n'est pas un `CHECK` SQL.** MySQL ne permet pas de sous-requête
+dans un `CHECK`, donc compter les lignes de `deck_cards` y est impossible. Le nombre est
+vérifié dans `deckService`, dans une transaction. La base garantit en revanche ce qu'elle
+peut : un seul deck par joueur (index unique sur `user_id`) et pas de doublon dans un deck
+(clé primaire `(deck_id, card_id)`).
+
+**`deck_cards` pointe sur `cards`, pas sur `user_cards`.** La rareté est portée par exemplaire
+dans la collection, mais le combat utilise la rareté de base de la carte (`cards.rarity`), pas
+celle de l'exemplaire possédé. Lier le deck à un exemplaire précis laisserait croire que la
+rareté change quelque chose en combat, ce qui est faux aujourd'hui. La possession est donc
+vérifiée par une requête, pas par la clé étrangère.
+
+## Fichiers concernés
+
+**Base de données**
+- `server/prisma/schema.prisma` : modèles `Deck` et `DeckCard`.
+- `server/prisma/migrations/20261216000000_add_decks/migration.sql` : création des tables.
+- `server/db/dev-seed.sql` : un deck de 5 cartes pour les comptes de test qui peuvent combattre.
+
+**Back**
+- `server/src/shared/deck.ts` : `DECK_SIZE`, `validateDeck`, `validateLineup` (partagé avec le front).
+- `server/src/repositories/deck.repository.ts` : lecture et remplacement du deck.
+- `server/src/services/deck.service.ts` : règles d'enregistrement, transaction.
+- `server/src/controllers/deck.controller.ts`, `server/src/routes/deck.routes.ts` : `GET` et `PUT /api/deck`.
+- `server/src/battle/setup.ts` : `buildSetup` (réserve déterministe), `randomDeck` (deck du bot).
+- `server/src/services/battle.service.ts` : charge le deck enregistré et le revalide avant le combat.
+- `server/src/repositories/card.repository.ts` : `findOwnedTypes` pour la vérification de possession.
+
+**Front**
+- `src/features/deck/` : page `/deck` (constitution du deck), service, types.
+- `src/features/battle/components/LineupPicker.tsx` : choix des 3 cartes de départ dans le deck.
+- `src/features/ui/hooks/useCardSelection.ts` : sélection de cartes partagée par les deux écrans.
+- `src/features/ui/assets/cardPick.css` : animation d'une carte qu'on choisit (voir ci-dessous).
+- `src/App.tsx`, `src/features/navigation/components/AppNav.tsx` : route et entrée de navigation.
+
+### Choisir des cartes à l'écran
+
+Les deux écrans de choix (constituer son deck, choisir ses cartes de départ) utilisent le même
+hook et la même feuille de style. Le deck reste visible pendant qu'on le constitue, dans un
+panneau fixe à droite ; les cartes de départ sont présentées en main alignée horizontalement,
+et les 2 cartes qui partiront en réserve sont estompées.
+
+L'animation suit une règle simple : **deux mouvements, deux axes**.
+
+| Geste | Axe | Variable |
+| --- | --- | --- |
+| Choisir une carte | Y, la carte monte | `--lift` |
+| Survoler une carte | Z, la carte avance vers la caméra | `--pop` |
+
+Un seul `transform` combine les deux variables. C'est volontaire : tant que le survol et la
+sélection déclaraient chacun leur `transform`, la règle la plus spécifique écrasait l'autre. Une
+carte sélectionnée redescendait quand on la survolait, et un clic donnait l'impression de deux
+sauts successifs. En écrivant des variables distinctes, la spécificité n'a plus rien à arbitrer.
+
+Troisième état, `card-pick--settled` : une carte qu'on vient de désélectionner redescend
+complètement et reste à plat tant que le curseur ne l'a pas quittée. Il faut un état en
+JavaScript, car `:hover` reste vrai après le clic et la carte remonterait aussitôt.
+
+**Tests** : `server/src/battle/setup.test.ts` (réserve déterministe, deck du bot, refus),
+`server/src/battle/engine.test.ts` (`validateDeck`, `validateLineup`).
+
+## Ce qui a changé
+
+- Les modèles `Deck` et `DeckCard` existaient déjà dans le schéma (branche `deck-back`,
+  commit du 2026-12-01) mais **sans migration ni code** : rien n'était utilisable. La migration
+  manquante a été écrite et le reste de la chaîne branché.
+- `validateDeck` était écrit et testé depuis la mise en place du moteur, mais **n'était appelé
+  nulle part** en production. Il est maintenant la règle unique, utilisée à l'enregistrement du
+  deck et à nouveau au lancement du combat.
+- `Deck.user_id` reçoit une contrainte d'unicité, qui n'était pas dans le commit d'origine, et
+  la relation côté `User` passe de `decks Deck[]` à `deck Deck?`.
+- `buildSetup` ne prend plus de fonction d'aléa et attend exactement 5 cartes ; la réserve
+  vient du deck au lieu d'être tirée au sort dans la collection.
+- Le bot se voit attribuer un deck de 5 cartes tirées au sort (`randomDeck`) avant de choisir
+  ses 3 cartes de départ, au lieu de piocher dans toutes les cartes de combat du jeu.
+- `LineupPicker` lit le deck enregistré au lieu de la collection entière, et renvoie vers
+  `/deck` si le deck n'est pas complet.
+
+## Points ouverts
+
+- **Puissance du deck : non calculée.** L'équipe a choisi de trancher la formule au début de la
+  phase 7 (matchmaking), quand elle servira de garde-fou. Trois pistes étudiées : somme des PV
+  + somme des valeurs de capacités ; pondération par l'efficacité (valeur / coût) ; points de
+  rareté. Tant que la formule n'est pas fixée, aucun champ n'est stocké.
+- **Le champ `name` du deck ne sert à rien** tant qu'il n'y a qu'un deck. Il est conservé avec
+  la valeur par défaut `Mon deck` pour éviter une migration quand les decks multiples arriveront.
+- **Une carte revendue reste dans le deck** jusqu'au prochain enregistrement. Le combat est bien
+  refusé, mais la page `/deck` affiche encore la carte manquante comme si elle était là. Il
+  faudrait soit signaler la carte perdue sur la page, soit retirer la carte des decks au moment
+  de la revente et de l'échange.
+- **L'ordre des cartes du deck n'est pas stocké** (pas de colonne de position). Inutile
+  aujourd'hui puisque les 3 cartes de départ sont choisies à chaque combat, mais à prévoir si
+  l'équipe veut un ordre de départ par défaut.
+- **Rareté en combat** : le combat utilise `cards.rarity` et ignore la rareté de l'exemplaire
+  possédé. La page `/deck` affiche, elle, le meilleur exemplaire possédé pour la bordure. À
+  trancher avec l'équipe : la rareté doit-elle compter en combat ?
+- Phases suivantes non commencées : bots de niveaux 2 et 3 (phase 6), MMR et matchmaking
+  (phase 7), récompenses et anti-abus (phase 8), simulations d'équilibrage (phase 9).

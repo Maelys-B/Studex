@@ -16,6 +16,7 @@ import type { User } from './features/auth/types'
 import { DealIn } from './features/ui/components/DealIn'
 import { battleSocket } from './features/battle/services/battleSocket'
 import { BattlePage } from './features/battle/components/BattlePage'
+import { DeckPage } from './features/deck/components/DeckPage'
 
 function App() {
   const { pathname } = useLocation()
@@ -117,6 +118,7 @@ function App() {
           <Route path="/friends" element={<FriendsPage onBalanceChange={reloadProfile} />} />
           <Route path="/profile" element={user && <ProfilePage user={user} onUpdate={reloadProfile} onLogout={logout} />} />
           <Route path='/battle' element={<BattlePage />} />
+          <Route path="/deck" element={<DeckPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </DealIn>
