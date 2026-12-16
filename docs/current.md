@@ -14,6 +14,36 @@ Format d'une entrée :
 
 ---
 
+## 2026-12-16 : bots de niveaux 2 et 3, paliers de MMR et étiquette « Bot » (Claude)
+- **Fait** : deux nouvelles stratégies de bot (tactique à priorités fixes, et notation de toutes les
+  actions légales), quatre paliers de bot (800 / 1000 / 1200 / 1400) choisis par le joueur avant le
+  combat, drapeau `opponentIsBot` dans `BATTLE_STATE` et badge « Bot » dans l'interface. 15 nouveaux
+  tests (89 au total).
+- **Pourquoi** : il n'y avait qu'un bot, qui jouait au hasard, donc rien à mesurer et rien à battre.
+  Les paliers sont **mesurés** par un tournoi toutes rondes de 500 combats par paire, pas estimés :
+  Novice < Apprenti < Stratège < Vétéran, avec 76 / 80 / 85 % contre le bot aléatoire.
+- **Résultat contre-intuitif à retenir** : la stratégie notée, plus élaborée, **perd** contre la
+  tactique, plus simple (46,8 % contre 49,0 %). En comparant les décisions, une seule différence
+  systématique ressort : la tactique se défend là où la notée attaque. Comme le combat se gagne au
+  premier à 3 KO, garder une carte en vie vaut plus que gratter quelques dégâts. Les paliers suivent
+  donc la force mesurée, pas la sophistication : « Vétéran » (1400) est la stratégie tactique, et la
+  stratégie notée est descendue à « Stratège » (1200). Première version de ce travail : l'inverse,
+  ce qui donnait un niveau « Difficile » plus faible que « Normal ».
+- **Fichiers** : `server/src/battle/bots/` (`botLogic.ts`, `tacticalBot.ts`, `expertBot.ts`,
+  `botLogic.test.ts`, `index.ts`), `server/src/shared/bots.ts`, `server/src/shared/protocol.ts`,
+  `server/src/battle/room.ts`, `server/package.json`, `src/features/battle/` (`LineupPicker.tsx`,
+  `BattlePage.tsx`, `BattleBoard.tsx`, `BattleResult.tsx`, `services/battleReducer.ts`,
+  `hooks/useBattle.ts`, `assets/LineupPicker.css`, `assets/BattleBoard.css`).
+- **À suivre** :
+  - Les mesures utilisent un **jeu de cartes inventé**, car les statistiques des vraies cartes de
+    combat ne sont pas arrêtées (section 9). Tout le réglage est à refaire en phase 9 ; les poids de
+    la stratégie notée sont déjà sortis dans `EXPERT_WEIGHTS` pour ça.
+  - L'écart Stratège (1200) / Vétéran (1400) ne fait que 49 %, là où 200 points de MMR devraient
+    donner environ 76 %. Les deux paliers du haut sont trop proches.
+  - Le remplacement par un bot quand la file est vide attend la file d'attente (phase 7).
+    `botForMmr` est déjà prêt pour ça.
+  - Le script de simulation est resté hors dépôt : il deviendra un vrai outil en phase 9.
+
 ## 2026-12-16 : écrans du deck et des cartes de départ (Claude)
 - **Fait** : page `/deck` refaite sur deux colonnes, avec un panneau de deck fixe à droite
   (compteur, jauge, une ligne par carte avec un filet de l'illustration et la couleur de rareté,
