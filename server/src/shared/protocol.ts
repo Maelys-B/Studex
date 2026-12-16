@@ -38,7 +38,7 @@ export type ServerMessage =
     | { type: 'AUTH_OK', userId: number }
     | { type: 'QUEUE_JOINED' }
     | { type: 'QUEUE_LEFT' }
-    | { type: 'BATTLE_STATE', opponentName: string, battle: BattleSnapshot }
+    | { type: 'BATTLE_STATE', opponentName: string, opponentIsBot: boolean, battle: BattleSnapshot }
     | { type: 'BATTLE_UPDATE', battle: BattleSnapshot, events: BattleEvent[] }
     | { type: 'OPPONENT_CONNECTION', battleId: string, connected: boolean }
     | { type: 'REPLACED' }

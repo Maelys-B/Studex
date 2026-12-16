@@ -106,8 +106,13 @@ export class Room {
     }
 
     sendState(player: PlayerIndex) {
-        const opponentName = this.players[player === 0 ? 1 : 0].name
-        this.sendTo(player, { type: 'BATTLE_STATE', opponentName, battle: this.snapshot(player) })
+        const opponent = this.players[player === 0 ? 1 : 0]
+        this.sendTo(player, {
+            type: 'BATTLE_STATE',
+            opponentName: opponent.name,
+            opponentIsBot: opponent.kind === 'bot',
+            battle: this.snapshot(player)
+        })
     }
 
     sendTo(player: PlayerIndex, message: ServerMessage) {
