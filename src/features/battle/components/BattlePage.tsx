@@ -19,6 +19,7 @@ export function BattlePage() {
     const [dismissedId, setDismissedId] = useState<string | null>(null)
     const snapshot = battle.battle
     const opponentName = battle.opponentName ?? 'Adversaire'
+    const opponentIsBot = battle.opponentIsBot
 
     const playing = snapshot && snapshot.view.result === null ? snapshot : null
     const finished = snapshot && snapshot.view.result !== null && snapshot.battleId !== dismissedId ? snapshot : null
@@ -38,6 +39,7 @@ export function BattlePage() {
                     seq={playing.seq}
                     timeLeftMs={playing.timeLeftMs}
                     opponentName={opponentName}
+                    opponentIsBot={opponentIsBot}
                     opponentConnected={battle.opponentConnected}
                     onAction={battle.play}
                     onForfeit={battle.forfeit}
@@ -50,12 +52,13 @@ export function BattlePage() {
                     view={finished.view}
                     events={battle.events}
                     opponentName={opponentName}
+                    opponentIsBot={opponentIsBot}
                     onReplay={() => setDismissedId(finished.battleId)}
                 />
             )}
 
             {!playing && !finished && (
-                <LineupPicker disabled={battle.status !== 'open'} onConfirm={lineup => battle.playBot(lineup)} />
+                <LineupPicker disabled={battle.status !== 'open'} onConfirm={(lineup, botId) => battle.playBot(lineup, botId)} />
             )}
         </section>
     )

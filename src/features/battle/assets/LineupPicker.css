@@ -110,3 +110,57 @@
         gap: 10px;
     }
 }
+
+.hand__levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.hand__levels legend {
+    width: 100%;
+    margin-bottom: 8px;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.hand__level {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: var(--hover-transition);
+}
+
+.hand__level:hover {
+    border-color: var(--accent-dark);
+}
+
+.hand__level:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--surface-raised);
+}
+
+.hand__level input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hand__level-name {
+    font-weight: 600;
+}
+
+.hand__level-bot {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+}

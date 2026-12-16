@@ -17,6 +17,7 @@ type BattleBoardProps = {
     seq: number,
     timeLeftMs: number,
     opponentName: string,
+    opponentIsBot: boolean,
     opponentConnected: boolean,
     onAction: (action: Action) => void,
     onForfeit: () => void,
@@ -25,7 +26,7 @@ type BattleBoardProps = {
 
 type Place = 'my-active' | 'my-bench' | 'my-reserve' | 'opponent'
 
-function PlayerPanel({ name, player, card, side, onReport }: { name: string, player: PublicPlayer, card?: MyCard | null, side: 'me' | 'opponent', onReport?: () => void }) {
+function PlayerPanel({ name, player, card, side, isBot, onReport }: { name: string, player: PublicPlayer, card?: MyCard | null, side: 'me' | 'opponent', isBot?: boolean, onReport?: () => void }) {
     return (
         <aside className={`panel board__panel board__panel--${side}`} aria-label={`Infos de ${name}`}>
             <div className="panel__outside">
@@ -36,6 +37,7 @@ function PlayerPanel({ name, player, card, side, onReport }: { name: string, pla
                 </div>
                 <span className="panel__energy">{player.energy} énergie{player.energy > 1 ? 's' : ''}</span>
             </div>
+            {isBot && <span className="panel__bot">Bot</span>}
             <StudentBadge name={name} talent={player.talent} card={card} />
             {onReport && <button type="button" className="panel__report" onClick={onReport}>Signaler</button>}
         </aside>
@@ -48,7 +50,7 @@ function Slot({ kind, children }: { kind: 'active' | 'bench', children?: ReactNo
 
 const benchSlots = (cards: BattleCard[]) => [0, 1].map(index => cards[index] ?? null)
 
-export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConnected, onAction, onForfeit, events }: BattleBoardProps) {
+export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot, opponentConnected, onAction, onForfeit, events }: BattleBoardProps) {
     const [inspected, setInspected] = useState<{ id: number, place: Place } | null>(null)
     const [myCard, setMyCard] = useState<MyCard | null>(null)
     const [reporting, setReporting] = useState(false)
@@ -127,7 +129,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentConne
 
     return (
         <div className="board" ref={boardRef}>
-            <PlayerPanel name={opponentName} player={opponent} side="opponent" onReport={opponent.userId > 0 ? () => setReporting(true) : undefined} />
+            <PlayerPanel name={opponentName} player={opponent} side="opponent" isBot={opponentIsBot} onReport={opponentIsBot ? undefined : () => setReporting(true)} />
 
             <div className="board__opponent-hand" aria-label={`${opponent.reserveCount} cartes dans la main de ${opponentName}`}>
                 {Array.from({ length: opponent.reserveCount }, (_, index) => (

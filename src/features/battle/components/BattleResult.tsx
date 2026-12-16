@@ -11,6 +11,7 @@ type BattleResultProps = {
     view: PlayerView,
     events: BattleEvent[],
     opponentName: string,
+    opponentIsBot: boolean,
     onReplay: () => void
 }
 
@@ -32,10 +33,10 @@ function KoPips({ count }: { count: number }) {
     )
 }
 
-export function BattleResult({ view, events, opponentName, onReplay }: BattleResultProps) {
+export function BattleResult({ view, events, opponentName, opponentIsBot, onReplay }: BattleResultProps) {
     const [myCard, setMyCard] = useState<MyCard | null>(null)
     const [reporting, setReporting] = useState(false)
-    const canReport = view.opponent.userId > 0
+    const canReport = !opponentIsBot
     const outcome = view.result === 'draw' ? 'draw' : view.result === view.you ? 'win' : 'loss'
     const forfeit = events.find(event => event.type === 'FORFEIT')
     const survivors: BattleCard[] = [view.me.active, ...view.me.bench, ...view.me.reserve].filter(card => card.hp > 0)
@@ -85,6 +86,7 @@ export function BattleResult({ view, events, opponentName, onReplay }: BattleRes
                     </div>
                     <span className="result__vs" aria-hidden="true">VS</span>
                     <div className={`panel result__player${outcome === 'loss' ? ' result__player--winner' : ''}`}>
+                        {opponentIsBot && <span className="panel__bot">Bot</span>}
                         <StudentBadge name={opponentName} talent={view.opponent.talent} />
                         <KoPips count={view.opponent.knockouts} />
                     </div>

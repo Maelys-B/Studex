@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { Lineup } from '@shared/protocol'
+import { BOT_LEVELS } from '@shared/bots'
 import type { Card } from '../../boosters/types'
 import { BattleCardView } from '../../boosters/components/BattleCardView'
 import { fetchDeck } from '../../deck/services/deckService'
@@ -12,12 +13,13 @@ const ROLES = ['Active', 'Banc', 'Banc']
 
 type LineupPickerProps = {
     disabled: boolean,
-    onConfirm: (lineup: Lineup) => void
+    onConfirm: (lineup: Lineup, botId: string) => void
 }
 
 export function LineupPicker({ disabled, onConfirm }: LineupPickerProps) {
     const [deck, setDeck] = useState<{ size: number, cards: Card[] } | null>(null)
     const [error, setError] = useState<string | null>(null)
+    const [botId, setBotId] = useState(BOT_LEVELS[0].id)
     const { selected, settled, toggle, release } = useCardSelection(ROLES.length)
 
     useEffect(() => {
@@ -67,11 +69,28 @@ export function LineupPicker({ disabled, onConfirm }: LineupPickerProps) {
                 })}
             </ul>
 
+            <fieldset className="hand__levels">
+                <legend>Niveau du bot</legend>
+                {BOT_LEVELS.map(level => (
+                    <label key={level.id} className="hand__level">
+                        <input
+                            type="radio"
+                            name="bot-level"
+                            value={level.id}
+                            checked={botId === level.id}
+                            onChange={() => setBotId(level.id)}
+                        />
+                        <span className="hand__level-name">{level.label}</span>
+                        <span className="hand__level-bot">{level.name}</span>
+                    </label>
+                ))}
+            </fieldset>
+
             <button
                 type="button"
                 className="hand__start"
                 disabled={!ready || disabled}
-                onClick={() => onConfirm({ active: selected[0], bench: [selected[1], selected[2]] })}
+                onClick={() => onConfirm({ active: selected[0], bench: [selected[1], selected[2]] }, botId)}
             >
                 Combattre le bot
             </button>
