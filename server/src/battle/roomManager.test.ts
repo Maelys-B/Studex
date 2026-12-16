@@ -3,7 +3,7 @@ import { test, type TestContext } from 'node:test'
 import type { BattleSnapshot, ServerMessage } from '../shared/protocol.js'
 import type { BattleCard, PlayerSetup } from '../shared/type.js'
 import { chooseRandomAction } from './bots/randomBot.js'
-import { DEFAULT_TIMINGS, type BattleRecord, type ChooseAction, type Participant } from './room.js'
+import { DEFAULT_TIMINGS, type BattleRecord, type ChooseAction, type Participant, type Timings } from './room.js'
 import { applyAction, createBattle, forfeit } from './engine.js'
 import { drawFirstPlayer } from './random.js'
 import type { BattleState } from '../shared/type.js'
@@ -26,12 +26,12 @@ function setup(userId: number): PlayerSetup {
 const human = (userId: number): Participant => ({ kind: 'human', name: `Joueur ${userId}`, setup: setup(userId) })
 const bot = (chooseAction: ChooseAction): Participant => ({ kind: 'bot', id: 'test', name: 'Bot', setup: setup(-1), chooseAction })
 
-function start() {
+function start(timings: Partial<Timings> = {}) {
     const inbox = new Map<number, ServerMessage[]>()
     const records: BattleRecord[] = []
     const manager = new RoomManager((userId, message) => {
         inbox.set(userId, [...(inbox.get(userId) ?? []), message])
-    }, record => records.push(record), { ...DEFAULT_TIMINGS, botDelayMs: 0 })
+    }, record => records.push(record), { ...DEFAULT_TIMINGS, botDelayMs: 0, ...timings })
     const messages = (userId: number) => inbox.get(userId) ?? []
     const last = (userId: number) => messages(userId)[messages(userId).length - 1]
     const battle = (userId: number): BattleSnapshot => {
@@ -45,6 +45,7 @@ function startDuel(t: TestContext) {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
     const game = start()
     const battleId = game.manager.createRoom(human(1), human(2))
+    t.mock.timers.tick(DEFAULT_TIMINGS.introMs)
     const [active, waiting] = game.battle(1).view.yourTurn ? [1, 2] : [2, 1]
     return { ...game, battleId, active, waiting }
 }
@@ -110,7 +111,7 @@ test('renvoie le combat à un joueur qui revient et prévient son adversaire', t
 })
 
 async function playAgainst(opponent: Participant) {
-    const { manager, battle } = start()
+    const { manager, battle } = start({ introMs: 0 })
     const battleId = manager.createRoom(human(1), opponent)
     const limit = Date.now() + 5000
     while (battle(1).view.phase !== 'ended') {
@@ -197,7 +198,7 @@ function replay(record: BattleRecord): BattleState {
 }
 
 test('le journal d\u2019un combat contre un bot permet de le rejouer', async () => {
-    const { manager, battle, records } = start()
+    const { manager, battle, records } = start({ introMs: 0 })
     const battleId = manager.createRoom(human(1), bot(chooseRandomAction))
     const limit = Date.now() + 5000
     while (records.length === 0) {
@@ -223,4 +224,31 @@ test('un abandon est enregistré une seule fois, avec le perdant', t => {
     assert.equal(records.length, 1)
     assert.deepEqual(records[0].actions.at(-1), { player: records[0].players[0].setup.userId === 1 ? 0 : 1, action: { type: 'FORFEIT' } })
     assert.equal(replay(records[0]).result, records[0].result)
+})
+
+test('le tour ne démarre qu\'une fois l\'intro passée', t => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+    const game = start()
+    game.manager.createRoom(human(1), human(2))
+
+    assert.equal(game.battle(1).timeLeftMs, 0)
+    t.mock.timers.tick(DEFAULT_TIMINGS.introMs - 1)
+    assert.equal(game.battle(1).timeLeftMs, 0)
+    assert.equal(game.battle(1).seq, 0)
+
+    t.mock.timers.tick(1)
+    assert.equal(game.battle(1).timeLeftMs, DEFAULT_TIMINGS.turnMs)
+    assert.equal(game.battle(1).seq, 0)
+})
+
+test('un bot ne joue pas pendant l\'intro', t => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+    const game = start()
+    game.manager.createRoom(human(1), bot(() => ({ type: 'PASS' })))
+
+    t.mock.timers.tick(DEFAULT_TIMINGS.introMs - 1)
+    assert.equal(game.battle(1).seq, 0)
+
+    t.mock.timers.tick(1)
+    assert.ok(game.battle(1).seq >= 0)
 })

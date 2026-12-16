@@ -127,6 +127,104 @@ JavaScript, car `:hover` reste vrai après le clic et la carte remonterait aussi
 - `LineupPicker` lit le deck enregistré au lieu de la collection entière, et renvoie vers
   `/deck` si le deck n'est pas complet.
 
+## Les bots
+
+Quatre niveaux, exposés au joueur avant le combat. Le niveau ne change que la façon de
+choisir l'action : tous les bots jouent avec un deck de 5 cartes tiré au sort et sont soumis
+aux mêmes règles que le joueur.
+
+| MMR | Nom | Libellé | Stratégie |
+| --- | --- | --- | --- |
+| 800 | Bot Novice | Découverte | Aléatoire |
+| 1000 | Bot Apprenti | Facile | Tactique, avec 35 % de coups au hasard |
+| 1200 | Bot Stratège | Normal | Note chaque action possible et prend la meilleure |
+| 1400 | Bot Vétéran | Difficile | Tactique |
+
+### Les deux stratégies
+
+**Tactique** (`tacticalBot.ts`) suit un ordre de priorités fixe : achever la carte adverse si une
+attaque payable le permet (la moins chère d'abord) ; sinon, si la carte active ne survivrait pas
+à la plus forte attaque que l'adversaire pourra payer au tour suivant, se protéger si le bouclier
+suffit, sinon passer sur une carte du banc qui survit ; sinon frapper le plus fort possible.
+
+**Notée** (`expertBot.ts`) donne une note à chaque action légale et prend la meilleure. Elle tient
+compte de choses que la tactique ignore : le bouclier adverse (une attaque entièrement absorbée
+ne vaut rien), les dégâts gaspillés au-delà des PV de la cible, et l'énergie mise de côté pour
+une attaque payable au tour suivant.
+
+Le calcul de la menace est commun aux deux : l'adversaire gagne 1 énergie en début de tour, donc
+la menace est la plus forte attaque de sa carte active payable avec `énergie + 1`. Son talent est
+connu (il est dans la vue), donc le bonus de `striker` est compté.
+
+### Pourquoi ces niveaux-là
+
+Les paliers viennent de **mesures**, pas d'une intuition. Un tournoi toutes rondes de 500 combats
+par paire (`battle/bots/`, script de simulation hors dépôt) donne le taux de victoire de la ligne
+contre la colonne :
+
+| | Novice | Apprenti | Stratège | Vétéran |
+| --- | --- | --- | --- | --- |
+| Apprenti | 76,2 % | — | 34,8 % | 29,6 % |
+| Stratège | 80,0 % | 61,4 % | — | 46,8 % |
+| Vétéran | 85,4 % | 68,0 % | 49,0 % | — |
+
+L'échelle est donc bien croissante. **Attention : c'est l'inverse de ce qu'on attendait.** La
+stratégie notée, plus élaborée, perd contre la tactique, plus simple. En regardant les décisions
+où elles divergent, une seule différence ressort : la tactique se défend là où la notée attaque.
+Dans un combat qui se gagne au premier à 3 KO, garder sa carte en vie vaut plus cher que gratter
+quelques dégâts. Les paliers suivent donc la force mesurée et non la sophistication du code : la
+tactique est en haut de l'échelle.
+
+Deux limites à garder en tête :
+
+- Les mesures utilisent un **jeu de cartes inventé** pour la simulation, car les statistiques des
+  vraies cartes de combat ne sont pas encore arrêtées (voir section 9 de `CLAUDE.md`). Tout ceci
+  est à refaire quand elles le seront (phase 9).
+- L'écart entre Stratège (1200) et Vétéran (1400) est très faible (49 %) alors que 200 points de
+  MMR devraient donner environ 76 %. Les deux niveaux du haut sont plus proches que leur MMR ne
+  le laisse croire.
+
+Les poids de la stratégie notée sont réglables (`EXPERT_WEIGHTS`) justement pour pouvoir refaire
+ce réglage en phase 9 sans toucher à la logique.
+
+### Étiquette « Bot »
+
+Un joueur ne doit jamais croire qu'il affronte un humain. Le serveur envoie donc
+`opponentIsBot` dans `BATTLE_STATE`, à partir du type du participant, et l'interface affiche un
+badge « Bot ». Le nom seul ne suffirait pas : un joueur pourrait se nommer « Bot ... ». Ce drapeau
+sert aussi à masquer le bouton « Signaler », qui n'a pas de sens contre un bot — l'écran de fin
+testait jusqu'ici `userId > 0`, ce qui marchait par hasard parce que les bots ont un identifiant
+négatif.
+
+### Ce qui n'est pas fait
+
+Le remplacement d'un adversaire humain par un bot quand la file d'attente est vide (20 à 30 s)
+demande une file : il arrivera avec le matchmaking (phase 7). `botForMmr` est déjà là pour
+choisir le palier le plus proche du MMR du joueur à ce moment-là.
+
+## L'entrée en combat côté client
+
+Lancer un combat se fait désormais en trois temps, sur deux pages.
+
+1. **Choix du bot** (`BotSelect`). Une liste de quatre adversaires, chacun avec son avatar et son niveau (Découverte, Facile, Normal, Difficile). Les MMR ne sont pas affichés : ce sont des valeurs internes de matchmaking, pas une information utile au joueur.
+2. **Zoom sur le terrain vide** (`BattleStage`). La scène fait un travelling de 1,5 s vers un terrain vide, puis s'assombrit pendant que le sélecteur de cartes apparaît.
+3. **Choix des 3 cartes de départ** (`LineupPicker`), puis mise en place et **tirage au sort** (`CoinToss`).
+
+### Pourquoi une temporisation côté serveur
+
+Le tirage au sort n'est pas une décision du client : le premier joueur vient de `drawFirstPlayer`, côté serveur, et la pièce ne fait que montrer le résultat. Le client ne pourrait pas non plus décider quand la partie commence sans devenir maître du rythme, ce qu'interdit la règle 3 de la section 5 de `CLAUDE.md`.
+
+La salle attend donc `introMs` (5 s, dans `Timings`) avant de lancer le premier tour : elle envoie l'état initial, laisse passer l'intro, puis démarre le chrono. Sans cette attente, un bot qui joue en premier attaquait pendant que les cartes se posaient encore à l'écran, ce qui donnait l'impression que les cartes étaient posées deux fois.
+
+L'alternative écartée était un message « prêt » envoyé par le client : elle aurait laissé un client modifié retarder indéfiniment le combat.
+
+### Ce que voit le joueur pendant un tour
+
+- **Les cartes** suivent toutes le même format (ratio 5/7), à trois tailles : active, banc, réserve. Elles arrivent en vol depuis la main au début du combat (`useCardFlight`).
+- **Les profils** sont posés au bout de la bande de cartes de leur camp, en dehors du terrain. Ils tenaient auparavant dans les coins, en position absolue, et chevauchaient le terrain dès que la fenêtre était courte.
+- **L'énergie** est affichée en billes, en dehors du terrain : en bas à gauche pour le joueur, en haut à droite pour l'adversaire, en miroir. Les mêmes billes servent d'indicateur de coût sur les capacités, pour comparer d'un coup d'œil ce qu'on a et ce qu'une attaque coûte. L'affichage s'arrête à huit billes puis passe à « +N », parce que l'énergie monte de +1 par tour sans plafond.
+- **L'abandon** passe par une modale maison (`ConfirmModal`) et non plus par `window.confirm`.
+
 ## Points ouverts
 
 - **Puissance du deck : non calculée.** L'équipe a choisi de trancher la formule au début de la

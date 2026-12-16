@@ -1,0 +1,129 @@
+/*
+ * Tirage au sort du premier joueur.
+ * Le résultat n'est pas tiré ici : le serveur a déjà décidé (drawFirstPlayer,
+ * à partir de la graine du combat). La pièce ne fait que montrer sa décision,
+ * donc elle tombe toujours du bon côté.
+ */
+
+.toss {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    background: rgba(9, 15, 32, 0.72);
+    animation: toss-veil 0.5s 1.45s both;
+}
+
+@keyframes toss-veil {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.toss__coin {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    transform-style: preserve-3d;
+}
+
+.toss__coin--you {
+    animation: toss-you 1.6s 1.75s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+}
+
+.toss__coin--foe {
+    animation: toss-foe 1.6s 1.75s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+}
+
+@keyframes toss-you {
+    from {
+        transform: rotateY(0) translateY(0);
+    }
+
+    45% {
+        transform: rotateY(720deg) translateY(-70px);
+    }
+
+    to {
+        transform: rotateY(1440deg) translateY(0);
+    }
+}
+
+@keyframes toss-foe {
+    from {
+        transform: rotateY(0) translateY(0);
+    }
+
+    45% {
+        transform: rotateY(720deg) translateY(-70px);
+    }
+
+    to {
+        transform: rotateY(1620deg) translateY(0);
+    }
+}
+
+.toss__face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--accent-dark);
+    border-radius: 50%;
+    backface-visibility: hidden;
+    background: var(--accent);
+    color: var(--ink-deep);
+    font-family: var(--font-title);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.toss__face--foe {
+    transform: rotateY(180deg);
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.toss__text {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-title);
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    font-weight: 700;
+    animation: toss-text 0.5s 3.4s both;
+}
+
+@keyframes toss-text {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toss,
+    .toss__coin--you,
+    .toss__coin--foe,
+    .toss__text {
+        animation: none;
+    }
+
+    .toss__coin--foe {
+        transform: rotateY(180deg);
+    }
+}

@@ -1,0 +1,74 @@
+.confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.62);
+}
+
+.confirm__box {
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.confirm__title {
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+}
+
+.confirm__message {
+    margin: 0 0 20px;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.confirm__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.confirm__button {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--hover-transition);
+}
+
+.confirm__cancel:hover {
+    border-color: var(--cream);
+    background: var(--cream);
+    color: var(--ink-deep);
+}
+
+.confirm__ok--danger {
+    border-color: #e5484d;
+    background: #e5484d;
+    color: #fff;
+}
+
+.confirm__ok--danger:hover {
+    background: #fff;
+    color: #e5484d;
+}
+
+/* Quand un bouton du groupe est survolé, les autres perdent leur mise en avant */
+
+.confirm__actions:hover .confirm__button:not(:hover) {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+}

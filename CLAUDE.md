@@ -143,10 +143,10 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Moteur de combat pur + tests | Fait |
 | Serveur temps réel (WebSocket, salles, timer, forfait, reconnexion) | Fait |
 | Écran de combat + choix des cartes de départ | Fait (contre un bot) |
-| Bot aléatoire | Fait (un seul bot : `random`) |
+| Bots multi-niveaux | Fait (4 paliers 800/1000/1200/1400, étiquette « Bot », niveau choisi par le joueur) |
 | Sauvegarde des combats (résultat, graine, journal) | Fait (`battles`) |
 | Constitution du deck (5 cartes) | Fait (page `/deck`, `GET` et `PUT /api/deck`, deck revalidé à chaque combat) |
-| Matchmaking joueur contre joueur, MMR, bots multi-niveaux | À faire (phases 6-7) |
+| Matchmaking joueur contre joueur et MMR | À faire (phase 7, avec le remplacement par un bot quand la file est vide) |
 | Combat entre amis par invitation | À faire |
 | Récompenses de combat + plafond quotidien, anti-abus | À faire (phase 8) |
 | Simulations bot contre bot, équilibrage | À faire (phase 9) |
@@ -164,6 +164,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Base de données** : les docs parlent de `pg_dump` (PostgreSQL), le code utilise MySQL 8.4. Choisir et aligner le plan de sauvegarde (`mysqldump`).
 - **Coûts d'évolution** : Notion 10 / 5 / 3 / 2, code 5 / 4 / 3 / 2.
 - **Talents** : existent dans le code, absents des règles figées. À documenter ou retirer.
+- **Force des bots mesurée sur des cartes inventées** : les paliers de bot (800 à 1400) viennent d'un tournoi de simulation utilisant un jeu de cartes fabriqué pour l'occasion, faute de statistiques arrêtées pour les vraies cartes de combat. À refaire en phase 9. L'écart entre les paliers 1200 et 1400 est aujourd'hui trop faible (49 % au lieu de ~76 %).
 - **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
 - **CORS ouvert** (`cors()`) et pas de limitation de débit : à corriger avant toute ouverture publique.
 - **Pas de Redis** pour l'instant : l'état des combats est en mémoire, donc perdu au redémarrage du serveur.

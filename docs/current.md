@@ -14,6 +14,47 @@ Format d'une entrée :
 
 ---
 
+## 2026-12-17 : entrée en combat, écran de jeu et correctifs d'affichage (Claude)
+- **Fait** : découpage du lancement d'un combat en deux pages (choix du bot façon « Play Bots », puis zoom sur le terrain vide et choix des 3 cartes) ; tirage au sort animé après la mise en place ; temporisation `introMs` côté serveur avant le premier tour ; énergie affichée en billes hors du terrain, en miroir entre les deux camps, et réutilisée comme indicateur de coût sur les capacités ; profils déplacés au bout des bandes de cartes ; modale `ConfirmModal` à la place de `window.confirm` pour l'abandon.
+- **Pourquoi** : le bot qui jouait en premier attaquait pendant que les cartes se posaient encore, ce qui donnait l'impression d'une double mise en place. Le tirage au sort rend le choix du premier joueur lisible, et la temporisation est côté serveur parce que lui seul fait autorité (section 5, règle 3) : un message « prêt » envoyé par le client lui aurait laissé le contrôle du rythme. Les profils flottaient en absolu dans les coins et chevauchaient le terrain dès que la fenêtre était courte.
+- **Fichiers** : `server/src/battle/room.ts`, `server/src/battle/roomManager.test.ts`, `src/features/battle/components/` (`BattlePage`, `BattleBoard`, `BattleStage`, `BotSelect`, `BotAvatar`, `CoinToss`, `LineupPicker`), `src/features/battle/assets/` (`BattleBoard.css`, `BattleStage.css`, `BotSelect.css`, `CoinToss.css`, `LineupPicker.css`), `src/features/battle/hooks/useCardFlight.ts`, `src/features/ui/components/ConfirmModal.tsx`, `src/features/ui/assets/ConfirmModal.css`, `docs/documentation/combat.md`.
+- **À suivre** :
+  - Une refonte complète de la mise en page façon jeu de cartes a été tentée puis annulée : seuls la place des profils et l'affichage de l'énergie ont été conservés. Ne pas la relancer sans accord de l'équipe.
+  - Trois artefacts d'affichage identiques ont été corrigés et viennent tous de la même cause : une couche de composition qui n'est pas réinvalidée. `animation: ... both` garde son image finale et donc un `transform` appliqué en permanence (deux cas), et une transition d'`opacity` place l'élément sur sa propre couche au moment où son texte change (le bouton « Commencer le combat », corrigé en remontant le bouton via une `key`). À surveiller ailleurs dans le projet.
+  - `--surface-raised` n'existe pas dans `src/index.css` : le badge « Bot » n'avait aucun fond. Corrigé en `--surface-2`. Plus aucune référence à un jeton inexistant.
+  - Non testé automatiquement : tout l'habillage est du CSS, vérifié à l'œil. Le serveur reste couvert (91 tests).
+  - Toujours à faire pour la phase 6 : le remplacement par un bot quand la file d'attente est vide, qui dépend de la file de la phase 7.
+
+## 2026-12-16 : bots de niveaux 2 et 3, paliers de MMR et étiquette « Bot » (Claude)
+- **Fait** : deux nouvelles stratégies de bot (tactique à priorités fixes, et notation de toutes les
+  actions légales), quatre paliers de bot (800 / 1000 / 1200 / 1400) choisis par le joueur avant le
+  combat, drapeau `opponentIsBot` dans `BATTLE_STATE` et badge « Bot » dans l'interface. 15 nouveaux
+  tests (89 au total).
+- **Pourquoi** : il n'y avait qu'un bot, qui jouait au hasard, donc rien à mesurer et rien à battre.
+  Les paliers sont **mesurés** par un tournoi toutes rondes de 500 combats par paire, pas estimés :
+  Novice < Apprenti < Stratège < Vétéran, avec 76 / 80 / 85 % contre le bot aléatoire.
+- **Résultat contre-intuitif à retenir** : la stratégie notée, plus élaborée, **perd** contre la
+  tactique, plus simple (46,8 % contre 49,0 %). En comparant les décisions, une seule différence
+  systématique ressort : la tactique se défend là où la notée attaque. Comme le combat se gagne au
+  premier à 3 KO, garder une carte en vie vaut plus que gratter quelques dégâts. Les paliers suivent
+  donc la force mesurée, pas la sophistication : « Vétéran » (1400) est la stratégie tactique, et la
+  stratégie notée est descendue à « Stratège » (1200). Première version de ce travail : l'inverse,
+  ce qui donnait un niveau « Difficile » plus faible que « Normal ».
+- **Fichiers** : `server/src/battle/bots/` (`botLogic.ts`, `tacticalBot.ts`, `expertBot.ts`,
+  `botLogic.test.ts`, `index.ts`), `server/src/shared/bots.ts`, `server/src/shared/protocol.ts`,
+  `server/src/battle/room.ts`, `server/package.json`, `src/features/battle/` (`LineupPicker.tsx`,
+  `BattlePage.tsx`, `BattleBoard.tsx`, `BattleResult.tsx`, `services/battleReducer.ts`,
+  `hooks/useBattle.ts`, `assets/LineupPicker.css`, `assets/BattleBoard.css`).
+- **À suivre** :
+  - Les mesures utilisent un **jeu de cartes inventé**, car les statistiques des vraies cartes de
+    combat ne sont pas arrêtées (section 9). Tout le réglage est à refaire en phase 9 ; les poids de
+    la stratégie notée sont déjà sortis dans `EXPERT_WEIGHTS` pour ça.
+  - L'écart Stratège (1200) / Vétéran (1400) ne fait que 49 %, là où 200 points de MMR devraient
+    donner environ 76 %. Les deux paliers du haut sont trop proches.
+  - Le remplacement par un bot quand la file est vide attend la file d'attente (phase 7).
+    `botForMmr` est déjà prêt pour ça.
+  - Le script de simulation est resté hors dépôt : il deviendra un vrai outil en phase 9.
+
 ## 2026-12-16 : écrans du deck et des cartes de départ (Claude)
 - **Fait** : page `/deck` refaite sur deux colonnes, avec un panneau de deck fixe à droite
   (compteur, jauge, une ligne par carte avec un filet de l'illustration et la couleur de rareté,

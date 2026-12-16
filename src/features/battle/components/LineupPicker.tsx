@@ -39,9 +39,14 @@ export function LineupPicker({ disabled, onConfirm }: LineupPickerProps) {
     }
 
     const ready = selected.length === ROLES.length
+    const missing = ROLES.length - selected.length
+
+    const confirm = () => onConfirm({ active: selected[0], bench: [selected[1], selected[2]] })
 
     return (
         <div className="hand">
+            <p className="hand__title">Choisis tes 3 cartes de départ</p>
+
             <ul className="hand__fan">
                 {deck.cards.map(card => {
                     const index = selected.indexOf(card.id)
@@ -67,13 +72,8 @@ export function LineupPicker({ disabled, onConfirm }: LineupPickerProps) {
                 })}
             </ul>
 
-            <button
-                type="button"
-                className="hand__start"
-                disabled={!ready || disabled}
-                onClick={() => onConfirm({ active: selected[0], bench: [selected[1], selected[2]] })}
-            >
-                Combattre le bot
+            <button key={ready ? 'ready' : 'waiting'} type="button" className="hand__start" disabled={!ready || disabled} onClick={confirm}>
+                {ready ? 'Commencer le combat' : `Encore ${missing} carte${missing > 1 ? 's' : ''}`}
             </button>
         </div>
     )
