@@ -202,6 +202,29 @@ Le remplacement d'un adversaire humain par un bot quand la file d'attente est vi
 demande une file : il arrivera avec le matchmaking (phase 7). `botForMmr` est déjà là pour
 choisir le palier le plus proche du MMR du joueur à ce moment-là.
 
+## L'entrée en combat côté client
+
+Lancer un combat se fait désormais en trois temps, sur deux pages.
+
+1. **Choix du bot** (`BotSelect`). Une liste de quatre adversaires, chacun avec son avatar et son niveau (Découverte, Facile, Normal, Difficile). Les MMR ne sont pas affichés : ce sont des valeurs internes de matchmaking, pas une information utile au joueur.
+2. **Zoom sur le terrain vide** (`BattleStage`). La scène fait un travelling de 1,5 s vers un terrain vide, puis s'assombrit pendant que le sélecteur de cartes apparaît.
+3. **Choix des 3 cartes de départ** (`LineupPicker`), puis mise en place et **tirage au sort** (`CoinToss`).
+
+### Pourquoi une temporisation côté serveur
+
+Le tirage au sort n'est pas une décision du client : le premier joueur vient de `drawFirstPlayer`, côté serveur, et la pièce ne fait que montrer le résultat. Le client ne pourrait pas non plus décider quand la partie commence sans devenir maître du rythme, ce qu'interdit la règle 3 de la section 5 de `CLAUDE.md`.
+
+La salle attend donc `introMs` (5 s, dans `Timings`) avant de lancer le premier tour : elle envoie l'état initial, laisse passer l'intro, puis démarre le chrono. Sans cette attente, un bot qui joue en premier attaquait pendant que les cartes se posaient encore à l'écran, ce qui donnait l'impression que les cartes étaient posées deux fois.
+
+L'alternative écartée était un message « prêt » envoyé par le client : elle aurait laissé un client modifié retarder indéfiniment le combat.
+
+### Ce que voit le joueur pendant un tour
+
+- **Les cartes** suivent toutes le même format (ratio 5/7), à trois tailles : active, banc, réserve. Elles arrivent en vol depuis la main au début du combat (`useCardFlight`).
+- **Les profils** sont posés au bout de la bande de cartes de leur camp, en dehors du terrain. Ils tenaient auparavant dans les coins, en position absolue, et chevauchaient le terrain dès que la fenêtre était courte.
+- **L'énergie** est affichée en billes, en dehors du terrain : en bas à gauche pour le joueur, en haut à droite pour l'adversaire, en miroir. Les mêmes billes servent d'indicateur de coût sur les capacités, pour comparer d'un coup d'œil ce qu'on a et ce qu'une attaque coûte. L'affichage s'arrête à huit billes puis passe à « +N », parce que l'énergie monte de +1 par tour sans plafond.
+- **L'abandon** passe par une modale maison (`ConfirmModal`) et non plus par `window.confirm`.
+
 ## Points ouverts
 
 - **Puissance du deck : non calculée.** L'équipe a choisi de trancher la formule au début de la

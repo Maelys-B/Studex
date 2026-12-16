@@ -14,6 +14,17 @@ Format d'une entrée :
 
 ---
 
+## 2026-12-17 : entrée en combat, écran de jeu et correctifs d'affichage (Claude)
+- **Fait** : découpage du lancement d'un combat en deux pages (choix du bot façon « Play Bots », puis zoom sur le terrain vide et choix des 3 cartes) ; tirage au sort animé après la mise en place ; temporisation `introMs` côté serveur avant le premier tour ; énergie affichée en billes hors du terrain, en miroir entre les deux camps, et réutilisée comme indicateur de coût sur les capacités ; profils déplacés au bout des bandes de cartes ; modale `ConfirmModal` à la place de `window.confirm` pour l'abandon.
+- **Pourquoi** : le bot qui jouait en premier attaquait pendant que les cartes se posaient encore, ce qui donnait l'impression d'une double mise en place. Le tirage au sort rend le choix du premier joueur lisible, et la temporisation est côté serveur parce que lui seul fait autorité (section 5, règle 3) : un message « prêt » envoyé par le client lui aurait laissé le contrôle du rythme. Les profils flottaient en absolu dans les coins et chevauchaient le terrain dès que la fenêtre était courte.
+- **Fichiers** : `server/src/battle/room.ts`, `server/src/battle/roomManager.test.ts`, `src/features/battle/components/` (`BattlePage`, `BattleBoard`, `BattleStage`, `BotSelect`, `BotAvatar`, `CoinToss`, `LineupPicker`), `src/features/battle/assets/` (`BattleBoard.css`, `BattleStage.css`, `BotSelect.css`, `CoinToss.css`, `LineupPicker.css`), `src/features/battle/hooks/useCardFlight.ts`, `src/features/ui/components/ConfirmModal.tsx`, `src/features/ui/assets/ConfirmModal.css`, `docs/documentation/combat.md`.
+- **À suivre** :
+  - Une refonte complète de la mise en page façon jeu de cartes a été tentée puis annulée : seuls la place des profils et l'affichage de l'énergie ont été conservés. Ne pas la relancer sans accord de l'équipe.
+  - Trois artefacts d'affichage identiques ont été corrigés et viennent tous de la même cause : une couche de composition qui n'est pas réinvalidée. `animation: ... both` garde son image finale et donc un `transform` appliqué en permanence (deux cas), et une transition d'`opacity` place l'élément sur sa propre couche au moment où son texte change (le bouton « Commencer le combat », corrigé en remontant le bouton via une `key`). À surveiller ailleurs dans le projet.
+  - `--surface-raised` n'existe pas dans `src/index.css` : le badge « Bot » n'avait aucun fond. Corrigé en `--surface-2`. Plus aucune référence à un jeton inexistant.
+  - Non testé automatiquement : tout l'habillage est du CSS, vérifié à l'œil. Le serveur reste couvert (91 tests).
+  - Toujours à faire pour la phase 6 : le remplacement par un bot quand la file d'attente est vide, qui dépend de la file de la phase 7.
+
 ## 2026-12-16 : bots de niveaux 2 et 3, paliers de MMR et étiquette « Bot » (Claude)
 - **Fait** : deux nouvelles stratégies de bot (tactique à priorités fixes, et notation de toutes les
   actions légales), quatre paliers de bot (800 / 1000 / 1200 / 1400) choisis par le joueur avant le
