@@ -1,5 +1,6 @@
 .hand {
-    --card: clamp(132px, 17vw, 196px);
+    --card: clamp(120px, 15vw, 178px);
+    --card-top: calc(var(--card) * 0.22);
 
     display: flex;
     flex-direction: column;
@@ -20,12 +21,11 @@
 .hand__fan {
     display: flex;
     justify-content: center;
-    align-items: flex-end;
+    align-items: flex-start;
     flex-wrap: wrap;
     gap: 14px;
-    min-height: calc(var(--card) * 1.75);
     margin: 0;
-    padding: calc(var(--card) * 0.22) 0 0;
+    padding: var(--card-top) 0 0;
     list-style: none;
 }
 
@@ -85,82 +85,36 @@
     color: var(--text-muted);
 }
 
+.hand__title {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
 .hand__start {
-    width: min(320px, 100%);
-    margin-top: 8px;
-    padding: 14px;
+    min-width: 17rem;
+    padding: 13px 34px;
+    border: 0;
     border-radius: 999px;
+    background: var(--accent);
+    color: var(--ink-deep);
     font-size: 1rem;
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.hand__start:hover:not(:disabled) {
+    background: var(--accent-light);
 }
 
 .hand__start:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
 @media (max-width: 700px) {
     .hand {
-        --card: clamp(104px, 27vw, 150px);
+        --card: clamp(96px, 26vw, 136px);
     }
-
-    .hand__fan {
-        gap: 10px;
-    }
-}
-
-.hand__levels {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.hand__levels legend {
-    width: 100%;
-    margin-bottom: 8px;
-    color: var(--text-dim);
-    font-size: 0.9rem;
-    text-align: center;
-}
-
-.hand__level {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 8px 14px;
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
-    cursor: pointer;
-    transition: var(--hover-transition);
-}
-
-.hand__level:hover {
-    border-color: var(--accent-dark);
-}
-
-.hand__level:has(input:checked) {
-    border-color: var(--accent);
-    background: var(--surface-raised);
-}
-
-.hand__level input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.hand__level-name {
-    font-weight: 600;
-}
-
-.hand__level-bot {
-    color: var(--text-dim);
-    font-size: 0.8rem;
 }

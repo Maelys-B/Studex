@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { Lineup } from '@shared/protocol'
-import { BOT_LEVELS } from '@shared/bots'
 import type { Card } from '../../boosters/types'
 import { BattleCardView } from '../../boosters/components/BattleCardView'
 import { fetchDeck } from '../../deck/services/deckService'
@@ -13,13 +12,12 @@ const ROLES = ['Active', 'Banc', 'Banc']
 
 type LineupPickerProps = {
     disabled: boolean,
-    onConfirm: (lineup: Lineup, botId: string) => void
+    onConfirm: (lineup: Lineup) => void
 }
 
 export function LineupPicker({ disabled, onConfirm }: LineupPickerProps) {
     const [deck, setDeck] = useState<{ size: number, cards: Card[] } | null>(null)
     const [error, setError] = useState<string | null>(null)
-    const [botId, setBotId] = useState(BOT_LEVELS[0].id)
     const { selected, settled, toggle, release } = useCardSelection(ROLES.length)
 
     useEffect(() => {
@@ -41,9 +39,14 @@ export function LineupPicker({ disabled, onConfirm }: LineupPickerProps) {
     }
 
     const ready = selected.length === ROLES.length
+    const missing = ROLES.length - selected.length
+
+    const confirm = () => onConfirm({ active: selected[0], bench: [selected[1], selected[2]] })
 
     return (
         <div className="hand">
+            <p className="hand__title">Choisis tes 3 cartes de départ</p>
+
             <ul className="hand__fan">
                 {deck.cards.map(card => {
                     const index = selected.indexOf(card.id)
@@ -69,30 +72,8 @@ export function LineupPicker({ disabled, onConfirm }: LineupPickerProps) {
                 })}
             </ul>
 
-            <fieldset className="hand__levels">
-                <legend>Niveau du bot</legend>
-                {BOT_LEVELS.map(level => (
-                    <label key={level.id} className="hand__level">
-                        <input
-                            type="radio"
-                            name="bot-level"
-                            value={level.id}
-                            checked={botId === level.id}
-                            onChange={() => setBotId(level.id)}
-                        />
-                        <span className="hand__level-name">{level.label}</span>
-                        <span className="hand__level-bot">{level.name}</span>
-                    </label>
-                ))}
-            </fieldset>
-
-            <button
-                type="button"
-                className="hand__start"
-                disabled={!ready || disabled}
-                onClick={() => onConfirm({ active: selected[0], bench: [selected[1], selected[2]] }, botId)}
-            >
-                Combattre le bot
+            <button key={ready ? 'ready' : 'waiting'} type="button" className="hand__start" disabled={!ready || disabled} onClick={confirm}>
+                {ready ? 'Commencer le combat' : `Encore ${missing} carte${missing > 1 ? 's' : ''}`}
             </button>
         </div>
     )
