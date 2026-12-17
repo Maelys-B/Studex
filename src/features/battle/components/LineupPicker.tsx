@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import type { Lineup } from '@shared/protocol'
-import type { OwnedCard } from '../../collection/types'
-import { fetchCollection } from '../../collection/services/collectionService'
+import type { Card } from '../../boosters/types'
 import { BattleCardView } from '../../boosters/components/BattleCardView'
+import { fetchDeck } from '../../deck/services/deckService'
+import { useCardSelection } from '../../ui/hooks/useCardSelection'
+import '../../ui/assets/cardPick.css'
 import '../assets/LineupPicker.css'
 
-const DECK_SIZE = 5
 const ROLES = ['Active', 'Banc', 'Banc']
 
 type LineupPickerProps = {
@@ -14,63 +16,64 @@ type LineupPickerProps = {
 }
 
 export function LineupPicker({ disabled, onConfirm }: LineupPickerProps) {
-    const [cards, setCards] = useState<OwnedCard[] | null>(null)
+    const [deck, setDeck] = useState<{ size: number, cards: Card[] } | null>(null)
     const [error, setError] = useState<string | null>(null)
-    const [selected, setSelected] = useState<number[]>([])
+    const { selected, settled, toggle, release } = useCardSelection(ROLES.length)
 
     useEffect(() => {
-        fetchCollection()
-            .then(collection => setCards(collection.filter(card => card.type === 'battle' && card.hp && card.attacks?.length === 2)))
+        fetchDeck()
+            .then(setDeck)
             .catch(err => setError(err.message))
     }, [])
 
-    const toggle = (id: number) =>
-        setSelected(current => {
-            if (current.includes(id)) return current.filter(other => other !== id)
-            if (current.length < ROLES.length) return [...current, id]
-            return current
-        })
+    if (error) return <p className="hand__message">{error}</p>
+    if (!deck) return <p className="hand__message">Chargement de ton deck...</p>
 
-    if (error) return <p className="lineup__message">{error}</p>
-    if (!cards) return <p className="lineup__message">Chargement de tes cartes...</p>
-    if (cards.length < DECK_SIZE) {
+    if (deck.cards.length !== deck.size) {
         return (
-            <p className="lineup__message">
-                Il te faut au moins {DECK_SIZE} cartes de combat pour jouer. Tu en as {cards.length} : ouvre des boosters pour en obtenir.
+            <p className="hand__message">
+                Ton deck n'est pas complet : il te faut {deck.size} cartes de combat pour lancer un combat.{' '}
+                <Link to="/deck">Constitue ton deck</Link>.
             </p>
         )
     }
 
     const ready = selected.length === ROLES.length
+    const missing = ROLES.length - selected.length
+
+    const confirm = () => onConfirm({ active: selected[0], bench: [selected[1], selected[2]] })
 
     return (
-        <div className="lineup">
-            <p className="lineup__hint">Choisis ta carte active, puis 2 cartes de banc.</p>
-            <ul className="lineup__grid">
-                {cards.map(card => {
+        <div className="hand">
+            <p className="hand__title">Choisis tes 3 cartes de départ</p>
+
+            <ul className="hand__fan">
+                {deck.cards.map(card => {
                     const index = selected.indexOf(card.id)
+                    const state = index === 0 ? 'active' : index > 0 ? 'bench' : ready ? 'reserve' : 'idle'
+                    const isSettled = settled === card.id
                     return (
-                        <li key={card.id}>
+                        <li key={card.id} className="hand__item">
                             <button
                                 type="button"
-                                className={`lineup__card${index >= 0 ? ' lineup__card--selected' : ''}`}
+                                className={`card-pick hand__card hand__card--${state}${index >= 0 ? ' card-pick--picked' : ''}${isSettled ? ' card-pick--settled' : ''}`}
                                 aria-pressed={index >= 0}
                                 onClick={() => toggle(card.id)}
+                                onMouseLeave={() => release(card.id)}
+                                onBlur={() => release(card.id)}
                             >
-                                {index >= 0 && <span className="lineup__role">{ROLES[index]}</span>}
+                                {(index >= 0 || ready) && (
+                                    <span className="hand__role">{index >= 0 ? ROLES[index] : 'Réserve'}</span>
+                                )}
                                 <BattleCardView card={card} />
                             </button>
                         </li>
                     )
                 })}
             </ul>
-            <button
-                type="button"
-                className="lineup__start"
-                disabled={!ready || disabled}
-                onClick={() => onConfirm({ active: selected[0], bench: [selected[1], selected[2]] })}
-            >
-                Combattre le bot
+
+            <button key={ready ? 'ready' : 'waiting'} type="button" className="hand__start" disabled={!ready || disabled} onClick={confirm}>
+                {ready ? 'Commencer le combat' : `Encore ${missing} carte${missing > 1 ? 's' : ''}`}
             </button>
         </div>
     )

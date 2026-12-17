@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createRandom } from './random.js'
-import { buildSetup, randomLineup, toBattleCards, type StoredCard } from './setup.js'
+import type { Lineup } from '../shared/protocol.js'
+import { buildSetup, randomDeck, randomLineup, toBattleCards, type StoredCard } from './setup.js'
 
 function stored(id: number): StoredCard {
     return {
@@ -30,23 +31,35 @@ test('ignore une carte sans points de vie ou sans deux capacités', () => {
     assert.deepEqual(toBattleCards(broken), [])
 })
 
-test('garde les cartes de départ et tire deux cartes de réserve', () => {
-    for (let seed = 0; seed < 50; seed++) {
-        const setup = buildSetup(1, 'striker', cards(8), { active: 3, bench: [5, 7] }, createRandom(seed))
-        assert.ok(typeof setup !== 'string')
-        assert.equal(setup.active, 3)
-        assert.deepEqual(setup.bench, [5, 7])
-        assert.equal(setup.cards.length, 5)
-        assert.equal(new Set([setup.active, ...setup.bench, ...setup.reserve]).size, 5)
-        assert.ok(setup.reserve.every(id => id >= 1 && id <= 8))
-    }
+test('met en réserve les deux cartes du deck qui ne commencent pas', () => {
+    const setup = buildSetup(1, 'striker', cards(5), { active: 3, bench: [5, 1] })
+    assert.ok(typeof setup !== 'string')
+    assert.equal(setup.active, 3)
+    assert.deepEqual(setup.bench, [5, 1])
+    assert.deepEqual(setup.reserve, [2, 4])
+    assert.equal(setup.cards.length, 5)
 })
 
-test('refuse des cartes de départ invalides ou un deck trop petit', () => {
-    const random = createRandom(1)
-    assert.equal(typeof buildSetup(1, 'striker', cards(8), { active: 3, bench: [3, 7] }, random), 'string')
-    assert.equal(typeof buildSetup(1, 'striker', cards(8), { active: 3, bench: [5, 99] }, random), 'string')
-    assert.equal(buildSetup(1, 'striker', cards(4), { active: 1, bench: [2, 3] }, random), 'Il te faut au moins 5 cartes de combat')
+test('la réserve ne dépend plus du hasard', () => {
+    const lineup: Lineup = { active: 2, bench: [4, 5] }
+    const first = buildSetup(1, 'striker', cards(5), lineup)
+    const second = buildSetup(1, 'striker', cards(5), lineup)
+    assert.deepEqual(first, second)
+})
+
+test('refuse des cartes de départ invalides ou un deck qui ne fait pas 5 cartes', () => {
+    assert.equal(typeof buildSetup(1, 'striker', cards(5), { active: 3, bench: [3, 5] }), 'string')
+    assert.equal(typeof buildSetup(1, 'striker', cards(5), { active: 3, bench: [5, 99] }), 'string')
+    assert.equal(buildSetup(1, 'striker', cards(4), { active: 1, bench: [2, 3] }), 'Il te faut un deck de 5 cartes de combat')
+    assert.equal(buildSetup(1, 'striker', cards(8), { active: 1, bench: [2, 3] }), 'Il te faut un deck de 5 cartes de combat')
+})
+
+test('tire un deck de 5 cartes pour le bot', () => {
+    const deck = randomDeck(cards(10), createRandom(4))
+    assert.ok(deck)
+    assert.equal(deck.length, 5)
+    assert.equal(new Set(deck.map(card => card.id)).size, 5)
+    assert.equal(randomDeck(cards(4), createRandom(4)), null)
 })
 
 test('tire trois cartes de départ différentes pour le bot', () => {

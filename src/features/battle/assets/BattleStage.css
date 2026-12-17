@@ -1,0 +1,113 @@
+/*
+ * Terrain vide affiché entre le choix du bot et le début du combat.
+ * Il reprend la grille de .board (et donc ses variables de taille) pour que
+ * les emplacements vides tombent au même endroit que ceux du vrai plateau :
+ * sans ça, le terrain sautait au moment d'entrer en combat.
+ */
+
+.stage__ghost {
+    visibility: hidden;
+}
+
+/*
+ * Au zoom, l'entrée est une animation ; ensuite c'est une transition.
+ * Les deux ne doivent pas se recouvrir : une animation en `both` garde son
+ * dernier état et écrase toute déclaration concurrente, ce qui empêchait
+ * l'assombrissement de s'animer. L'état de repos vaut donc la fin du zoom.
+ */
+
+.stage__field {
+    grid-area: field;
+    transform-origin: center 55%;
+    transition: filter 0.85s ease, transform 0.85s ease;
+}
+
+.stage--zoom .stage__field {
+    animation: stage-zoom 1.5s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+@keyframes stage-zoom {
+    from {
+        opacity: 0;
+        transform: scale(0.72);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.stage--cards .stage__field {
+    transform: scale(0.97);
+    filter: brightness(0.32) saturate(0.6) blur(2px);
+}
+
+.stage__veil {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: rgba(9, 15, 32, 0.62);
+    pointer-events: none;
+    transition: opacity 0.85s ease;
+}
+
+.stage--cards .stage__veil {
+    opacity: 1;
+}
+
+.stage__picker {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px;
+    animation: stage-picker-in 0.65s 0.3s ease backwards;
+}
+
+@keyframes stage-picker-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stage__error {
+    margin: 0;
+    color: var(--accent);
+}
+
+.stage__back {
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--hover-transition);
+}
+
+.stage__back:hover {
+    border-color: var(--accent-dark);
+    color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage--zoom .stage__field,
+    .stage__picker {
+        animation: none;
+    }
+
+    .stage--cards .stage__field {
+        transform: none;
+    }
+}

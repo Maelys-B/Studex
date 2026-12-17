@@ -18,7 +18,7 @@ export function useBattle() {
         }
     }, [])
 
-    const playBot = (lineup: Lineup, botId = 'random') => 
+    const playBot = (lineup: Lineup, botId: string) =>
         battleSocket.send({ type: 'PLAY_BOT', botId, lineup })
 
     const play = (action: Action) =>

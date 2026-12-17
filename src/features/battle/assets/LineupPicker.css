@@ -1,73 +1,120 @@
-.lineup__hint,
-.lineup__message {
+.hand {
+    --card: clamp(120px, 15vw, 178px);
+    --card-top: calc(var(--card) * 0.22);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.hand__message {
     margin: 0 0 16px;
 }
 
-.lineup {
-    --card: clamp(140px, 42vw, 200px);
+.hand .bcard {
+    --w: var(--card);
 }
 
-.lineup__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, var(--card));
+/* Main alignée horizontalement : pas de rotation, pas de chevauchement */
+
+.hand__fan {
+    display: flex;
     justify-content: center;
-    gap: 12px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
     margin: 0;
-    padding: 0;
+    padding: var(--card-top) 0 0;
     list-style: none;
 }
 
-.lineup__card {
-    position: relative;
-    padding: 0;
-    border: 3px solid transparent;
-    border-radius: 14px;
-    background: none;
-    cursor: pointer;
+.hand__item:hover,
+.hand__item:focus-within {
+    z-index: 20;
 }
 
-.lineup .bcard {
-    --w: calc(var(--card) - 6px);
+.hand__card {
+    --pick-lift: calc(var(--card) * -0.14);
+
+    border-radius: calc(var(--card) * 0.06 + 3px);
 }
 
-.lineup__card:hover {
-    border-color: rgba(255, 190, 150, 0.5);
-    background: none;
-}
-
-.lineup__card--selected,
-.lineup__card--selected:hover {
+.hand__card--active {
     border-color: var(--accent);
+    box-shadow: 0 0 26px rgba(255, 190, 150, 0.6);
 }
 
-.lineup__role {
+.hand__card--bench {
+    border-color: var(--accent-dark);
+}
+
+/* Cartes qui partent en réserve : estompées */
+
+.hand__card--reserve {
+    opacity: 0.4;
+    filter: grayscale(0.6) brightness(0.8);
+    transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.hand__card--reserve:hover:not(.card-pick--settled),
+.hand__card--reserve:focus-visible:not(.card-pick--settled) {
+    opacity: 1;
+    filter: none;
+}
+
+.hand__role {
     position: absolute;
     top: 8px;
-    left: 8px;
+    left: 50%;
     z-index: 1;
-    padding: 2px 10px;
+    padding: 2px 12px;
     border-radius: 999px;
     border: 1px solid var(--accent-dark);
     background: var(--accent);
     color: var(--ink-deep);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
+    white-space: nowrap;
+    transform: translateX(-50%);
 }
 
-.lineup__start {
-    position: sticky;
-    bottom: 16px;
-    width: 100%;
-    margin-top: 16px;
-    padding: 14px;
+.hand__card--reserve .hand__role {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+}
+
+.hand__title {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.hand__start {
+    min-width: 17rem;
+    padding: 13px 34px;
+    border: 0;
     border-radius: 999px;
+    background: var(--accent);
+    color: var(--ink-deep);
     font-size: 1rem;
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.lineup__start:disabled {
-    opacity: 0.5;
+.hand__start:hover:not(:disabled) {
+    background: var(--accent-light);
+}
+
+.hand__start:disabled {
+    opacity: 0.45;
     cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .hand {
+        --card: clamp(96px, 26vw, 136px);
+    }
 }

@@ -24,4 +24,4 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 
 ## Index
 
-Aucun document pour l'instant.
+- [combat.md](combat.md) — deck de 5 cartes, cartes de départ, règles du combat V1.

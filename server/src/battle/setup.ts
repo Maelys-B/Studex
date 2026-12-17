@@ -41,22 +41,27 @@ export function randomLineup(cards: BattleCard[], random: () => number): Lineup 
     return {active, bench: [first, second]}
 }
 
-export function buildSetup(userId: number, talent: Talent, cards: BattleCard[], lineup: Lineup, random: () => number): PlayerSetup | string {
-    const ids = cards.map(card => card.id)
+export function randomDeck(cards: BattleCard[], random: () => number): BattleCard[] | null {
+    if (cards.length < DECK_SIZE) return null
+    return shuffle(cards, random).slice(0, DECK_SIZE)
+}
+
+export function buildSetup(userId: number, talent: Talent, deck: BattleCard[], lineup: Lineup): PlayerSetup | string {
+    const ids = deck.map(card => card.id)
+    if (ids.length !== DECK_SIZE) return `Il te faut un deck de ${DECK_SIZE} cartes de combat`
+
     const error = validateLineup(ids, lineup.active, lineup.bench)
     if (error) return error
 
     const chosen = [lineup.active, ...lineup.bench]
-    const reserve = shuffle(ids.filter(id => !chosen.includes(id)), random).slice(0, DECK_SIZE - chosen.length)
-    if (reserve.length + chosen.length < DECK_SIZE) return `Il te faut au moins ${DECK_SIZE} cartes de combat`
+    const [first, second] = ids.filter(id => !chosen.includes(id))
 
-    const deck = [...chosen, ...reserve]
     return {
         userId,
         talent,
-        cards: cards.filter(card => deck.includes(card.id)),
+        cards: deck,
         active: lineup.active,
         bench: lineup.bench,
-        reserve: [reserve[0], reserve[1]]
+        reserve: [first, second]
     }
 }

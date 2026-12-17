@@ -1,0 +1,126 @@
+.bot-select {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 430px;
+    margin: 0 auto;
+}
+
+.bot-select__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bot-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: var(--hover-transition);
+}
+
+.bot-row:hover {
+    border-color: var(--accent-dark);
+}
+
+.bot-row--chosen {
+    border-color: var(--accent);
+    background: var(--surface-2);
+}
+
+.bot-row__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.bot-row__name {
+    font-weight: 600;
+}
+
+.bot-row__label {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.bot-select__play {
+    padding: 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--ink-deep);
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--hover-transition);
+}
+
+.bot-select__play:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.bot-select__play:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Avatar de bot, dessiné en SVG : aucune image à charger */
+
+.bot-avatar {
+    display: inline-flex;
+    flex: none;
+}
+
+.bot-avatar svg {
+    width: 38px;
+    height: 38px;
+}
+
+.bot-avatar__head {
+    fill: var(--bot-skin, #4a5568);
+}
+
+.bot-avatar__eye,
+.bot-avatar__bulb {
+    fill: var(--bot-eye, #ffd9bd);
+}
+
+.bot-avatar__mouth,
+.bot-avatar__antenna {
+    stroke: var(--bot-eye, #ffd9bd);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.bot-avatar--random {
+    --bot-skin: #4b5a52;
+    --bot-eye: #cfe6d6;
+}
+
+.bot-avatar--apprenti {
+    --bot-skin: #3f5a74;
+    --bot-eye: #cfe2f5;
+}
+
+.bot-avatar--stratege {
+    --bot-skin: #6a4a7a;
+    --bot-eye: #ecd7f7;
+}
+
+.bot-avatar--veteran {
+    --bot-skin: #7a4230;
+    --bot-eye: #ffd2b0;
+}

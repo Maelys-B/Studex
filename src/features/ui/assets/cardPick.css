@@ -1,0 +1,62 @@
+/*
+ * Carte que le joueur choisit dans une liste (deck, cartes de départ).
+ * Deux mouvements, sur deux axes différents, pour qu'ils ne se confondent pas :
+ *   --lift : axe Y, la carte monte quand elle est choisie
+ *   --pop  : axe Z, la carte avance vers la caméra au survol
+ * Un seul `transform` est déclaré : survol et sélection écrivent des variables
+ * distinctes, donc aucune règle n'en écrase une autre par spécificité.
+ */
+
+.card-pick {
+    --lift: 0px;
+    --pop: 0px;
+
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 3px solid transparent;
+    background: none;
+    cursor: pointer;
+    transform: perspective(900px) translateY(var(--lift)) translateZ(var(--pop));
+    transition: var(--hover-transition), transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.26s ease;
+}
+
+.card-pick--picked {
+    --lift: var(--pick-lift, -14px);
+    --pop: 26px;
+
+    z-index: 3;
+}
+
+.card-pick:hover:not(:disabled):not(.card-pick--settled),
+.card-pick:focus-visible:not(:disabled):not(.card-pick--settled) {
+    --pop: 58px;
+
+    z-index: 4;
+}
+
+.card-pick:active:not(:disabled):not(.card-pick--picked) {
+    --pop: -14px;
+
+    transition-duration: 0.09s;
+}
+
+.card-pick:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-pick {
+        transition: none;
+    }
+
+    .card-pick,
+    .card-pick--picked,
+    .card-pick:hover:not(:disabled):not(.card-pick--settled),
+    .card-pick:focus-visible:not(:disabled):not(.card-pick--settled),
+    .card-pick:active:not(:disabled):not(.card-pick--picked) {
+        --lift: 0px;
+        --pop: 0px;
+    }
+}

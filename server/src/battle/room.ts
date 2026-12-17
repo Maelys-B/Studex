@@ -7,10 +7,11 @@ import { TURN_MS } from '../shared/protocol.js'
 export type Timings = {
     turnMs: number,
     reconnectMs: number,
-    botDelayMs: number
+    botDelayMs: number,
+    introMs: number
 }
 
-export const DEFAULT_TIMINGS: Timings = { turnMs: TURN_MS, reconnectMs: 60000, botDelayMs: 1000 }
+export const DEFAULT_TIMINGS: Timings = { turnMs: TURN_MS, reconnectMs: 60000, botDelayMs: 1000, introMs: 5000 }
 
 export type ChooseAction = (view: PlayerView, random: () => number) => Action
 
@@ -56,6 +57,7 @@ export class Room {
     private startedAt = new Date
     private botTimer?: NodeJS.Timeout
     private turnTimer?: NodeJS.Timeout
+    private introTimer?: NodeJS.Timeout
     private turnEndsAt = 0
     private awayTimers = new Map<PlayerIndex, NodeJS.Timeout>()
 
@@ -67,10 +69,17 @@ export class Room {
     }
 
     start() {
-        this.startTurn()
         for (const player of INDEXES) {
             this.sendState(player)
         }
+
+        this.introTimer = setTimeout(() => {
+            if (this.state.phase === 'ended') return
+            this.startTurn()
+            for (const player of INDEXES) {
+                this.sendState(player)
+            }
+        }, this.options.timings.introMs)
     }
 
     play(player: PlayerIndex, seq: number, action: Action): ErrorCode | null {
@@ -89,6 +98,7 @@ export class Room {
 
     forfeit(player: PlayerIndex) {
         if (this.state.phase === 'ended') return
+        clearTimeout(this.introTimer)
         this.actions.push({ player, action: { type: 'FORFEIT' }})
         this.update(forfeit(this.state, player))
     }
@@ -106,8 +116,13 @@ export class Room {
     }
 
     sendState(player: PlayerIndex) {
-        const opponentName = this.players[player === 0 ? 1 : 0].name
-        this.sendTo(player, { type: 'BATTLE_STATE', opponentName, battle: this.snapshot(player) })
+        const opponent = this.players[player === 0 ? 1 : 0]
+        this.sendTo(player, {
+            type: 'BATTLE_STATE',
+            opponentName: opponent.name,
+            opponentIsBot: opponent.kind === 'bot',
+            battle: this.snapshot(player)
+        })
     }
 
     sendTo(player: PlayerIndex, message: ServerMessage) {
@@ -145,6 +160,7 @@ export class Room {
     }
 
     private stopTurn() {
+        clearTimeout(this.introTimer)
         clearTimeout(this.turnTimer)
         clearTimeout(this.botTimer)
         this.turnEndsAt = 0
