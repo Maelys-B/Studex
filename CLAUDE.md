@@ -98,7 +98,8 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - Un booster = 5 cartes (3 collection, 1 combat, 1 étudiant). Un booster toutes les 2 h, 5 stockables.
 - La rareté est portée **par exemplaire** (une carte peut exister en plusieurs raretés dans la collection).
 - Monnaie : les « coins ». Revente d'une carte : commune 1, peu commune 2, rare 6, épique 15, légendaire 60.
-- Cartes de combat conçues par l'équipe uniquement. Illustrations faites maison, jamais d'images de memes existants, jamais de meme sur une personne précise sans son accord.
+- Cartes de combat conçues par l'équipe, qui peut se faire aider d'une IA pour le texte, les stats et les images (voir `skill/SKILL-CARTE.md`). Décision du 2026-12-09 : une IA propose, un membre de l'équipe relit et valide chaque carte (texte, stats, image) avant son entrée dans le jeu. Jamais d'images de memes existants, de logos ou de marques réelles, jamais de meme sur une personne précise sans son accord.
+- Équilibrage des cartes de combat (proposition à valider) : la rareté monte les plafonds de PV et de valeur des capacités, grille dans `skill/SKILL-CARTE.md`.
 
 ### Carte étudiante et évolution
 
@@ -173,6 +174,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Filtre de mots** : appliqué au pseudo à l'inscription et à la carte étudiante, pas à la modification du profil ni au message d'un signalement (règle 6).
 - **Tests non lancés** : `boosterLogic.test.ts` et `evolutionLogic.test.ts` manquent dans le script `test`.
 - **`any`** encore présent dans `studentCardValidation.ts` et `tradeLogic.ts`.
+- **Carte « Stack Overflow à la rescousse »** (id 16) : son nom et son image montrent le logo d'un site réel, ce que la section 6 interdit (« aucun logo ou visuel protégé »). À renommer et à redessiner avec un forum générique.
 - **Comptes de test** : `server/Dockerfile` lance `db:seed:dev` à chaque démarrage, à retirer pour la production.
 - **WAMP** est encore décrit dans `server/README.md` ; la voie officielle est Docker.
 - Points de règles encore ouverts : formule de puissance de deck pour le matchmaking, stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.

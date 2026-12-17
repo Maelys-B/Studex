@@ -14,6 +14,16 @@ Format d'une entrée :
 
 ---
 
+## 2026-12-09 : compétence de création de cartes par IA (Claude)
+- **Fait** : `skill/SKILL-CARTE.md`. À partir d'un thème, d'un type (`collection` ou `battle`) et d'une rareté, l'IA produit la fiche de la carte, une consigne d'image à copier dans un générateur et le SQL d'insertion. Elle contient les règles de contenu, la grille d'équilibrage (proposition A) et une direction artistique commune pour toutes les images (tirée de deux illustrations de référence), avec une phrase de variante selon le type. `CLAUDE.md` section 6 mis à jour avec la décision.
+- **Pourquoi** : décision de l'équipe : les images générées par IA sont acceptées si un humain les valide ; budget nul. Une compétence (un fichier d'instructions) évite une clé d'API payante, une dépendance et du code applicatif, et ne touche jamais la base : l'équipe génère l'image, l'ajoute et lance le SQL après relecture. Équilibrage : option A (fenêtres tirées des 10 cartes de combat existantes), avec des plafonds qui montent avec la rareté comme demandé ; toutes les cartes existantes respectent la grille.
+- **Fichiers** : `skill/SKILL-CARTE.md`, `CLAUDE.md`, `docs/current.md`.
+- **À suivre** :
+  - La grille d'équilibrage reste une proposition : à valider, puis à vérifier avec les simulations bot contre bot (phase 9).
+  - La carte 16 « Stack Overflow à la rescousse » contient le logo d'un site réel (nom et image) : à remplacer.
+  - La direction artistique est décrite en mots : tester la consigne sur quelques thèmes et ajuster le bloc commun.
+  - Un validateur automatique de la grille (logique pure avec test) pourrait être ajouté si l'outil est repris dans l'application.
+
 ## 2026-12-07 : correction de CLAUDE.md et dossier de documentation (Claude)
 - **Fait** : `CLAUDE.md` aligné sur le code (avatar, couches, deck, signalement, écarts connus) ; création du dossier `docs/documentation/` pour la documentation rédigée par les IA.
 - **Pourquoi** : le fichier décrivait des choses absentes ou différentes dans le code. Les exigences de sécurité sont conservées et les manques listés en section 9. La règle sur `any` en commentaire est remplacée, car l'équipe ne commente pas le TypeScript.
