@@ -14,6 +14,13 @@ Format d'une entrée :
 
 ---
 
+## 2026-12-18 : compétence cartes, le SQL ne choisit plus d'id (Claude)
+- **Fait** : dans `skill/SKILL-CARTE.md`, le SQL d'insertion laisse la base attribuer l'`id` (repris dans `@id`), renseigne `position_collection`, nomme les images d'après le nom de la carte (`battle_SLUG.webp`) et exige un nom unique par type.
+- **Pourquoi** : la version précédente prenait le plus grand `id` de `seed.sql` plus 1 avec `ON DUPLICATE KEY UPDATE`. Les cartes étudiantes créées dans l'application prennent ces mêmes `id` : une carte d'équipe pouvait remplacer la description et l'image d'un étudiant sans erreur.
+- **Vérifié** : sur une base MySQL jetable, avec une carte étudiante créée après le seed, les deux modèles SQL passés deux fois par `prisma db execute` laissent la carte étudiante intacte, ne créent pas de doublon, et le seed reste rejouable.
+- **Fichiers** : `skill/SKILL-CARTE.md`, `docs/current.md`.
+- **À suivre** : essayer la compétence sur un vrai thème. L'`id` d'une carte peut différer d'une base à l'autre, ne pas l'écrire en dur ailleurs.
+
 ## 2026-12-09 : compétence de création de cartes par IA (Claude)
 - **Fait** : `skill/SKILL-CARTE.md`. À partir d'un thème, d'un type (`collection` ou `battle`) et d'une rareté, l'IA produit la fiche de la carte, une consigne d'image à copier dans un générateur et le SQL d'insertion. Elle contient les règles de contenu, la grille d'équilibrage (proposition A) et une direction artistique commune pour toutes les images (tirée de deux illustrations de référence), avec une phrase de variante selon le type. `CLAUDE.md` section 6 mis à jour avec la décision.
 - **Pourquoi** : décision de l'équipe : les images générées par IA sont acceptées si un humain les valide ; budget nul. Une compétence (un fichier d'instructions) évite une clé d'API payante, une dépendance et du code applicatif, et ne touche jamais la base : l'équipe génère l'image, l'ajoute et lance le SQL après relecture. Équilibrage : option A (fenêtres tirées des 10 cartes de combat existantes), avec des plafonds qui montent avec la rareté comme demandé ; toutes les cartes existantes respectent la grille.

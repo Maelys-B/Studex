@@ -85,23 +85,50 @@ Pour une carte de combat, l'intensité des effets peut monter avec la rareté (p
 
 1. **Fiche** de la carte (tableau lisible).
 2. **Consigne d'image** dans un bloc de code, prête à copier.
-3. **SQL d'insertion**, avec un `id` libre : lire `server/db/seed.sql` et prendre le plus grand `id` existant plus 1 (en cas de doute, demander). Nom d'image : `collection_NN.webp` ou `battle_NN.webp` avec NN égal à l'`id`.
+3. **SQL d'insertion**, à ajouter à la fin de `server/db/seed.sql`.
+
+### Règles du SQL (sécurité des cartes existantes)
+
+- **Ne jamais choisir d'`id`**, ni écrire `ON DUPLICATE KEY UPDATE` avec un `id` : les cartes étudiantes créées dans l'application prennent les `id` suivants automatiquement. Un `id` deviné peut tomber sur la carte d'un étudiant et la remplacer sans erreur. La base attribue l'`id`, et `@id` le reprend pour la suite.
+- **Nom unique** : vérifier dans `server/db/seed.sql` qu'aucune carte du même type ne porte déjà ce nom. Sinon le SQL modifierait cette carte : proposer un autre nom.
+- Nom d'image : `collection_SLUG.webp` ou `battle_SLUG.webp`, avec SLUG tiré du nom en minuscules, sans accent, mots séparés par `_` (ex. `battle_le_serveur_qui_plante.webp`).
+- Dans le SQL, doubler les apostrophes (`l''école`).
+
+Carte `collection` (remplacer les valeurs en majuscules) :
 
 ```sql
-INSERT INTO cards (id, name, subtitle, description, image, color, rarity, type) VALUES
-    (ID, 'NOM', NULL, 'DESCRIPTION', 'battle_ID.webp', NULL, 'RARETE', 'battle')
-ON DUPLICATE KEY UPDATE description = VALUES(description), image = VALUES(image);
+INSERT INTO cards (name, rarity, type)
+SELECT 'NOM', 'RARETE', 'collection' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM cards WHERE name = 'NOM' AND type = 'collection');
+
+SET @id = (SELECT id FROM cards WHERE name = 'NOM' AND type = 'collection');
+
+UPDATE cards
+SET description = 'DESCRIPTION', image = 'collection_SLUG.webp', position_collection = @id
+WHERE id = @id;
 ```
 
-Pour un combat, ajouter les PV et les deux capacités (même forme que `seed.sql`) :
+Carte `battle` :
 
 ```sql
-UPDATE cards SET hp = PV WHERE id = ID;
+INSERT INTO cards (name, rarity, type)
+SELECT 'NOM', 'RARETE', 'battle' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM cards WHERE name = 'NOM' AND type = 'battle');
+
+SET @id = (SELECT id FROM cards WHERE name = 'NOM' AND type = 'battle');
+
+UPDATE cards
+SET description = 'DESCRIPTION', image = 'battle_SLUG.webp', position_collection = @id, hp = PV
+WHERE id = @id;
+
+DELETE FROM card_attacks WHERE card_id = @id;
 
 INSERT INTO card_attacks (card_id, slot, name, kind, energy_cost, damage, description) VALUES
-    (ID, 1, 'CAPACITE_1', 'attack', COUT, VALEUR, 'Inflige VALEUR dégâts. PHRASE.'),
-    (ID, 2, 'CAPACITE_2', 'defense', COUT, VALEUR, 'Bloque VALEUR dégâts. PHRASE.');
+    (@id, 1, 'CAPACITE_1', 'attack', COUT, VALEUR, 'Inflige VALEUR dégâts. PHRASE.'),
+    (@id, 2, 'CAPACITE_2', 'defense', COUT, VALEUR, 'Bloque VALEUR dégâts. PHRASE.');
 ```
+
+Ce SQL est rejouable (`npm run db:seed` peut le relancer sans créer de doublon). L'`id` d'une même carte peut différer d'une base à l'autre : ne jamais l'écrire en dur ailleurs.
 
 L'image va dans `src/features/boosters/assets/cards_collection/` (collection) ou `src/features/boosters/assets/cards_battle/` (combat), au format `.webp`.
 
