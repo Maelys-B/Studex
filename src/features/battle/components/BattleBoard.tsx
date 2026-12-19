@@ -12,6 +12,7 @@ import { KOS_TO_WIN } from '@shared/rules'
 import { TurnTimer } from './TurnTimer'
 import { StudentBadge } from './StudentBadge'
 import { fetchMyCard, type MyCard } from '../../creation-card/services/cardApi'
+import type { StudentCardView } from '@shared/protocol'
 
 type BattleBoardProps = {
     view: PlayerView,
@@ -19,6 +20,7 @@ type BattleBoardProps = {
     timeLeftMs: number,
     opponentName: string,
     opponentIsBot: boolean,
+    opponentCard: StudentCardView | null,
     opponentConnected: boolean,
     onAction: (action: Action) => void,
     onForfeit: () => void,
@@ -27,7 +29,7 @@ type BattleBoardProps = {
 
 type Place = 'my-active' | 'my-bench' | 'my-reserve' | 'opponent'
 
-function PlayerPanel({ name, player, card, side, isBot, onReport }: { name: string, player: PublicPlayer, card?: MyCard | null, side: 'me' | 'opponent', isBot?: boolean, onReport?: () => void }) {
+function PlayerPanel({ name, player, card, side, isBot, onReport }: { name: string, player: PublicPlayer, card?: StudentCardView | null, side: 'me' | 'opponent', isBot?: boolean, onReport?: () => void }) {
     return (
         <aside className={`panel board__panel board__panel--${side}`} aria-label={`Infos de ${name}`}>
             <div className="panel__outside">
@@ -76,7 +78,7 @@ function Slot({ kind, children }: { kind: 'active' | 'bench', children?: ReactNo
 
 const benchSlots = (cards: BattleCard[]) => [0, 1].map(index => cards[index] ?? null)
 
-export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot, opponentConnected, onAction, onForfeit, events }: BattleBoardProps) {
+export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot, opponentCard, opponentConnected, onAction, onForfeit, events }: BattleBoardProps) {
     const [inspected, setInspected] = useState<{ id: number, place: Place } | null>(null)
     const [myCard, setMyCard] = useState<MyCard | null>(null)
     const [reporting, setReporting] = useState(false)
@@ -155,7 +157,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
     return (
         <div className={`board${seq === 0 ? ' board--entering' : ''}`} ref={boardRef}>
             <div className="board__opponent-hand" aria-label={`${opponent.reserveCount} cartes dans la main de ${opponentName}`}>
-                <PlayerPanel name={opponentName} player={opponent} side="opponent" isBot={opponentIsBot} onReport={opponentIsBot ? undefined : () => setReporting(true)} />
+                <PlayerPanel name={opponentName} player={opponent} card={opponentCard} side="opponent" isBot={opponentIsBot} onReport={opponentIsBot ? undefined : () => setReporting(true)} />
 
                 {Array.from({ length: opponent.reserveCount }, (_, index) => (
                     <span key={index} className="card-back" aria-hidden="true" />

@@ -16,6 +16,7 @@ import type { User } from './features/auth/types'
 import { DealIn } from './features/ui/components/DealIn'
 import { battleSocket } from './features/battle/services/battleSocket'
 import { BattlePage } from './features/battle/components/BattlePage'
+import { BattleProvider } from './features/battle/components/BattleProvider'
 import { DeckPage } from './features/deck/components/DeckPage'
 
 function App() {
@@ -107,7 +108,7 @@ function App() {
   }
 
   return (
-    <div>
+    <BattleProvider>
       <AppNav isAdmin={isAdmin} coins={user?.coins} />
 
       <DealIn key={pathname}>
@@ -122,7 +123,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </DealIn>
-    </div>
+    </BattleProvider>
   )
 }
 

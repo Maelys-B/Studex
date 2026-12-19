@@ -1,0 +1,95 @@
+/*
+ * Pastille de recherche d'adversaire, posée dans la barre de navigation.
+ * La recherche ne bloque pas le jeu : elle doit donc rester visible depuis
+ * n'importe quelle page, et pouvoir être annulée sans revenir au combat.
+ */
+
+.queue-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.15em 0.4em 0.15em 0.15em;
+    font-size: 0.72em;
+    border: 1px solid rgba(255, 190, 150, 0.7);
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.queue-pill__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-width: 0;
+    padding: 0.4em 0.7em;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--accent-light);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.queue-pill__open:hover {
+    color: var(--cream);
+}
+
+.queue-pill__text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.queue-pill__clock {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.queue-pill__dot {
+    flex: none;
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: queue-pill-beat 1.4s ease-in-out infinite;
+}
+
+@keyframes queue-pill-beat {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+.queue-pill__cancel {
+    display: inline-flex;
+    padding: 0.35em;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--hover-transition);
+}
+
+.queue-pill__cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--cream);
+}
+
+.queue-pill__cancel svg {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .queue-pill__dot {
+        animation: none;
+    }
+}

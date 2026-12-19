@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef } from 'react'
 import type { FocusEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { NotificationBell } from '../../notifications/components/NotificationBell'
+import { QueueIndicator } from '../../battle/components/QueueIndicator'
 
 type AppNavProps = {
     isAdmin: boolean
@@ -179,6 +180,10 @@ export function AppNav({ isAdmin, coins }: AppNavProps) {
 
     return (
         <nav className="app-nav">
+            <div className="app-nav__start">
+                <QueueIndicator />
+            </div>
+
             <div
                 className="app-nav__links"
                 ref={linksRef}
