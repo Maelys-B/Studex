@@ -10,7 +10,8 @@ const MAX_SEED = 2 ** 31
 const ERROR_TEXTS: Partial<Record<ErrorCode, string>> = {
     UNKNOWN_BATTLE: 'Combat introuvable',
     STALE_ACTION: 'Le combat a déjà avancé',
-    ILLEGAL_ACTION: 'Action interdite'
+    ILLEGAL_ACTION: 'Action interdite',
+    NOT_READY: 'Le combat n’a pas encore commencé'
 }
 
 type Seat = { battleId: string, room: Room, player: PlayerIndex }
@@ -27,7 +28,7 @@ export class RoomManager {
         this.timings = timings
     }
 
-    createRoom: CreateRoom = (playerA, playerB) => {
+    createRoom: CreateRoom = (playerA, playerB, ranked = false) => {
         const players: [typeof playerA, typeof playerB] = [playerA, playerB]
         const humans = players.filter(p => p.kind === 'human').map(p => p.setup.userId)
 
@@ -37,6 +38,7 @@ export class RoomManager {
         const battleId = randomUUID()
         const room = new Room(players, {
             id: battleId,
+            ranked: ranked && humans.length === 2,
             seed: randomInt(MAX_SEED),
             timings: this.timings,
             send: this.send,

@@ -1,7 +1,8 @@
 import { DECK_SIZE, validateLineup } from '../shared/deck.js'
-import type { Lineup } from '../shared/protocol.js'
+import type { Lineup, StudentCardView } from '../shared/protocol.js'
 import type { Talent } from '../shared/talent.js'
 import type { Ability, BattleCard, PlayerSetup, Rarity } from '../shared/type.js'
+import type { ChooseAction, Participant } from './room.js'
 
 export type StoredCard = {
     id: number,
@@ -64,4 +65,17 @@ export function buildSetup(userId: number, talent: Talent, deck: BattleCard[], l
         bench: lineup.bench,
         reserve: [first, second]
     }
+}
+
+export type Fighter =
+    | { kind: 'human', userId: number, name: string, card: StudentCardView | null, talent: Talent, deck: BattleCard[] }
+    | { kind: 'bot', id: string, userId: number, name: string, talent: Talent, deck: BattleCard[], chooseAction: ChooseAction }
+
+export function toParticipant(fighter: Fighter, lineup: Lineup): Participant | string {
+    const setup = buildSetup(fighter.userId, fighter.talent, fighter.deck, lineup)
+    if (typeof setup === 'string') return setup
+
+    return fighter.kind === 'bot'
+        ? { kind: 'bot', id: fighter.id, name: fighter.name, card: null, setup, chooseAction: fighter.chooseAction }
+        : { kind: 'human', name: fighter.name, card: fighter.card, setup }
 }

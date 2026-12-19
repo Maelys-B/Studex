@@ -23,8 +23,8 @@ function setup(userId: number): PlayerSetup {
     return { userId, cards: [1, 2, 3, 4, 5].map(card), active: 1, bench: [2, 3], reserve: [4, 5], talent: 'guardian' }
 }
 
-const human = (userId: number): Participant => ({ kind: 'human', name: `Joueur ${userId}`, setup: setup(userId) })
-const bot = (chooseAction: ChooseAction): Participant => ({ kind: 'bot', id: 'test', name: 'Bot', setup: setup(-1), chooseAction })
+const human = (userId: number): Participant => ({ kind: 'human', name: `Joueur ${userId}`, card: null, setup: setup(userId) })
+const bot = (chooseAction: ChooseAction): Participant => ({ kind: 'bot', id: 'test', name: 'Bot', card: null, setup: setup(-1), chooseAction })
 
 function start(timings: Partial<Timings> = {}) {
     const inbox = new Map<number, ServerMessage[]>()

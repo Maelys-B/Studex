@@ -8,14 +8,17 @@ USE studex;
 SET @pwd = '$2b$10$CttI5dL.WZdVihgYUUG8leWi2mBgeiVh41T/F0KRl/O80R1QOXkhy';
 
 -- Comptes
-INSERT INTO users (id, username, email, password, role, coins) VALUES
-    (1001, 'Admin',     'admin@studex.local',   @pwd, 'admin', 5000),
-    (1002, 'Joueur',    'joueur@studex.local',  @pwd, 'user',  1000),
-    (1003, 'Ami',       'ami@studex.local',     @pwd, 'user',  500),
-    (1004, 'Attente',   'attente@studex.local', @pwd, 'user',  200),
-    (1005, 'Refuse',    'refuse@studex.local',  @pwd, 'user',  200),
-    (1006, 'Nouveau',   'nouveau@studex.local', @pwd, 'user',  0)
-ON DUPLICATE KEY UPDATE username = VALUES(username), email = VALUES(email), password = VALUES(password), role = VALUES(role), coins = VALUES(coins);
+-- Le MMR repart à 1000 (et le compteur de combats classés à 0) à chaque démarrage :
+-- sinon les comptes de test dérivent au fil des combats et le matchmaking ne se teste plus dans les mêmes conditions
+INSERT INTO users (id, username, email, password, role, coins, mmr, ranked_battles) VALUES
+    (1001, 'Admin',     'admin@studex.local',   @pwd, 'admin', 5000, 1000, 0),
+    (1002, 'Joueur',    'joueur@studex.local',  @pwd, 'user',  1000, 1000, 0),
+    (1003, 'Ami',       'ami@studex.local',     @pwd, 'user',  500,  1000, 0),
+    (1004, 'Attente',   'attente@studex.local', @pwd, 'user',  200,  1000, 0),
+    (1005, 'Refuse',    'refuse@studex.local',  @pwd, 'user',  200,  1000, 0),
+    (1006, 'Nouveau',   'nouveau@studex.local', @pwd, 'user',  0,    1000, 0)
+ON DUPLICATE KEY UPDATE username = VALUES(username), email = VALUES(email), password = VALUES(password), role = VALUES(role),
+    coins = VALUES(coins), mmr = VALUES(mmr), ranked_battles = VALUES(ranked_battles);
 
 -- Cartes étudiantes : une validée par talent, une en attente, une refusée, aucune pour Nouveau
 INSERT INTO cards (id, name, subtitle, color, avatar, rarity, type, created_by, status, talent) VALUES

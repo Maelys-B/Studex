@@ -47,15 +47,15 @@ function parseFields(value: Fields): ClientMessage | null {
     switch (value.type) {
         case 'AUTH':
             return isText(value.token) ? { type: 'AUTH', token: value.token} : null
-        case 'JOIN_QUEUE': {
-            const lineup = parseLineup(value.lineup)
-            return lineup && { type: 'JOIN_QUEUE', lineup }
-        }
+        case 'JOIN_QUEUE':
+            return { type: 'JOIN_QUEUE' }
         case 'LEAVE_QUEUE':
             return { type: 'LEAVE_QUEUE' }
-        case 'PLAY_BOT': {
+        case 'PLAY_BOT':
+            return isText(value.botId) ? { type: 'PLAY_BOT', botId: value.botId } : null
+        case 'SET_LINEUP': {
             const lineup = parseLineup(value.lineup)
-            return lineup && isText(value.botId) ? { type: 'PLAY_BOT', botId: value.botId, lineup } : null
+            return lineup && isText(value.matchId) ? { type: 'SET_LINEUP', matchId: value.matchId, lineup } : null
         }
         case 'ACTION': {
             const action = parseAction(value.action)

@@ -8,13 +8,15 @@ datasource db {
 }
 
 model User {
-  id         Int       @id @default(autoincrement())
-  username   String    @db.VarChar(50)
-  email      String    @unique(map: "email") @db.VarChar(255)
-  password   String    @db.VarChar(255)
-  created_at DateTime? @default(now()) @db.Timestamp(0)
-  role       Role      @default(user)
-  coins      Int       @default(0)
+  id             Int       @id @default(autoincrement())
+  username       String    @db.VarChar(50)
+  email          String    @unique(map: "email") @db.VarChar(255)
+  password       String    @db.VarChar(255)
+  created_at     DateTime? @default(now()) @db.Timestamp(0)
+  role           Role      @default(user)
+  coins          Int       @default(0)
+  mmr            Int       @default(1000)
+  ranked_battles Int       @default(0)
 
   card                   Card?
   collection             UserCard[]
@@ -296,6 +298,7 @@ model Battle {
   seed        Int
   turns       Int
   log         Json
+  ranked      Boolean      @default(false)
   started_at  DateTime     @db.Timestamp(0)
   ended_at    DateTime     @db.Timestamp(0)
 

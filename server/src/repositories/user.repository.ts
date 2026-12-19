@@ -19,6 +19,22 @@ export const userRepository = {
         return prisma.user.findUnique({ where: { id }, select: { id: true, username: true } })
     },
 
+    findForBattle(id: number) {
+        return prisma.user.findUnique({ where: { id }, select: { id: true, username: true, mmr: true } })
+    },
+
+    findRating(db: Db, id: number) {
+        return db.user.findUnique({ where: { id }, select: { mmr: true, ranked_battles: true } })
+    },
+
+    updateRating(db: Db, id: number, mmr: number) {
+        return db.user.update({
+            where: { id },
+            data: { mmr, ranked_battles: { increment: 1 } },
+            select: { id: true },
+        })
+    },
+
     searchByUsernamePrefix(prefix: string, exceptUserId: number, limit: number) {
         return prisma.user.findMany({
             where: { username: { startsWith: prefix.replace(/[\\%_]/g, '\\$&') }, id: { not: exceptUserId } },
