@@ -8,9 +8,11 @@ Chaque joueur possède **un seul deck de 5 cartes de combat**, enregistré en ba
 constitue sur la page `/deck` en choisissant 5 cartes différentes parmi les cartes de
 combat de sa collection, puis l'enregistre. Le deck est conservé d'un combat à l'autre.
 
-Au lancement d'un combat, le joueur choisit **3 cartes de départ** parmi les 5 de son deck :
-1 carte active et 2 cartes de banc. Les **2 cartes restantes partent automatiquement en
-réserve** : elles montent sur le banc quand une carte est mise KO.
+**Une fois un adversaire trouvé**, le joueur choisit **3 cartes de départ** parmi les 5 de son
+deck : 1 carte active et 2 cartes de banc. Les **2 cartes restantes partent automatiquement en
+réserve** : elles montent sur le banc quand une carte est mise KO. Ce choix se fait sur le terrain,
+en 30 s, pendant la phase de mise en place ; passé ce délai le serveur pose des cartes à la place
+du joueur silencieux. Voir [matchmaking.md](matchmaking.md).
 
 Règles vérifiées côté serveur (`validateDeck`) :
 
@@ -196,25 +198,30 @@ sert aussi à masquer le bouton « Signaler », qui n'a pas de sens contre un bo
 testait jusqu'ici `userId > 0`, ce qui marchait par hasard parce que les bots ont un identifiant
 négatif.
 
-### Ce qui n'est pas fait
+### Quand un bot remplace un humain
 
-Le remplacement d'un adversaire humain par un bot quand la file d'attente est vide (20 à 30 s)
-demande une file : il arrivera avec le matchmaking (phase 7). `botForMmr` est déjà là pour
-choisir le palier le plus proche du MMR du joueur à ce moment-là.
+Un joueur qui attend un adversaire humain depuis 25 s part contre le bot du palier le plus proche
+de son MMR (`botForMmr`). Ce combat n'est pas classé. Voir [matchmaking.md](matchmaking.md).
 
 ## L'entrée en combat côté client
 
-Lancer un combat se fait désormais en trois temps, sur deux pages.
+Lancer un combat se fait en quatre temps.
 
-1. **Choix du bot** (`BotSelect`). Une liste de quatre adversaires, chacun avec son avatar et son niveau (Découverte, Facile, Normal, Difficile). Les MMR ne sont pas affichés : ce sont des valeurs internes de matchmaking, pas une information utile au joueur.
-2. **Zoom sur le terrain vide** (`BattleStage`). La scène fait un travelling de 1,5 s vers un terrain vide, puis s'assombrit pendant que le sélecteur de cartes apparaît.
-3. **Choix des 3 cartes de départ** (`LineupPicker`), puis mise en place et **tirage au sort** (`CoinToss`).
+1. **Choix de l'adversaire** (`OpponentSelect`, ancien `BotSelect`) : « Joueur en ligne » (classé) ou l'un des quatre bots (entraînement, avec son avatar et son niveau — Découverte, Facile, Normal, Difficile). Les MMR ne sont pas affichés : ce sont des valeurs internes de matchmaking, pas une information utile au joueur.
+2. **Recherche d'un adversaire**, qui ne bloque pas le reste du jeu (voir [matchmaking.md](matchmaking.md)). Instantanée contre un bot.
+3. **Zoom sur le terrain vide** (`BattleStage`). La scène fait un travelling de 1,5 s vers un terrain vide, puis s'assombrit pendant que le sélecteur de cartes apparaît.
+4. **Choix des 3 cartes de départ** (`LineupPicker` dans `MatchSetup`, chrono de 30 s), puis mise en place et **tirage au sort** (`CoinToss`).
 
 ### Pourquoi une temporisation côté serveur
 
 Le tirage au sort n'est pas une décision du client : le premier joueur vient de `drawFirstPlayer`, côté serveur, et la pièce ne fait que montrer le résultat. Le client ne pourrait pas non plus décider quand la partie commence sans devenir maître du rythme, ce qu'interdit la règle 3 de la section 5 de `CLAUDE.md`.
 
-La salle attend donc `introMs` (5 s, dans `Timings`) avant de lancer le premier tour : elle envoie l'état initial, laisse passer l'intro, puis démarre le chrono. Sans cette attente, un bot qui joue en premier attaquait pendant que les cartes se posaient encore à l'écran, ce qui donnait l'impression que les cartes étaient posées deux fois.
+La salle attend donc `introMs` (5 s) avant de lancer le premier tour : elle envoie l'état initial, laisse passer l'intro, puis démarre le chrono. Sans cette attente, un bot qui joue en premier attaquait pendant que les cartes se posaient encore à l'écran, ce qui donnait l'impression que les cartes étaient posées deux fois.
+
+Attendre ne suffisait pas : `Room.play` acceptait n'importe quelle action dès l'ouverture de la salle, donc un joueur dont le client n'attend pas l'intro pouvait frapper pendant que l'adversaire regardait encore la pièce tomber. Deux corrections :
+
+- la salle **refuse** toute action tant que l'intro n'est pas finie (`NOT_READY`, « Le combat n'a pas encore commencé ») ; seul le chrono du premier tour ouvre le jeu ;
+- la durée vit dans `@shared/protocol` (`INTRO_MS`), lue par le serveur (`DEFAULT_TIMINGS`) et par l'écran de combat. Le client avait sa propre valeur (4,7 s) plus courte que celle du serveur (5 s), soit 300 ms pendant lesquelles un joueur honnête voyait son action refusée. Comme le chrono du client part à la **réception** de l'état, il reste toujours un peu en retard sur le serveur, jamais en avance.
 
 L'alternative écartée était un message « prêt » envoyé par le client : elle aurait laissé un client modifié retarder indéfiniment le combat.
 
@@ -223,14 +230,15 @@ L'alternative écartée était un message « prêt » envoyé par le client : el
 - **Les cartes** suivent toutes le même format (ratio 5/7), à trois tailles : active, banc, réserve. Elles arrivent en vol depuis la main au début du combat (`useCardFlight`).
 - **Les profils** sont posés au bout de la bande de cartes de leur camp, en dehors du terrain. Ils tenaient auparavant dans les coins, en position absolue, et chevauchaient le terrain dès que la fenêtre était courte.
 - **L'énergie** est affichée en billes, en dehors du terrain : en bas à gauche pour le joueur, en haut à droite pour l'adversaire, en miroir. Les mêmes billes servent d'indicateur de coût sur les capacités, pour comparer d'un coup d'œil ce qu'on a et ce qu'une attaque coûte. L'affichage s'arrête à huit billes puis passe à « +N », parce que l'énergie monte de +1 par tour sans plafond.
+- **Les profils des deux camps montrent la carte étudiante** du joueur, envoyée par le serveur dans `BATTLE_STATE` (`opponentCard`) et affichée par `StudentBadge` sur le terrain comme sur l'écran de fin. C'est l'affichage minimal autorisé par la règle 1 de la section 5 de `CLAUDE.md` : pseudo et carte, rien d'autre. Le serveur n'envoie la carte que si elle est **validée** (`approved`) : une carte encore en modération ne doit pas être montrée à un autre joueur (règle 5). Dans les autres cas — carte en attente, ou bot — le profil retombe sur une silhouette de robot, et le bot garde son étiquette « Bot ».
 - **L'abandon** passe par une modale maison (`ConfirmModal`) et non plus par `window.confirm`.
 
 ## Points ouverts
 
-- **Puissance du deck : non calculée.** L'équipe a choisi de trancher la formule au début de la
-  phase 7 (matchmaking), quand elle servira de garde-fou. Trois pistes étudiées : somme des PV
-  + somme des valeurs de capacités ; pondération par l'efficacité (valeur / coût) ; points de
-  rareté. Tant que la formule n'est pas fixée, aucun champ n'est stocké.
+- **Puissance du deck : non calculée.** Le matchmaking de la phase 7 apparie sur le seul MMR, la
+  formule n'a donc pas été tranchée. Trois pistes étudiées : somme des PV + somme des valeurs de
+  capacités ; pondération par l'efficacité (valeur / coût) ; points de rareté. Tant que la formule
+  n'est pas fixée, aucun champ n'est stocké. Voir [matchmaking.md](matchmaking.md).
 - **Le champ `name` du deck ne sert à rien** tant qu'il n'y a qu'un deck. Il est conservé avec
   la valeur par défaut `Mon deck` pour éviter une migration quand les decks multiples arriveront.
 - **Une carte revendue reste dans le deck** jusqu'au prochain enregistrement. Le combat est bien
@@ -243,5 +251,5 @@ L'alternative écartée était un message « prêt » envoyé par le client : el
 - **Rareté en combat** : le combat utilise `cards.rarity` et ignore la rareté de l'exemplaire
   possédé. La page `/deck` affiche, elle, le meilleur exemplaire possédé pour la bordure. À
   trancher avec l'équipe : la rareté doit-elle compter en combat ?
-- Phases suivantes non commencées : bots de niveaux 2 et 3 (phase 6), MMR et matchmaking
-  (phase 7), récompenses et anti-abus (phase 8), simulations d'équilibrage (phase 9).
+- Phases suivantes non commencées : récompenses de combat et anti-abus (phase 8), simulations
+  d'équilibrage (phase 9). Le combat entre amis par invitation reste à faire.
