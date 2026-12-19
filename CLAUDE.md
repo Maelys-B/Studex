@@ -113,7 +113,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 ### Combat V1 (règles figées le 16 novembre 2026)
 
 - 1v1, une seule partie, **le premier à 3 KO gagne**. Limite de 30 tours (`MAX_TURNS`), départage par KO puis PV restants, égalité parfaite = nul.
-- Deck de 5 cartes de combat, enregistré par le joueur et conservé d'un combat à l'autre. Au lancement d'un combat, il en pose 3 (1 active + 2 sur le banc) ; les 2 restantes partent en réserve. Premier joueur tiré au sort.
+- Deck de 5 cartes de combat, enregistré par le joueur et conservé d'un combat à l'autre. **Une fois l'adversaire trouvé**, il en pose 3 (1 active + 2 sur le banc) en 30 s, sinon le serveur les pose pour lui ; les 2 restantes partent en réserve. Premier joueur tiré au sort.
 - Énergie : +1 par tour, **sans plafond**.
 - Une action par tour : `USE_ABILITY(index)`, `SWITCH(from, to)`, `PASS` (automatique à la fin du timer de 30 s), puis `CHOOSE_NEXT` / `CHOOSE_BENCH` après un KO.
 - Chaque carte a des PV et **2 capacités** (type `attack` ou `defense`, coût 1 à 3, valeur). Le type est sur la capacité.
@@ -143,11 +143,11 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Signalement + e-mail aux admins | Fait (sans masquage ni écran de modération des signalements) |
 | Moteur de combat pur + tests | Fait |
 | Serveur temps réel (WebSocket, salles, timer, forfait, reconnexion) | Fait |
-| Écran de combat + choix des cartes de départ | Fait (contre un bot) |
+| Écran de combat + choix des cartes de départ | Fait (contre un bot ou un joueur) |
 | Bots multi-niveaux | Fait (4 paliers 800/1000/1200/1400, étiquette « Bot », niveau choisi par le joueur) |
 | Sauvegarde des combats (résultat, graine, journal) | Fait (`battles`) |
 | Constitution du deck (5 cartes) | Fait (page `/deck`, `GET` et `PUT /api/deck`, deck revalidé à chaque combat) |
-| Matchmaking joueur contre joueur et MMR | À faire (phase 7, avec le remplacement par un bot quand la file est vide) |
+| Matchmaking joueur contre joueur et MMR | Fait (recherche non bloquante, appariement sur le MMR, mise en place de 30 s, repli sur un bot après 25 s) |
 | Combat entre amis par invitation | À faire |
 | Récompenses de combat + plafond quotidien, anti-abus | À faire (phase 8) |
 | Simulations bot contre bot, équilibrage | À faire (phase 9) |
@@ -167,8 +167,8 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Talents** : existent dans le code, absents des règles figées. À documenter ou retirer.
 - **Force des bots mesurée sur des cartes inventées** : les paliers de bot (800 à 1400) viennent d'un tournoi de simulation utilisant un jeu de cartes fabriqué pour l'occasion, faute de statistiques arrêtées pour les vraies cartes de combat. À refaire en phase 9. L'écart entre les paliers 1200 et 1400 est aujourd'hui trop faible (49 % au lieu de ~76 %).
 - **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
-- **CORS ouvert** (`cors()`) et pas de limitation de débit : à corriger avant toute ouverture publique.
-- **Pas de Redis** pour l'instant : l'état des combats est en mémoire, donc perdu au redémarrage du serveur.
+- **CORS ouvert** (`cors()`) et pas de limitation de débit : à corriger avant toute ouverture publique. Vaut aussi pour les messages WebSocket, dont `JOIN_QUEUE` / `LEAVE_QUEUE`.
+- **Pas de Redis** pour l'instant : l'état des combats et la file de matchmaking sont en mémoire, donc perdus au redémarrage du serveur.
 - **Blocage de joueur** : exigé (section 5, règle 7), absent du code.
 - **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).
 - **Consentement et suppression de compte** : exigés (règle 10), absents du code.
@@ -179,7 +179,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Carte « Stack Overflow à la rescousse »** (id 16) : son nom et son image montrent le logo d'un site réel, ce que la section 6 interdit (« aucun logo ou visuel protégé »). À renommer et à redessiner avec un forum générique.
 - **Comptes de test** : `server/Dockerfile` lance `db:seed:dev` à chaque démarrage, à retirer pour la production.
 - **WAMP** est encore décrit dans `server/README.md` ; la voie officielle est Docker.
-- Points de règles encore ouverts : formule de puissance de deck pour le matchmaking (reportée au début de la phase 7 par l'équipe le 2026-12-16), stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.
+- Points de règles encore ouverts : formule de puissance de deck pour le matchmaking (toujours pas tranchée au 2026-12-19 : le matchmaking apparie sur le seul MMR), stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.
 
 ## 10. Documentation obligatoire (`docs/`)
 

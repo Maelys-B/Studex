@@ -1,8 +1,8 @@
-import type { BattleSnapshot, ErrorCode, ServerMessage } from '../shared/protocol.js'
+import type { BattleSnapshot, ErrorCode, ServerMessage, StudentCardView } from '../shared/protocol.js'
 import type { Action, ActionResult, BattleState, PlayerIndex, PlayerSetup, PlayerView } from '../shared/type.js'
 import { applyAction, createBattle, forfeit, getPlayerView } from './engine.js'
 import { createRandom, drawFirstPlayer } from './random.js'
-import { TURN_MS } from '../shared/protocol.js'
+import { INTRO_MS, TURN_MS } from '../shared/protocol.js'
 
 export type Timings = {
     turnMs: number,
@@ -11,15 +11,15 @@ export type Timings = {
     introMs: number
 }
 
-export const DEFAULT_TIMINGS: Timings = { turnMs: TURN_MS, reconnectMs: 60000, botDelayMs: 1000, introMs: 5000 }
+export const DEFAULT_TIMINGS: Timings = { turnMs: TURN_MS, reconnectMs: 60000, botDelayMs: 1000, introMs: INTRO_MS }
 
 export type ChooseAction = (view: PlayerView, random: () => number) => Action
 
 export type Participant = 
-    | { kind: 'human', name: string, setup: PlayerSetup }
-    | { kind: 'bot', id: string, name: string, setup: PlayerSetup, chooseAction: ChooseAction }
+    | { kind: 'human', name: string, card: StudentCardView | null, setup: PlayerSetup }
+    | { kind: 'bot', id: string, name: string, card: null, setup: PlayerSetup, chooseAction: ChooseAction }
 
-export type CreateRoom = (playerA: Participant, playerB: Participant) => string
+export type CreateRoom = (playerA: Participant, playerB: Participant, ranked?: boolean) => string
 
 export type LoggedAction = {
     player: PlayerIndex,
@@ -29,6 +29,7 @@ export type LoggedAction = {
 export type BattleRecord = {
     id: string,
     players: [Participant, Participant],
+    ranked: boolean,
     seed: number,
     result: PlayerIndex | 'draw',
     turns: number,
@@ -39,6 +40,7 @@ export type BattleRecord = {
 
 export type RoomOptions = {
     id: string,
+    ranked: boolean,
     seed: number,
     timings: Timings,
     send: (userId: number, message: ServerMessage) => void,
@@ -58,6 +60,7 @@ export class Room {
     private botTimer?: NodeJS.Timeout
     private turnTimer?: NodeJS.Timeout
     private introTimer?: NodeJS.Timeout
+    private introDone: boolean
     private turnEndsAt = 0
     private awayTimers = new Map<PlayerIndex, NodeJS.Timeout>()
 
@@ -65,6 +68,7 @@ export class Room {
         this.players = players
         this.options = options
         this.random = createRandom(options.seed)
+        this.introDone = options.timings.introMs <= 0
         this.state = createBattle([players[0].setup, players[1].setup], drawFirstPlayer(options.seed))
     }
 
@@ -75,6 +79,7 @@ export class Room {
 
         this.introTimer = setTimeout(() => {
             if (this.state.phase === 'ended') return
+            this.introDone = true
             this.startTurn()
             for (const player of INDEXES) {
                 this.sendState(player)
@@ -83,6 +88,7 @@ export class Room {
     }
 
     play(player: PlayerIndex, seq: number, action: Action): ErrorCode | null {
+        if (!this.introDone) return 'NOT_READY'
         if (seq !== this.seq) return 'STALE_ACTION'
 
         let result: ActionResult
@@ -121,6 +127,7 @@ export class Room {
             type: 'BATTLE_STATE',
             opponentName: opponent.name,
             opponentIsBot: opponent.kind === 'bot',
+            opponentCard: opponent.card,
             battle: this.snapshot(player)
         })
     }
@@ -203,6 +210,7 @@ export class Room {
         return {
             id: this.options.id,
             players: this.players,
+            ranked: this.options.ranked,
             seed: this.options.seed,
             result: this.state.result ?? 'draw',
             turns: this.state.turn,

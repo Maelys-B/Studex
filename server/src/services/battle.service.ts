@@ -1,29 +1,68 @@
-import { BOTS } from '../battle/bots/index.js'
-import type { BattleRecord, Participant } from '../battle/room.js'
-import { buildSetup, randomDeck, randomLineup, toBattleCards } from '../battle/setup.js'
+import { BOTS, botForMmr } from '../battle/bots/index.js'
+import type { BattleRecord } from '../battle/room.js'
+import { randomDeck, toBattleCards, type Fighter } from '../battle/setup.js'
 import { BattleError } from '../errors/BattleError.js'
 import { cardRepository } from '../repositories/card.repository.js'
 import { userRepository } from '../repositories/user.repository.js'
-import type { Lineup } from '../shared/protocol.js'
 import { TALENTS, type Talent } from '../shared/talent.js'
 import { battleRepository } from '../repositories/battle.repository.js'
 import { deckRepository } from '../repositories/deck.repository.js'
 import { validateDeck, type DeckCard } from '../shared/deck.js'
+import { prisma } from '../lib/prisma.js'
+import { nextMmr } from './mmrLogic.js'
+import type { StudentCardView } from '../shared/protocol.js'
 
 const RESULTS = { 0: 'player_a', 1: 'player_b', draw: 'draw' } as const
 const TALENT_LIST = Object.keys(TALENTS) as Talent[]
 
-export const battleService = {
-    async preparedBotBattle(userId: number, botId: string, lineup: Lineup): Promise<[Participant, Participant]> {
-        const bot = BOTS.get(botId)
-        if (!bot) throw new BattleError('UNKNOWN_BOT', 'Bot inconnu')
+export type LoadedPlayer = {
+    fighter: Fighter,
+    mmr: number
+}
 
-        const [user, studentCard, deckRows, owned, allBattleCards] = await Promise.all([
-            userRepository.findUsername(userId),
+function toCardView(card: {
+    id: number,
+    name: string,
+    subtitle: string | null,
+    color: string | null,
+    avatar: unknown,
+    rarity: StudentCardView['rarity'],
+    status: string
+}): StudentCardView | null {
+    if (card.status !== 'approved') return null
+
+    return {
+        id: card.id,
+        name: card.name,
+        subtitle: card.subtitle ?? '',
+        color: card.color ?? '',
+        avatar: card.avatar as StudentCardView['avatar'],
+        rarity: card.rarity,
+    }
+}
+
+async function applyMmr(winnerId: number, loserId: number) {
+    await prisma.$transaction(async tx => {
+        const [winner, loser] = await Promise.all([
+            userRepository.findRating(tx, winnerId),
+            userRepository.findRating(tx, loserId),
+        ])
+        if (!winner || !loser) return
+
+        await Promise.all([
+            userRepository.updateRating(tx, winnerId, nextMmr(winner.mmr, loser.mmr, true, winner.ranked_battles)),
+            userRepository.updateRating(tx, loserId, nextMmr(loser.mmr, winner.mmr, false, loser.ranked_battles)),
+        ])
+    })
+}
+
+export const battleService = {
+    async loadPlayer(userId: number): Promise<LoadedPlayer> {
+        const [user, studentCard, deckRows, owned] = await Promise.all([
+            userRepository.findForBattle(userId),
             cardRepository.findByCreator(userId),
             deckRepository.findCardIds(userId),
             cardRepository.findOwnedBattleCards(userId),
-            cardRepository.findBattleCards()
         ])
 
         if (!user) throw new BattleError('UNAUTHORIZED', 'Veuillez vous reconnecter')
@@ -38,19 +77,39 @@ export const battleService = {
         const deckError = validateDeck(deckIds, owns)
         if (deckError) throw new BattleError('NOT_READY', deckError)
 
-        const setup = buildSetup(userId, studentCard.talent, usable.filter(card => deckIds.includes(card.id)), lineup)
-        if (typeof setup === 'string') throw new BattleError('INVALID_LINEUP', setup)
+        return {
+            fighter: {
+                kind: 'human',
+                userId,
+                name: user.username,
+                card: toCardView(studentCard),
+                talent: studentCard.talent,
+                deck: usable.filter(card => deckIds.includes(card.id)),
+            },
+            mmr: user.mmr,
+        }
+    },
 
-        const botDeck = randomDeck(toBattleCards(allBattleCards), Math.random)
-        const botLineup = botDeck && randomLineup(botDeck, Math.random)
-        const botTalent = TALENT_LIST[Math.floor(Math.random() * TALENT_LIST.length)]
-        const botSetup = botDeck && botLineup && buildSetup(bot.userId, botTalent, botDeck, botLineup)
-        if (!botSetup || typeof botSetup === 'string') throw new Error('Pas assez de cartes de combat pour le bot')
-        
-        return [
-            { kind: 'human', name: user.username, setup },
-            { kind: 'bot', id: bot.id, name: bot.name, setup: botSetup, chooseAction: bot.chooseAction }
-        ]
+    async loadBot(botId: string): Promise<Fighter> {
+        const bot = BOTS.get(botId)
+        if (!bot) throw new BattleError('UNKNOWN_BOT', 'Bot inconnu')
+
+        const deck = randomDeck(toBattleCards(await cardRepository.findBattleCards()), Math.random)
+        if (!deck) throw new Error('Pas assez de cartes de combat pour le bot')
+
+        return {
+            kind: 'bot',
+            id: bot.id,
+            userId: bot.userId,
+            name: bot.name,
+            talent: TALENT_LIST[Math.floor(Math.random() * TALENT_LIST.length)],
+            deck,
+            chooseAction: bot.chooseAction,
+        }
+    },
+
+    loadBotForMmr(mmr: number): Promise<Fighter> {
+        return battleService.loadBot(botForMmr(mmr).id)
     },
 
     async saveBattle(record: BattleRecord) {
@@ -63,11 +122,20 @@ export const battleService = {
             player_b_id: b.kind === 'human' ? b.setup.userId : null,
             bot_id: bot?.kind === 'bot' ? bot.id : null,
             result: RESULTS[record.result],
+            ranked: record.ranked,
             seed: record.seed,
             turns: record.turns,
             log: { setups: [a.setup, b.setup], actions: record.actions },
             started_at: record.startedAt,
             ended_at: record.endedAt
         })
+
+        if (!record.ranked || record.result === 'draw') return
+
+        const winner = record.players[record.result]
+        const loser = record.players[record.result === 0 ? 1 : 0]
+        if (winner.kind !== 'human' || loser.kind !== 'human') return
+
+        await applyMmr(winner.setup.userId, loser.setup.userId)
     }
 }

@@ -1,15 +1,15 @@
 import type { Talent } from '@shared/talent'
-import type { MyCard } from '../../creation-card/services/cardApi'
+import type { StudentCardView } from '@shared/protocol'
 import { CardView } from '../../boosters/components/CardView'
 import { TALENTS } from '../../creation-card/assets/talent'
 
 type StudentBadgeProps = {
     name: string,
     talent: Talent,
-    card?: MyCard | null
+    card?: StudentCardView | null
 }
 
-function StudentCard({ card }: { card: MyCard }) {
+function StudentCard({ card }: { card: StudentCardView }) {
     return (
         <CardView
             card={{

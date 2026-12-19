@@ -340,6 +340,17 @@ button:disabled {
   gap: 0.6em;
 }
 
+/* Pendant du bloc de droite : la recherche d'adversaire se pose dans le vide, à gauche des onglets */
+.app-nav__start {
+  position: absolute;
+  top: 0.75em;
+  left: 1.5em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  max-width: 22%;
+}
+
 .app-nav__coins {
   display: inline-flex;
   align-items: center;
@@ -364,7 +375,8 @@ button:disabled {
 }
 
 @media (max-width: 900px) {
-  .app-nav__side {
+  .app-nav__side,
+  .app-nav__start {
     position: static;
     margin-top: 0.75em;
   }

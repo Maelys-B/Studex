@@ -8,9 +8,10 @@ test('accepte les messages valides', () => {
     const lineup = { active: 1, bench: [2, 3] }
     const messages = [
         { type: 'AUTH', token: 'abc' },
-        { type: 'JOIN_QUEUE', lineup },
+        { type: 'JOIN_QUEUE' },
         { type: 'LEAVE_QUEUE' },
-        { type: 'PLAY_BOT', botId: 'random', lineup },
+        { type: 'PLAY_BOT', botId: 'random' },
+        { type: 'SET_LINEUP', matchId: 'm1', lineup },
         { type: 'ACTION', battleId: 'b1', seq: 0, action: { type: 'PASS' } },
         { type: 'ACTION', battleId: 'b1', seq: 4, action: { type: 'USE_ABILITY', index: 1 } },
         { type: 'ACTION', battleId: 'b1', seq: 5, action: { type: 'SWITCH', from: 1, to: 2 } },
@@ -30,8 +31,10 @@ test('refuse les messages incomplets ou inconnus', () => {
         {},
         { type: 'TRICHE' },
         { type: 'AUTH' },
-        { type: 'JOIN_QUEUE', lineup: { active: 1, bench: [2] } },
-        { type: 'JOIN_QUEUE', lineup: { active: '1', bench: [2, 3] } },
+        { type: 'SET_LINEUP', matchId: 'm1', lineup: { active: 1, bench: [2] } },
+        { type: 'SET_LINEUP', matchId: 'm1', lineup: { active: '1', bench: [2, 3] } },
+        { type: 'SET_LINEUP', lineup: { active: 1, bench: [2, 3] } },
+        { type: 'PLAY_BOT' },
         { type: 'ACTION', battleId: 'b1', seq: 0, action: null },
         { type: 'ACTION', battleId: 'b1', seq: 0, action: { type: 'USE_ABILITY', index: 2 } },
         { type: 'ACTION', battleId: 'b1', action: { type: 'PASS' } }
@@ -41,4 +44,5 @@ test('refuse les messages incomplets ou inconnus', () => {
 
 test('retire les champs en trop', () => {
     assert.deepEqual(parse({ type: 'LEAVE_QUEUE', userId: 1 }), { type: 'LEAVE_QUEUE' })
+    assert.deepEqual(parse({ type: 'JOIN_QUEUE', userId: 1 }), { type: 'JOIN_QUEUE' })
 })

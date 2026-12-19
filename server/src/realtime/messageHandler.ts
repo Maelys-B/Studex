@@ -1,34 +1,68 @@
+import type { MatchQueue } from '../battle/matchQueue.js'
+import type { PendingMatches } from '../battle/pendingMatches.js'
 import type { RoomManager } from '../battle/roomManager.js'
 import { BattleError } from '../errors/BattleError.js'
 import { battleService } from '../services/battle.service.js'
-import type { ClientMessage, Lineup, ServerMessage } from '../shared/protocol.js'
+import type { ClientMessage, ServerMessage } from '../shared/protocol.js'
 
 type Send = (userId: number, message: ServerMessage) => void
 
-export function createMessageHandler(rooms: RoomManager, send: Send) {
-    async function playBot(userId: number, botId: string, lineup: Lineup) {
-        if (rooms.isBusy(userId)) {
-            send(userId, { type: 'ERROR', code: 'ALREADY_BUSY', message: 'Tu es déjà en combat'})
+export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pending: PendingMatches, send: Send) {
+    function busy(userId: number): boolean {
+        if (!rooms.isBusy(userId) && !queue.has(userId) && !pending.has(userId)) return false
+        send(userId, { type: 'ERROR', code: 'ALREADY_BUSY', message: 'Tu es déjà en combat ou dans la file' })
+        return true
+    }
+
+    function failed(userId: number, err: unknown) {
+        if (err instanceof BattleError) {
+            send(userId, { type: 'ERROR', code: err.code, message: err.message })
             return
         }
+        console.error('Impossible de lancer le combat', err)
+        send(userId, { type: 'ERROR', code: 'SERVER_ERROR', message: 'Erreur serveur' })
+    }
+
+    async function playBot(userId: number, botId: string) {
+        if (busy(userId)) return
 
         try {
-            const [player, bot] = await battleService.preparedBotBattle(userId, botId, lineup)
-            rooms.createRoom(player, bot)
+            const [player, bot] = await Promise.all([
+                battleService.loadPlayer(userId),
+                battleService.loadBot(botId),
+            ])
+            if (busy(userId)) return
+            pending.open(player.fighter, bot, false)
         } catch (err) {
-            if (err instanceof BattleError) {
-                send(userId, { type: 'ERROR', code: err.code, message: err.message })
-                return
-            }
-            console.error('Impossible de lancer le combat', err)
-            send(userId, { type: 'ERROR', code: 'SERVER_ERROR', message: 'Erreur serveur'})
+            failed(userId, err)
+        }
+    }
+
+    async function joinQueue(userId: number) {
+        if (busy(userId)) return
+
+        try {
+            const { fighter, mmr } = await battleService.loadPlayer(userId)
+            if (busy(userId)) return
+            queue.join(userId, mmr, fighter)
+        } catch (err) {
+            failed(userId, err)
         }
     }
 
     return (userId: number, message: ClientMessage) => {
         switch (message.type) {
+            case 'JOIN_QUEUE':
+                void joinQueue(userId)
+                break
+            case 'LEAVE_QUEUE':
+                if (!queue.leave(userId)) send(userId, { type: 'QUEUE_LEFT' })
+                break
             case 'PLAY_BOT':
-                void playBot(userId, message.botId, message.lineup)
+                void playBot(userId, message.botId)
+                break
+            case 'SET_LINEUP':
+                pending.setLineup(userId, message.matchId, message.lineup)
                 break
             case 'ACTION':
                 rooms.play(userId, message.battleId, message.seq, message.action)

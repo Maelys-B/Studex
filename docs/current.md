@@ -14,6 +14,146 @@ Format d'une entrée :
 
 ---
 
+## 2026-12-19 : finitions du matchmaking après essai à deux joueurs (Claude)
+- **Fait** : cinq correctifs trouvés en jouant une vraie partie joueur contre joueur.
+  1. **Pastille de recherche en haut à gauche** : nouveau bloc `.app-nav__start`, pendant de
+     `.app-nav__side`. Elle héritait de la police de la navigation (jusqu'à 25 px) et passait sous
+     les onglets : elle est maintenant à `0.72em`, affiche « Recherche » (la phrase entière reste
+     en infobulle), se tronque et est bornée à 22 % de la barre.
+  2. **L'écran de résultat ne revient plus** : le combat terminé survivait au-dessus des routes
+     alors que le drapeau « déjà vu » était local à la page. Nouvelle action `DISMISS_RESULT`, dans
+     l'état partagé, déclenchée au clic sur « Rejouer » **et** en quittant `/battle`. Elle n'efface
+     qu'un combat dont `result` est renseigné : un combat en cours survit à un aller-retour.
+  3. **La carte étudiante de l'adversaire** est envoyée dans `BATTLE_STATE` (`opponentCard`) et
+     affichée sur le terrain et l'écran de fin, à la place du robot. Uniquement si la carte est
+     `approved` : une carte en modération ne doit pas être montrée à un autre joueur.
+  4. **Aucune action avant la fin de l'intro** : `Room.play` répond `NOT_READY` tant que les 5 s
+     d'intro ne sont pas passées, et `INTRO_MS` vit dans `@shared/protocol` (le client attendait
+     4,7 s contre 5 s côté serveur).
+  5. **La pièce du tirage au sort porte le nom de l'adversaire** au lieu d'un « Bot » écrit en dur,
+     qui mentait dès qu'on jouait contre un humain. Le nom est tronqué dans le disque si besoin.
+  Panneau de recherche centré au passage. 125 tests au vert, `tsc`, lint et build propres.
+- **Pourquoi** : le point 4 est un vrai trou d'autorité serveur, pas un détail d'animation. La
+  salle attendait bien 5 s avant de lancer le premier tour, mais `play()` ne vérifiait rien : un
+  client qui n'attend pas l'intro — c'est exactement ce qu'a fait le script qui servait d'adversaire
+  pendant l'essai — frappait pendant que l'autre regardait encore la pièce tomber. Règle 3 de la
+  section 5 : le serveur est la seule autorité. Le point 3 applique la règle 1 (affichage minimal :
+  pseudo et carte) sans croiser la règle 5 (modération avant mise en jeu), d'où le filtre sur
+  `approved`.
+- **Fichiers** : `server/src/shared/protocol.ts` (`StudentCardView`, `INTRO_MS`, `opponentCard`),
+  `server/src/battle/room.ts` (carte du participant, garde d'intro), `battle/setup.ts`,
+  `battle/roomManager.ts` (texte de `NOT_READY`), `server/src/services/battle.service.ts`
+  (`toCardView`), tests de salles et de file ajustés ; `src/features/battle/` :
+  `components/StudentBadge.tsx`, `BattleBoard.tsx`, `BattleResult.tsx`, `BattlePage.tsx`,
+  `components/QueueIndicator.tsx`, `components/CoinToss.tsx`, `assets/CoinToss.css`,
+  `services/battleReducer.ts`, `hooks/useBattle.ts`,
+  `assets/QueueIndicator.css`, `assets/QueueWait.css` ; `src/index.css`,
+  `src/features/navigation/components/AppNav.tsx` ; `docs/documentation/combat.md`,
+  `docs/documentation/matchmaking.md`.
+- **À suivre** : la carte de l'adversaire n'est pas encore envoyée dans `MATCH_FOUND`, donc l'écran
+  de mise en place n'affiche que le pseudo. Rien ne limite encore le débit des messages WebSocket
+  (phase 8). Les combats contre un bot abandonnés par un script d'essai restent en base : sans
+  intérêt, mais à ne pas confondre avec de vraies parties lors de l'équilibrage de la phase 9.
+
+## 2026-12-19 : remise en ordre du lancement d'un combat, mise en place et recherche non bloquante (Claude)
+- **Fait** : l'ordre des étapes est inversé. On **cherche d'abord** (`JOIN_QUEUE` ne porte plus de
+  cartes de départ), le match trouvé ramène le joueur sur le terrain, et c'est **là** qu'il pose
+  ses 3 cartes, en 30 s (`LINEUP_MS`), via un nouveau message `SET_LINEUP`. Nouveau module serveur
+  `battle/pendingMatches.ts` (match trouvé → cartes reçues → combat lancé), nouveau type `Fighter`
+  (deck sans cartes de départ) et `toParticipant` pour la jonction. La recherche **ne bloque plus
+  le jeu** : l'état du combat est monté dans un `BattleProvider` au-dessus des routes, une pastille
+  dans la barre de navigation montre la recherche et permet de l'annuler depuis n'importe quelle
+  page, et `MATCH_FOUND` ramène automatiquement sur `/battle`. Le combat contre un bot passe par le
+  même chemin (match instantané). 9 nouveaux tests (125 au total).
+- **Pourquoi** : demande de l'équipe. Choisir ses cartes avant de savoir contre qui on joue n'a pas
+  de sens, et la recherche bloquait tout le jeu derrière un écran d'attente. L'ordre met l'étape
+  longue (l'attente) là où elle ne coûte rien, et l'étape tactique (les cartes) au moment où le
+  joueur sait qui est en face. Faire passer les bots par la même phase évite deux chemins
+  parallèles à tester.
+- **Décision prise ce jour** : à la fin du chrono de mise en place, le serveur **pose des cartes au
+  hasard** dans le deck du joueur silencieux et lance quand même le combat, plutôt que d'annuler.
+  Annuler aurait donné une esquive gratuite : il aurait suffi de ne rien choisir pour éviter un
+  adversaire. Une **déconnexion** pendant la mise en place annule en revanche le match
+  (`MATCH_CANCELLED`), sinon l'adversaire se retrouvait à jouer 30 tours contre un fantôme.
+- **Fichiers** : `server/src/shared/protocol.ts` (`LINEUP_MS`, `SET_LINEUP`, `MATCH_FOUND`,
+  `LINEUP_SET`, `MATCH_CANCELLED`, `UNKNOWN_MATCH`), `server/src/realtime/` (`parseMessage.ts` +
+  test, `messageHandler.ts`), `server/src/battle/` (`pendingMatches.ts` + test, `matchQueue.ts` +
+  test, `setup.ts`), `server/src/services/battle.service.ts`, `server/src/index.ts`,
+  `server/package.json`, `src/App.tsx`, `src/features/navigation/components/AppNav.tsx`,
+  `src/features/battle/` (`BattleProvider.tsx`, `hooks/battleContext.ts`, `hooks/useBattle.ts`,
+  `services/battleReducer.ts`, `components/BattlePage.tsx`, `components/MatchSetup.tsx` +
+  `assets/MatchSetup.css`, `components/QueueIndicator.tsx` + `assets/QueueIndicator.css`,
+  `components/QueueWait.tsx`), `docs/documentation/matchmaking.md`,
+  `docs/documentation/combat.md`.
+- **À suivre** :
+  - Vérifié sur la pile Docker, quatre scénarios : deux joueurs appariés sans cartes choisies puis
+    mise en place (aucun combat tant que les deux n'ont pas posé, cartes actives bien celles
+    demandées) ; match instantané contre un bot ; joueur silencieux servi d'office au bout de 30 s
+    (le serveur a posé 16/17/15 dans son deck) ; déconnexion pendant la mise en place qui libère
+    l'adversaire avec `MATCH_CANCELLED`.
+  - **Toujours pas vérifié à l'écran** : la pastille de navigation, l'écran de mise en place et le
+    retour automatique sur `/battle` n'ont été passés qu'au `lint`, à `tsc` et au `build`.
+  - Un joueur ne peut pas refuser un match trouvé (volontaire), mais celui dont l'adversaire se
+    désiste doit relancer une recherche à la main : pas de remise en file automatique.
+  - Les règles `react-hooks/set-state-in-effect`, `purity` et `refs` du lint interdisent de dériver
+    un compte à rebours pendant le rendu : les trois compteurs (pastille, attente, mise en place)
+    tiennent donc leur valeur dans un état mis à jour **uniquement** depuis l'intervalle.
+
+## 2026-12-19 : matchmaking joueur contre joueur et MMR (Claude)
+- **Fait** : file d'attente en mémoire (`MatchQueue`) avec appariement sur le MMR, fenêtre d'écart
+  qui s'ouvre avec l'attente (100 puis +50 toutes les 5 s, plafond 400), repli automatique sur un
+  bot au bout de 25 s, MMR caché en base (`users.mmr`, `users.ranked_battles`, départ 1000,
+  K = 32 puis 16) appliqué après chaque combat classé, drapeau `battles.ranked`, et côté front le
+  choix « Joueur en ligne » dans la liste des adversaires plus un écran d'attente annulable.
+  25 nouveaux tests (116 au total).
+- **Pourquoi** : phase 7. Les messages `JOIN_QUEUE` / `LEAVE_QUEUE` / `QUEUE_JOINED` /
+  `QUEUE_LEFT` étaient déjà dans le protocole depuis la mise en place du temps réel mais n'étaient
+  traités nulle part : **aucun message nouveau** n'a été ajouté, ils ont été branchés.
+  La file est en mémoire comme les salles de combat, parce qu'un joueur en attente n'a de sens que
+  tant que sa connexion est ouverte ; Redis aurait ajouté un service pour un état qui ne doit pas
+  survivre à une déconnexion (à revoir quand il y aura plusieurs serveurs).
+  L'équipe du joueur est préparée et revalidée **à l'entrée dans la file**, pas à l'appariement :
+  le joueur apprend tout de suite que son deck est incomplet, et l'examen de la file (une fois par
+  seconde) ne touche pas la base. Contrepartie assumée : revendre une carte pendant l'attente ne
+  change pas l'équipe déjà validée, ce qui ne lèse que le joueur lui-même, au plus 25 s.
+  L'appariement sert **le plus vieux de la file d'abord**, avec le MMR le plus proche : chercher la
+  meilleure paire de toute la file ferait attendre indéfiniment un joueur de MMR extrême. Et les
+  **deux** joueurs doivent accepter l'écart (`min` des deux fenêtres), sinon un joueur qui vient
+  d'arriver serait aspiré dans un combat déséquilibré par quelqu'un qui attend depuis longtemps.
+- **Décisions d'équipe prises ce jour** :
+  - Le repli sur un bot est **automatique** à la fin du délai (et non proposé puis accepté). Le
+    combat qui en sort n'est pas classé, et l'interface annonce le repli avant et pendant l'attente.
+  - La **formule de puissance de deck**, que l'équipe avait reportée « au début de la phase 7 »,
+    n'est **pas** tranchée : le matchmaking apparie sur le seul MMR. Aucun champ n'est stocké, les
+    trois pistes restent ouvertes en section 9. À reprendre si des decks d'écart évident se
+    croisent à MMR égal.
+- **Fichiers** : `server/prisma/schema.prisma`, `server/prisma/migrations/20261219000000_add_mmr/`,
+  `server/db/dev-seed.sql`, `server/src/battle/` (`queueLogic.ts`, `queueLogic.test.ts`,
+  `matchQueue.ts`, `matchQueue.test.ts`, `room.ts`, `roomManager.ts`), `server/src/services/`
+  (`mmrLogic.ts`, `mmrLogic.test.ts`, `battle.service.ts`), `server/src/repositories/user.repository.ts`,
+  `server/src/realtime/messageHandler.ts`, `server/src/shared/queue.ts`, `server/src/index.ts`,
+  `server/package.json`, `src/features/battle/` (`OpponentSelect.tsx` + `OpponentSelect.css`,
+  anciens `BotSelect`, `QueueWait.tsx` + `QueueWait.css`, `BattlePage.tsx`, `types.ts`,
+  `hooks/useBattle.ts`, `services/battleReducer.ts`), `docs/documentation/matchmaking.md`,
+  `docs/documentation/combat.md`, `docs/documentation/README.md`, `CLAUDE.md`.
+- **À suivre** :
+  - Vérifié en vrai sur la pile Docker, pas seulement en tests : deux comptes de test appariés
+    (même `battleId`, chacun voit le pseudo de l'autre), MMR passé à 1016 / 984 après abandon avec
+    `ranked = 1` en base, repli sur « Bot Apprenti » après 25 s pour un joueur seul, double
+    `JOIN_QUEUE` refusé en `ALREADY_BUSY`, `LEAVE_QUEUE` idempotent.
+  - Les réglages de la file (fenêtre 100, pas +50 / 5 s, plafond 400, bot à 25 s) sont posés à vue
+    de nez : il n'y a pas de joueurs pour les mesurer. À revoir en bêta fermée avec le temps
+    d'attente et l'écart de MMR réels.
+  - Pas de limitation de débit sur `JOIN_QUEUE` / `LEAVE_QUEUE` : un client peut entrer et sortir
+    en boucle (phase 8, règle 11).
+  - Un redémarrage du serveur vide la file, comme il vide déjà les combats en cours.
+  - `boosterLogic.test.ts` et `evolutionLogic.test.ts` manquent toujours dans le script `test`
+    (écart connu de la section 9, laissé tel quel pour ne pas élargir la PR).
+  - Le front n'a **pas** été vérifié à l'écran : seuls `npm run lint`, `tsc` et `npm run build`
+    sont passés, et il n'y a pas de test automatique côté front. Les conteneurs ne reçoivent le
+    nouveau front qu'au prochain `docker compose up --watch`. L'écran d'attente, le choix
+    « Joueur en ligne » et l'annulation restent à regarder.
+
 ## 2026-12-18 : compétence cartes, le SQL ne choisit plus d'id (Claude)
 - **Fait** : dans `skill/SKILL-CARTE.md`, le SQL d'insertion laisse la base attribuer l'`id` (repris dans `@id`), renseigne `position_collection`, nomme les images d'après le nom de la carte (`battle_SLUG.webp`) et exige un nom unique par type.
 - **Pourquoi** : la version précédente prenait le plus grand `id` de `seed.sql` plus 1 avec `ON DUPLICATE KEY UPDATE`. Les cartes étudiantes créées dans l'application prennent ces mêmes `id` : une carte d'équipe pouvait remplacer la description et l'image d'un étudiant sans erreur.

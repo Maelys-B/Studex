@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { BattleCard, BattleEvent, PlayerView } from '@shared/type'
 import { KOS_TO_WIN } from '@shared/rules'
+import type { StudentCardView } from '@shared/protocol'
 import { fetchMyCard, type MyCard } from '../../creation-card/services/cardApi'
 import { StudentBadge } from './StudentBadge'
 import { FighterCard } from './FighterCard'
@@ -12,6 +13,7 @@ type BattleResultProps = {
     events: BattleEvent[],
     opponentName: string,
     opponentIsBot: boolean,
+    opponentCard: StudentCardView | null,
     onReplay: () => void
 }
 
@@ -33,7 +35,7 @@ function KoPips({ count }: { count: number }) {
     )
 }
 
-export function BattleResult({ view, events, opponentName, opponentIsBot, onReplay }: BattleResultProps) {
+export function BattleResult({ view, events, opponentName, opponentIsBot, opponentCard, onReplay }: BattleResultProps) {
     const [myCard, setMyCard] = useState<MyCard | null>(null)
     const [reporting, setReporting] = useState(false)
     const canReport = !opponentIsBot
@@ -87,7 +89,7 @@ export function BattleResult({ view, events, opponentName, opponentIsBot, onRepl
                     <span className="result__vs" aria-hidden="true">VS</span>
                     <div className={`panel result__player${outcome === 'loss' ? ' result__player--winner' : ''}`}>
                         {opponentIsBot && <span className="panel__bot">Bot</span>}
-                        <StudentBadge name={opponentName} talent={view.opponent.talent} />
+                        <StudentBadge name={opponentName} talent={view.opponent.talent} card={opponentCard} />
                         <KoPips count={view.opponent.knockouts} />
                     </div>
                 </div>

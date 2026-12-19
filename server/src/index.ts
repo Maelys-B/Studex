@@ -17,8 +17,11 @@ import { readToken } from './lib/token.js'
 import { Connections } from './realtime/connection.js'
 import { startSocketServer } from './realtime/socketServer.js'
 import { RoomManager } from './battle/roomManager.js'
+import { MatchQueue } from './battle/matchQueue.js'
+import { PendingMatches } from './battle/pendingMatches.js'
 import { createMessageHandler } from './realtime/messageHandler.js'
 import { battleService } from './services/battle.service.js'
+import type { ServerMessage } from './shared/protocol.js'
 
 const app = express()
 
@@ -50,18 +53,30 @@ const server = app.listen(port, () => {
 })
 
 const connections = new Connections()
-const rooms = new RoomManager(
-    (userId, message) => connections.send(userId, message),
-    record => {
-        battleService.saveBattle(record).catch(err => console.error('Combat non sauvegardé', err))
-    }
-)
+const send = (userId: number, message: ServerMessage) => connections.send(userId, message)
+
+const rooms = new RoomManager(send, record => {
+    battleService.saveBattle(record).catch(err => console.error('Combat non sauvegardé', err))
+})
+
+const pending = new PendingMatches({ createRoom: rooms.createRoom, send })
+
+const queue = new MatchQueue({
+    openMatch: pending.open,
+    loadBot: mmr => battleService.loadBotForMmr(mmr),
+    send
+})
+queue.start()
 
 startSocketServer(server, connections, {
     readToken,
     onConnect: userId => rooms.connect(userId),
-    onMessage: createMessageHandler(rooms, (userId, message) => connections.send(userId, message)),
-    onDisconnect: userId => rooms.disconnect(userId)
+    onMessage: createMessageHandler(rooms, queue, pending, send),
+    onDisconnect: userId => {
+        queue.leave(userId)
+        pending.cancel(userId)
+        rooms.disconnect(userId)
+    }
 })
 
 
