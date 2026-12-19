@@ -154,6 +154,13 @@ Format d'une entrée :
     nouveau front qu'au prochain `docker compose up --watch`. L'écran d'attente, le choix
     « Joueur en ligne » et l'annulation restent à regarder.
 
+## 2026-12-18 : compétence cartes, le SQL ne choisit plus d'id (Claude)
+- **Fait** : dans `skill/SKILL-CARTE.md`, le SQL d'insertion laisse la base attribuer l'`id` (repris dans `@id`), renseigne `position_collection`, nomme les images d'après le nom de la carte (`battle_SLUG.webp`) et exige un nom unique par type.
+- **Pourquoi** : la version précédente prenait le plus grand `id` de `seed.sql` plus 1 avec `ON DUPLICATE KEY UPDATE`. Les cartes étudiantes créées dans l'application prennent ces mêmes `id` : une carte d'équipe pouvait remplacer la description et l'image d'un étudiant sans erreur.
+- **Vérifié** : sur une base MySQL jetable, avec une carte étudiante créée après le seed, les deux modèles SQL passés deux fois par `prisma db execute` laissent la carte étudiante intacte, ne créent pas de doublon, et le seed reste rejouable.
+- **Fichiers** : `skill/SKILL-CARTE.md`, `docs/current.md`.
+- **À suivre** : essayer la compétence sur un vrai thème. L'`id` d'une carte peut différer d'une base à l'autre, ne pas l'écrire en dur ailleurs.
+
 ## 2026-12-17 : entrée en combat, écran de jeu et correctifs d'affichage (Claude)
 - **Fait** : découpage du lancement d'un combat en deux pages (choix du bot façon « Play Bots », puis zoom sur le terrain vide et choix des 3 cartes) ; tirage au sort animé après la mise en place ; temporisation `introMs` côté serveur avant le premier tour ; énergie affichée en billes hors du terrain, en miroir entre les deux camps, et réutilisée comme indicateur de coût sur les capacités ; profils déplacés au bout des bandes de cartes ; modale `ConfirmModal` à la place de `window.confirm` pour l'abandon.
 - **Pourquoi** : le bot qui jouait en premier attaquait pendant que les cartes se posaient encore, ce qui donnait l'impression d'une double mise en place. Le tirage au sort rend le choix du premier joueur lisible, et la temporisation est côté serveur parce que lui seul fait autorité (section 5, règle 3) : un message « prêt » envoyé par le client lui aurait laissé le contrôle du rythme. Les profils flottaient en absolu dans les coins et chevauchaient le terrain dès que la fenêtre était courte.
@@ -264,6 +271,16 @@ Format d'une entrée :
   - Constaté au passage, sans rapport avec le deck : un joueur qui a créé une carte étudiante ne
     peut pas être supprimé (`cards.created_by` est en `ON DELETE NO ACTION`), ce qui bloque la
     suppression de compte exigée par la règle 10 (RGPD).
+
+## 2026-12-09 : compétence de création de cartes par IA (Claude)
+- **Fait** : `skill/SKILL-CARTE.md`. À partir d'un thème, d'un type (`collection` ou `battle`) et d'une rareté, l'IA produit la fiche de la carte, une consigne d'image à copier dans un générateur et le SQL d'insertion. Elle contient les règles de contenu, la grille d'équilibrage (proposition A) et une direction artistique commune pour toutes les images (tirée de deux illustrations de référence), avec une phrase de variante selon le type. `CLAUDE.md` section 6 mis à jour avec la décision.
+- **Pourquoi** : décision de l'équipe : les images générées par IA sont acceptées si un humain les valide ; budget nul. Une compétence (un fichier d'instructions) évite une clé d'API payante, une dépendance et du code applicatif, et ne touche jamais la base : l'équipe génère l'image, l'ajoute et lance le SQL après relecture. Équilibrage : option A (fenêtres tirées des 10 cartes de combat existantes), avec des plafonds qui montent avec la rareté comme demandé ; toutes les cartes existantes respectent la grille.
+- **Fichiers** : `skill/SKILL-CARTE.md`, `CLAUDE.md`, `docs/current.md`.
+- **À suivre** :
+  - La grille d'équilibrage reste une proposition : à valider, puis à vérifier avec les simulations bot contre bot (phase 9).
+  - La carte 16 « Stack Overflow à la rescousse » contient le logo d'un site réel (nom et image) : à remplacer.
+  - La direction artistique est décrite en mots : tester la consigne sur quelques thèmes et ajuster le bloc commun.
+  - Un validateur automatique de la grille (logique pure avec test) pourrait être ajouté si l'outil est repris dans l'application.
 
 ## 2026-12-07 : correction de CLAUDE.md et dossier de documentation (Claude)
 - **Fait** : `CLAUDE.md` aligné sur le code (avatar, couches, deck, signalement, écarts connus) ; création du dossier `docs/documentation/` pour la documentation rédigée par les IA.
