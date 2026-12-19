@@ -15,7 +15,7 @@ Format d'une entrée :
 ---
 
 ## 2026-12-19 : finitions du matchmaking après essai à deux joueurs (Claude)
-- **Fait** : quatre correctifs trouvés en jouant une vraie partie joueur contre joueur.
+- **Fait** : cinq correctifs trouvés en jouant une vraie partie joueur contre joueur.
   1. **Pastille de recherche en haut à gauche** : nouveau bloc `.app-nav__start`, pendant de
      `.app-nav__side`. Elle héritait de la police de la navigation (jusqu'à 25 px) et passait sous
      les onglets : elle est maintenant à `0.72em`, affiche « Recherche » (la phrase entière reste
@@ -30,6 +30,8 @@ Format d'une entrée :
   4. **Aucune action avant la fin de l'intro** : `Room.play` répond `NOT_READY` tant que les 5 s
      d'intro ne sont pas passées, et `INTRO_MS` vit dans `@shared/protocol` (le client attendait
      4,7 s contre 5 s côté serveur).
+  5. **La pièce du tirage au sort porte le nom de l'adversaire** au lieu d'un « Bot » écrit en dur,
+     qui mentait dès qu'on jouait contre un humain. Le nom est tronqué dans le disque si besoin.
   Panneau de recherche centré au passage. 125 tests au vert, `tsc`, lint et build propres.
 - **Pourquoi** : le point 4 est un vrai trou d'autorité serveur, pas un détail d'animation. La
   salle attendait bien 5 s avant de lancer le premier tour, mais `play()` ne vérifiait rien : un
@@ -43,7 +45,8 @@ Format d'une entrée :
   `battle/roomManager.ts` (texte de `NOT_READY`), `server/src/services/battle.service.ts`
   (`toCardView`), tests de salles et de file ajustés ; `src/features/battle/` :
   `components/StudentBadge.tsx`, `BattleBoard.tsx`, `BattleResult.tsx`, `BattlePage.tsx`,
-  `components/QueueIndicator.tsx`, `services/battleReducer.ts`, `hooks/useBattle.ts`,
+  `components/QueueIndicator.tsx`, `components/CoinToss.tsx`, `assets/CoinToss.css`,
+  `services/battleReducer.ts`, `hooks/useBattle.ts`,
   `assets/QueueIndicator.css`, `assets/QueueWait.css` ; `src/index.css`,
   `src/features/navigation/components/AppNav.tsx` ; `docs/documentation/combat.md`,
   `docs/documentation/matchmaking.md`.
