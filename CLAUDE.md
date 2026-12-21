@@ -67,7 +67,7 @@ Une feature = `components/`, `services/` (appels API), `hooks/`, `assets/` (CSS,
 - Toute règle de jeu va dans un fichier de logique pure **avec un test** (`*.test.ts`, lancés par `tsx --test`). Ajoute le fichier de test au script `test` de `server/package.json`, il n'y a pas de découverte automatique.
 - Le moteur de combat (`battle/engine.ts`) reste une fonction pure et déterministe : pas de réseau, pas de base, pas de `Math.random()` (utiliser `battle/random.ts` avec la graine).
 - Schéma de base : toute modification passe par une migration Prisma. Les contraintes `CHECK` sont écrites à la main dans le SQL.
-- Une seule PR = un sujet. Branches `feat/...`, `fix/...`. Messages de commit en français, au format `type(portée): description` (ex. `feat(battle): ...`). Détail dans `skill/SKILL-PR.md`.
+- Une seule PR = un sujet. Branches `feat/...`, `fix/...`. Messages de commit en français, au format `type(portée): description` (ex. `feat(battle): ...`). Détail dans `.claude/skills/pr/SKILL.md` (`/pr`).
 - Texte de l'interface en français. Noms de code (variables, fonctions, types) en anglais.
 - Ne pas inventer de dépendance : demande avant d'en ajouter une.
 - Ne jamais commiter `.env`, `server/.env`, des clés ou des mots de passe. Seuls les `.env.example` sont versionnés.
@@ -98,8 +98,8 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - Un booster = 5 cartes (3 collection, 1 combat, 1 étudiant). Un booster toutes les 2 h, 5 stockables.
 - La rareté est portée **par exemplaire** (une carte peut exister en plusieurs raretés dans la collection).
 - Monnaie : les « coins ». Revente d'une carte : commune 1, peu commune 2, rare 6, épique 15, légendaire 60.
-- Cartes de combat conçues par l'équipe, qui peut se faire aider d'une IA pour le texte, les stats et les images (voir `skill/SKILL-CARTE.md`). Décision du 2026-12-09 : une IA propose, un membre de l'équipe relit et valide chaque carte (texte, stats, image) avant son entrée dans le jeu. Jamais d'images de memes existants, de logos ou de marques réelles, jamais de meme sur une personne précise sans son accord.
-- Équilibrage des cartes de combat (proposition à valider) : la rareté monte les plafonds de PV et de valeur des capacités, grille dans `skill/SKILL-CARTE.md`.
+- Cartes de combat conçues par l'équipe, qui peut se faire aider d'une IA pour le texte, les stats et les images (voir `.claude/skills/carte/SKILL.md`, commande `/carte`). Décision du 2026-12-09 : une IA propose, un membre de l'équipe relit et valide chaque carte (texte, stats, image) avant son entrée dans le jeu. Jamais d'images de memes existants, de logos ou de marques réelles, jamais de meme sur une personne précise sans son accord.
+- Équilibrage des cartes de combat (proposition à valider) : la rareté monte les plafonds de PV et de valeur des capacités, grille dans `.claude/skills/carte/SKILL.md`.
 
 ### Carte étudiante et évolution
 
@@ -192,7 +192,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 
 ## 11. Skills
 
-Si le dépôt contient des skills (`skill/SKILL-PR.md` pour les commits et les PR, dossier `.claude/skills/` ou skills fournis par l'outil), **suis-les**. Avant une tâche, vérifie s'il en existe un qui correspond (code, revue, tests, documentation, design, déploiement, etc.), lis son `SKILL.md` en entier et applique ses étapes à la lettre. Un skill ne remplace pas les règles de ce fichier : en cas de conflit, la section 5 (sécurité) l'emporte toujours, et signale le conflit à l'équipe.
+Les skills du projet sont dans `.claude/skills/<nom>/SKILL.md` : `/pr` (commits et PR), `/carte` (création d'une carte), `/handoff` (suivi de fin de session). Ils se lancent avec leur commande ou se déclenchent seuls quand la demande correspond. Ces skills, comme ceux fournis par l'outil, **sont à suivre**. Avant une tâche, vérifie s'il en existe un qui correspond (code, revue, tests, documentation, design, déploiement, etc.), lis son `SKILL.md` en entier et applique ses étapes à la lettre. Un skill ne remplace pas les règles de ce fichier : en cas de conflit, la section 5 (sécurité) l'emporte toujours, et signale le conflit à l'équipe.
 
 ## 12. Comment travailler avec ce projet
 

@@ -1,5 +1,5 @@
 ---
-name: creation-carte
+name: carte
 description: Crée une carte du jeu (collection ou combat) à partir d'un thème et d'un type. Produit la fiche de la carte, une consigne d'image à copier dans un générateur d'images, et le SQL d'insertion. Se déclenche quand l'utilisateur écrit "carte" avec un thème (ex: "carte collection, thème : la cantine" ou "carte combat rare, thème : le serveur qui plante").
 ---
 

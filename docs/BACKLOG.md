@@ -6,7 +6,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Anthonin** · Refaire le tournoi des bots sur les vraies cartes de combat : les paliers 800 à 1400 ont été mesurés sur un jeu inventé.
 - **Anthonin** · L'écart Stratège (1200) / Vétéran (1400) ne donne que 49 % de victoires au lieu de ~76 % : les deux paliers du haut sont trop proches.
 - **Anthonin** · Le script de simulation bot contre bot est resté hors dépôt : à reprendre comme vrai outil ; les poids sont déjà dans `EXPERT_WEIGHTS`.
-- **Anthonin** · Valider la grille d'équilibrage de `skill/SKILL-CARTE.md` (encore une proposition) avec les simulations.
+- **Anthonin** · Valider la grille d'équilibrage de `.claude/skills/carte/SKILL.md` (encore une proposition) avec les simulations.
 - **Anthonin** · Les combats contre un bot abandonnés par des scripts d'essai sont en base (`battles`) : les exclure des statistiques d'équilibrage.
 - **Anthonin** · Formule de puissance de deck non tranchée : le matchmaking apparie sur le seul MMR. À reprendre si des decks d'écart évident se croisent à MMR égal.
 
@@ -30,7 +30,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 
 ## Contenu
 - *À attribuer* · Carte 16 « Stack Overflow à la rescousse » : nom et image montrent un site réel, à renommer et redessiner (forum générique).
-- *À attribuer* · Essayer `skill/SKILL-CARTE.md` sur un vrai thème et ajuster le bloc commun de direction artistique.
+- *À attribuer* · Essayer `/carte` sur un vrai thème et ajuster le bloc commun de direction artistique.
 - *À attribuer* · Validateur automatique de la grille d'équilibrage (logique pure + test), si l'outil passe dans l'application.
 
 ## Dette technique
