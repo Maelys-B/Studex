@@ -1,6 +1,6 @@
 # Documentation du projet
 
-Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe. Le journal de bord reste dans `../current.md`.
+Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe. L'état du projet est dans la section 7 de `../../CLAUDE.md` (et le travail en cours de chacun dans son `../CURRENT.local.md`, hors git), les décisions dans `../DECISIONS.md`, les points reportés dans `../BACKLOG.md` ; l'ancien journal est archivé dans `../journal/`.
 
 ## Règles
 

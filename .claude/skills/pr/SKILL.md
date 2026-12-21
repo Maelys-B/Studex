@@ -1,5 +1,5 @@
 ---
-name: git-commit-pr
+name: pr
 description: Génère des messages de commit au format Conventional Commits (type en anglais, description en français) et des descriptions de Pull Request en français. Se déclenche quand l'utilisateur écrit "commit" (génère le message du commit à partir des changements en cours) ou "PR" (génère titre + description de PR à partir de l'ensemble des commits de la branche/étape).
 ---
 
