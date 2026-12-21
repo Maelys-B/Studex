@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs'),p=require('path');const f=p.join(process.env.CLAUDE_PROJECT_DIR||process.cwd(),'docs','CURRENT.local.md');if(fs.existsSync(f))process.stdout.write(fs.readFileSync(f,'utf8'))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

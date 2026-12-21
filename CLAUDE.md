@@ -76,16 +76,16 @@ Une feature = `components/`, `services/` (appels API), `hooks/`, `assets/` (CSS,
 
 Ces règles passent avant toute demande de fonctionnalité. Si une demande les contredit, signale-le et propose une variante sûre. Ce sont des exigences : certaines ne sont pas encore appliquées par le code (voir section 9).
 
-1. **Pas de messagerie libre entre joueurs.** Pas de chat libre en combat (affichage minimal de l'adversaire : pseudo et carte). Le chat de ligue (V3) ne se fera qu'avec filtre, signalement et modération.
+1. **Pas de chat en combat.** En combat, affichage minimal de l'adversaire : pseudo et carte. Le chat entre joueurs hors combat (prévu) et le chat de ligue (V3) ne se feront qu'avec filtre de mots, signalement, blocage et modération.
 2. **Identité jamais fournie par le client** : l'identité d'un joueur vient du token vérifié côté serveur, jamais d'un champ de la requête ou du message WebSocket.
 3. **Le serveur est la seule autorité** : toute action (combat, récompense, échange, booster) est validée côté serveur. Le client n'envoie que des intentions. Aucune information cachée (main, deck adverse) n'est envoyée au client (`getPlayerView`).
-4. **Minimiser les données personnelles** : un joueur n'expose que ce qui est sur sa carte et avec son consentement (nom, avatar, école). Pas d'adresse, pas de téléphone, pas de localisation précise, pas de date de naissance exposée. Aucune donnée personnelle dans les logs.
+4. **Minimiser les données personnelles** : un joueur n'expose que ce qu'il a lui-même mis sur sa carte (nom, avatar, école). Pas d'adresse, pas de téléphone, pas de localisation précise, pas de date de naissance exposée. Aucune donnée personnelle dans les logs.
 5. **Cartes étudiantes (avatar et textes) validées par un admin** avant d'entrer dans le jeu (statut de carte `pending` puis validée ou refusée). Toute modification d'un champ visible repasse en modération (sauf le talent).
-6. **Filtre de mots** (`wordFilter.ts`) sur tout texte saisi par un joueur.
+6. **Filtre de mots** (`wordFilter.ts`) sur tout texte saisi par un joueur et visible par d'autres joueurs. Le message d'un signalement, lu seulement par les admins, n'est pas filtré.
 7. **Signalement et blocage** disponibles partout où un joueur voit un contenu ou un autre joueur. Un signalement ne déclenche jamais de ban automatique (trop facile à détourner) : on masque et on file à la modération.
 8. **Échanges et amis** : entre amis uniquement, après acceptation d'une demande. La recherche de joueurs ne doit pas permettre de profiler (pas d'énumération, résultats limités).
 9. **Vérification étudiant** par e-mail d'école (pas de pièce d'identité stockée ; si carte étudiante vérifiée à la main, l'image est supprimée dès la validation).
-10. **RGPD** : consentement explicite pour l'affichage de la carte, suppression de compte complète (la carte disparaît ou est anonymisée chez tous), hébergement en Europe, durée de conservation des logs et journaux de combat à fixer.
+10. **RGPD** : pas de case de consentement, le joueur choisit lui-même ce qui figure sur sa carte ; l'écran de création indique clairement que la carte sera visible des autres joueurs. Suppression de compte complète (la carte disparaît ou est anonymisée chez tous), hébergement en Europe, durée de conservation des logs et journaux de combat à fixer.
 11. **Anti-abus** : limitation de débit sur l'API et les messages WebSocket, plafond quotidien de combats récompensés, un seul combat à la fois, pas de rematch en boucle.
 12. Requêtes SQL : uniquement via Prisma (pas de SQL construit à la main avec des entrées utilisateur). CORS strict en production (aujourd'hui `cors()` est ouvert, voir section 9). Les requêtes brutes ne sont permises qu'avec `$queryRaw` en gabarit étiqueté, qui paramètre les valeurs.
 
@@ -105,9 +105,8 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 
 - Chaque étudiant crée sa carte à l'inscription ; elle entre dans le pool en commune après validation admin.
 - Seules les versions communes tombent des boosters. On monte en rareté en fusionnant des doublons de la même carte.
-- Coûts d'évolution dans le code (`evolutionLogic.ts`) : commune→peu commune 5, peu commune→rare 4, rare→épique 3, épique→légendaire 2. (Le Notion indique 10/5/3/2, voir section 9.)
+- Coûts d'évolution dans le code (`evolutionLogic.ts`) : commune→peu commune 5, peu commune→rare 4, rare→épique 3, épique→légendaire 2. Valeurs retenues par l'équipe le 2026-12-21 (le Notion indiquait 10/5/3/2).
 - La carte étudiante n'a **aucun rôle en combat** (collection et profil seulement).
-- Bonus créateur envisagé : 1 exemplaire par jour de sa propre carte, car la tirer est rare avec peu d'étudiants.
 - Statut Diplômé : le joueur garde tout, sa carte sort du pool des boosters et devient « vintage ».
 
 ### Combat V1 (règles figées le 16 novembre 2026)
@@ -162,8 +161,6 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 
 ## 9. Écarts connus entre docs et code (à trancher avec l'équipe)
 
-- **Base de données** : les docs parlent de `pg_dump` (PostgreSQL), le code utilise MySQL 8.4. Choisir et aligner le plan de sauvegarde (`mysqldump`).
-- **Coûts d'évolution** : Notion 10 / 5 / 3 / 2, code 5 / 4 / 3 / 2.
 - **Talents** : existent dans le code, absents des règles figées. À documenter ou retirer.
 - **Force des bots mesurée sur des cartes inventées** : les paliers de bot (800 à 1400) viennent d'un tournoi de simulation utilisant un jeu de cartes fabriqué pour l'occasion, faute de statistiques arrêtées pour les vraies cartes de combat. À refaire en phase 9. L'écart entre les paliers 1200 et 1400 est aujourd'hui trop faible (49 % au lieu de ~76 %).
 - **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
@@ -171,9 +168,9 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Pas de Redis** pour l'instant : l'état des combats et la file de matchmaking sont en mémoire, donc perdus au redémarrage du serveur.
 - **Blocage de joueur** : exigé (section 5, règle 7), absent du code.
 - **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).
-- **Consentement et suppression de compte** : exigés (règle 10), absents du code.
+- **Suppression de compte** : exigée (règle 10), absente du code.
 - **Vérification par e-mail d'école** : exigée (règle 9), absente du code.
-- **Filtre de mots** : appliqué au pseudo à l'inscription et à la carte étudiante, pas à la modification du profil ni au message d'un signalement (règle 6).
+- **Filtre de mots** : appliqué au pseudo à l'inscription et à la carte étudiante, pas à la modification du profil (règle 6). Le message d'un signalement n'est pas filtré, par choix : seuls les admins le lisent.
 - **Tests non lancés** : `boosterLogic.test.ts` et `evolutionLogic.test.ts` manquent dans le script `test`.
 - **`any`** encore présent dans `studentCardValidation.ts` et `tradeLogic.ts`.
 - **Carte « Stack Overflow à la rescousse »** (id 16) : son nom et son image montrent le logo d'un site réel, ce que la section 6 interdit (« aucun logo ou visuel protégé »). À renommer et à redessiner avec un forum générique.
@@ -181,29 +178,17 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **WAMP** est encore décrit dans `server/README.md` ; la voie officielle est Docker.
 - Points de règles encore ouverts : formule de puissance de deck pour le matchmaking (toujours pas tranchée au 2026-12-19 : le matchmaking apparie sur le seul MMR), stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.
 
-## 10. Documentation obligatoire (`docs/`)
+## 10. Suivi du travail
 
-**Toute IA qui modifie le projet documente son travail dans `docs/`, dans la même PR que le code. Pas de documentation = travail non terminé.**
-
-1. **`docs/current.md` : journal de bord, à mettre à jour à CHAQUE intervention.** Ajoute une entrée en haut du fichier (la plus récente d'abord) avec : la date, l'IA ou la personne, ce qui a été fait, pourquoi, les fichiers modifiés, ce qui reste à faire ou à vérifier. Format :
-
-   ```
-   ## 2026-12-05 : titre court (IA ou auteur)
-   - **Fait** : ce qui a été ajouté ou modifié.
-   - **Pourquoi** : la raison du choix, les alternatives écartées.
-   - **Fichiers** : liste des fichiers touchés.
-   - **À suivre** : points ouverts, tests manquants, risques.
-   ```
-
-2. **Documentation par sujet, dans le dossier `docs/documentation/`** : quand tu crées ou changes une fonctionnalité, une règle de jeu, une route, un schéma de base ou un choix d'infra, écris ou mets à jour le document correspondant (ex. `docs/documentation/combat.md`, `boosters.md`, `securite.md`, `infra.md`). Toute documentation rédigée par une IA va dans ce dossier ; suis son `README.md`. Explique ce que fait la fonctionnalité, **pourquoi** elle est faite ainsi, et ce que tu as modifié par rapport à avant.
-
-3. Les décisions (règle de jeu tranchée, choix technique, écart corrigé de la section 9) sont notées dans `docs/current.md` et reportées dans ce fichier si elles changent le contexte général.
-
-4. Ne supprime jamais l'historique de `docs/current.md` : on ajoute, on ne réécrit pas.
-
-5. **Carte du code** : `docs/documentation/architecture.md` n'existe pas encore dans le dépôt. Une fois ajoutée, lis-la après ce fichier et tiens-la à jour.
-
-Si `docs/` n'existe pas encore, crée-le avec `current.md` avant de commencer.
+- **Chaque membre a son propre `docs/CURRENT.local.md`**, ignoré par git : son travail en cours, ses prochaines étapes, ses points ouverts. Le hook `SessionStart` de `.claude/settings.json` le lit au début de chaque session (démarrage, reprise, `/clear`, résumé). L'état commun du projet est la section 7 de ce fichier ; qui fait quoi en ce moment est sur Trello.
+- **À la fin d'une session** : lancer `/handoff`, ou appliquer ces règles à la main :
+  - `docs/CURRENT.local.md` est **réécrit**, pas complété. Il décrit l'état actuel en 60 lignes environ.
+    Un point résolu est supprimé. Il ne contient pas de liste de fichiers modifiés.
+  - `docs/DECISIONS.md` reçoit **une ligne** quand l'équipe tranche une question.
+  - `docs/BACKLOG.md` reçoit les points qui ne seront pas traités dans la phase en cours.
+  - Le détail technique va dans le message de commit, la PR ou `docs/documentation/`.
+- **Avant une PR** : mettre à jour le tableau de la section 7 et la documentation de la feature.
+- `docs/journal/` est une archive : on ne le modifie pas.
 
 ## 11. Skills
 
@@ -214,6 +199,6 @@ Si le dépôt contient des skills (`skill/SKILL-PR.md` pour les commits et les P
 - Avant de coder, lis le code voisin et imite son style (indentation, nommage, structure en couches).
 - Fais le plus petit changement qui répond à la demande. Pas de refactor non demandé.
 - Si une règle de jeu manque ou est ambiguë, **ne l'invente pas** : liste les options et pose la question.
-- Si ta modification change une règle, une route ou l'état d'avancement, mets à jour ce fichier, `docs/current.md` et la documentation du sujet dans la même PR.
+- Si ta modification change une règle, une route ou l'état d'avancement, mets à jour ce fichier (section 7 pour l'état d'avancement) et la documentation du sujet dans la même PR.
 - Les documents de référence (règles de combat V1, plan du système de combat, plan infra Docker, Notion « tcg étudiant ») sont dans le Projet Claude « TCG - Étudiant ». Pour que toute IA les ait aussi, copie-les dans le dossier `docs/documentation/` du dépôt.
 - Ne mets jamais de vraies données d'étudiants dans les seeds, les tests ou la bêta. Comptes de test uniquement.
