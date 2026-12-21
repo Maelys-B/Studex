@@ -2,6 +2,8 @@
 
 Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute, on ne réécrit pas : une décision qui change en remplace une autre par une nouvelle ligne.
 
+- 2026-12-21 · Blocage : il retire l'amitié, supprime les demandes d'ami et annule les échanges en cours entre les deux joueurs. Laisser un lien ouvert avec quelqu'un qu'on bloque contredirait la règle 7.
+- 2026-12-21 · Blocage silencieux et dans les deux sens : la personne bloquée n'est pas prévenue, ni elle ni celle qui bloque ne voit plus l'autre (recherche, demandes, échanges, matchmaking). Seule la personne qui bloque peut lever le blocage. Prévenir ou laisser voir l'autre exposerait la victime.
 - 2026-12-21 · Chaque membre a son propre `docs/CURRENT.local.md` hors git, lu au démarrage par le hook ; plus de `CURRENT.md` commun. Un fichier commun ne parlait que du dernier sujet fusionné et créait des conflits à chaque PR ; l'état commun est la section 7 de `CLAUDE.md`, l'avancement en direct est sur Trello.
 - 2026-12-21 · Pas de case de consentement pour l'affichage de la carte étudiante. Le joueur choisit lui-même son nom, son avatar et son école.
 - 2026-12-21 · Le message d'un signalement n'est pas passé au filtre de mots. Seuls les admins le lisent : une insulte n'y gêne personne.

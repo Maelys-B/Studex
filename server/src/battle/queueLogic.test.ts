@@ -58,3 +58,10 @@ test('propose un bot après le délai, pas avant', () => {
     assert.equal(needsBot(entry(1, 1000, BOT_AFTER_MS - 1), NOW), false)
     assert.equal(needsBot(entry(1, 1000, BOT_AFTER_MS), NOW), true)
 })
+
+test('n’apparie jamais deux joueurs qui se sont bloqués', () => {
+    const blocker = { ...entry(1, 1000), avoid: new Set([2]) }
+    assert.equal(pairIds([blocker, entry(2, 1000)]), null)
+    assert.equal(pairIds([entry(2, 1000), blocker]), null)
+    assert.deepEqual(pairIds([blocker, entry(2, 1000), entry(3, 1100)]), [1, 3])
+})
