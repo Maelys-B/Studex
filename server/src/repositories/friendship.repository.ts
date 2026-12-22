@@ -1,4 +1,4 @@
-import { prisma } from '../lib/prisma.js'
+import { prisma, type Db } from '../lib/prisma.js'
 
 export function pair(a: number, b: number) {
     return { user_low: Math.min(a, b), user_high: Math.max(a, b) }
@@ -40,5 +40,9 @@ export const friendshipRepository = {
 
     deleteFriendship(userId: number, otherId: number) {
         return prisma.friendship.deleteMany({ where: { ...pair(userId, otherId), status: 'accepted' } })
+    },
+
+    deleteAnyBetween(db: Db, userId: number, otherId: number) {
+        return db.friendship.deleteMany({ where: pair(userId, otherId) })
     },
 }

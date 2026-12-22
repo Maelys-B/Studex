@@ -8,7 +8,8 @@ export const MAX_WINDOW = 400
 export type QueueEntry = {
     userId: number,
     mmr: number,
-    joinedAt: number
+    joinedAt: number,
+    avoid?: ReadonlySet<number>
 }
 
 export function mmrWindow(waitedMs: number): number {
@@ -17,6 +18,7 @@ export function mmrWindow(waitedMs: number): number {
 }
 
 function accepts(entry: QueueEntry, other: QueueEntry, now: number): boolean {
+    if (entry.avoid?.has(other.userId) || other.avoid?.has(entry.userId)) return false
     const window = Math.min(mmrWindow(now - entry.joinedAt), mmrWindow(now - other.joinedAt))
     return Math.abs(entry.mmr - other.mmr) <= window
 }

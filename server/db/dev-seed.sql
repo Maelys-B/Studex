@@ -97,6 +97,9 @@ INSERT INTO user_boosters (user_id, stored_booster, last_gained_at) VALUES
     (1004, 5, UNIX_TIMESTAMP() * 1000), (1005, 5, UNIX_TIMESTAMP() * 1000), (1006, 5, UNIX_TIMESTAMP() * 1000)
 ON DUPLICATE KEY UPDATE stored_booster = VALUES(stored_booster), last_gained_at = VALUES(last_gained_at);
 
+-- Blocages : aucun au départ, pour que les amitiés et les échanges ci-dessous restent cohérents
+DELETE FROM blocks WHERE blocker_id BETWEEN 1001 AND 1006 OR blocked_id BETWEEN 1001 AND 1006;
+
 -- Amitiés : user_low / user_high = le plus petit et le plus grand id, pour la contrainte d'unicité de la paire
 DELETE FROM friendships WHERE requester_id BETWEEN 1001 AND 1006 OR addressee_id BETWEEN 1001 AND 1006;
 INSERT INTO friendships (requester_id, addressee_id, status, user_low, user_high) VALUES

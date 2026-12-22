@@ -139,3 +139,17 @@ test('apparie chaque arrivant avec le joueur le plus proche déjà en attente', 
     assert.deepEqual(userIds(1), [1, 4])
     assert.equal(queue.size(), 0)
 })
+
+test('deux joueurs qui se sont bloqués ne sont pas appariés, chacun finit contre un bot', async () => {
+    const { queue, opened } = start()
+    queue.join(1, 1000, human(1), NOW, new Set([2]))
+    queue.join(2, 1000, human(2), NOW)
+
+    assert.equal(opened.length, 0)
+    assert.equal(queue.size(), 2)
+
+    queue.tick(NOW + BOT_AFTER_MS)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(opened.length, 2)
+    assert.equal(opened.every(match => match.second.kind === 'bot' && !match.ranked), true)
+})

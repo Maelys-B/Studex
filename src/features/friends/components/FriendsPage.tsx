@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { answerRequest, fetchFriends, fetchRequests, removeFriend, searchUsers, sendRequest } from '../services/friendsApi'
-import type { Friend, FriendRequest, SearchResult } from '../services/friendsApi'
+import { answerRequest, blockUser, fetchBlocked, fetchFriends, fetchRequests, removeFriend, searchUsers, sendRequest, unblockUser } from '../services/friendsApi'
+import type { BlockedUser, Friend, FriendRequest, SearchResult } from '../services/friendsApi'
+import { RowMenu } from './RowMenu'
 import { ReportModal } from '../../reports/components/ReportModal'
+import { ConfirmModal } from '../../ui/components/ConfirmModal'
 import { PageTitle } from '../../ui/components/PageTitle'
 import { TradesPanel } from '../../trades/components/TradesPanel'
 import { TradeOfferModal } from '../../trades/components/TradeOfferModal'
@@ -15,6 +17,8 @@ function Initial({ username }: { username: string }) {
 export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }) {
     const [friends, setFriends] = useState<Friend[]>([])
     const [requests, setRequests] = useState<FriendRequest[]>([])
+    const [blocked, setBlocked] = useState<BlockedUser[]>([])
+    const [blockTarget, setBlockTarget] = useState<{ id: number, username: string } | null>(null)
     const [query, setQuery] = useState('')
     const [results, setResults] = useState<SearchResult[] | null>(null)
     const [error, setError] = useState<string | null>(null)
@@ -22,21 +26,24 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
     const [tradePartner, setTradePartner] = useState<Friend | null>(null)
     const [tradesVersion, setTradesVersion] = useState(0)
 
-    const reportButton = (id: number, username: string) => (
-        <button type="button" className="holo-btn holo-btn--ghost" onClick={() => setReportTarget({ id, username })}>Signaler</button>
-    )
+    const safetyItems = (id: number, username: string) => [
+        { label: 'Signaler', onSelect: () => setReportTarget({ id, username }) },
+        { label: 'Bloquer', onSelect: () => setBlockTarget({ id, username }), danger: true },
+    ]
 
     const reload = async () => {
-        const [f, r] = await Promise.all([fetchFriends(), fetchRequests()])
+        const [f, r, b] = await Promise.all([fetchFriends(), fetchRequests(), fetchBlocked()])
         setFriends(f)
         setRequests(r)
+        setBlocked(b)
     }
 
     useEffect(() => {
-        Promise.all([fetchFriends(), fetchRequests()])
-            .then(([f, r]) => {
+        Promise.all([fetchFriends(), fetchRequests(), fetchBlocked()])
+            .then(([f, r, b]) => {
                 setFriends(f)
                 setRequests(r)
+                setBlocked(b)
             })
             .catch(err => setError(err.message))
     }, [])
@@ -105,7 +112,7 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
                                         {r.relation === 'sent' && <span className="friend-row__tag">Demande envoyée</span>}
                                         {r.relation === 'received' && <span className="friend-row__tag friend-row__tag--received">T'a envoyé une demande</span>}
                                         {r.relation === 'friends' && <span className="friend-row__tag friend-row__tag--friends">Déjà ami</span>}
-                                        {reportButton(r.id, r.username)}
+                                        <RowMenu label={`Plus d'actions pour ${r.username}`} items={safetyItems(r.id, r.username)} />
                                     </li>
                                 ))}
                             </ul>
@@ -135,7 +142,7 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                                             Refuser
                                         </button>
-                                        {reportButton(r.userId, r.username)}
+                                        <RowMenu label={`Plus d'actions pour ${r.username}`} items={safetyItems(r.userId, r.username)} />
                                     </div>
                                 </li>
                             ))}
@@ -160,8 +167,13 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
                                 <span className="friend-row__name">{f.username}</span>
                                 <div className="friend-row__actions">
                                     <button className="holo-btn holo-btn--accept" onClick={() => setTradePartner(f)}>Échanger</button>
-                                    <button className="holo-btn holo-btn--ghost" onClick={() => run(() => removeFriend(f.id))}>Retirer</button>
-                                    {reportButton(f.id, f.username)}
+                                    <RowMenu
+                                        label={`Plus d'actions pour ${f.username}`}
+                                        items={[
+                                            { label: 'Retirer des amis', onSelect: () => run(() => removeFriend(f.id)) },
+                                            ...safetyItems(f.id, f.username),
+                                        ]}
+                                    />
                                 </div>
                             </li>
                         ))}
@@ -171,6 +183,27 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
 
             <TradesPanel reloadKey={tradesVersion} onAccepted={onBalanceChange} />
 
+            <section className="holo-panel holo-panel--glass friends__blocked">
+                <h2 className="holo-panel__legend">
+                    <svg className="holo-panel__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="m6.5 6.5 11 11" />
+                    </svg>
+                    <span>Joueurs bloqués</span>
+                    <span className="holo-panel__count">{blocked.length}</span>
+                </h2>
+                <ul className="friends__list">
+                    {blocked.length === 0 && <li className="holo-panel__empty">Aucun joueur bloqué.</li>}
+                    {blocked.map(b => (
+                        <li className="friend-row" key={b.id}>
+                            <Initial username={b.username} />
+                            <span className="friend-row__name">{b.username}</span>
+                            <button className="holo-btn holo-btn--ghost" onClick={() => run(() => unblockUser(b.id))}>Débloquer</button>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
             {tradePartner && (
                 <TradeOfferModal
                     partner={tradePartner}
@@ -178,6 +211,24 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
                     onSent={() => {
                         setTradePartner(null)
                         setTradesVersion(version => version + 1)
+                    }}
+                />
+            )}
+
+            {blockTarget && (
+                <ConfirmModal
+                    title={`Bloquer ${blockTarget.username} ?`}
+                    message="Vous ne serez plus amis, vos échanges en cours seront annulés et vous ne pourrez plus vous trouver ni vous affronter en partie classée. Cette personne ne recevra aucune notification. Tu pourras lever le blocage en bas de cette page."
+                    confirmLabel="Bloquer"
+                    danger
+                    onCancel={() => setBlockTarget(null)}
+                    onConfirm={() => {
+                        const target = blockTarget
+                        setBlockTarget(null)
+                        void run(async () => {
+                            await blockUser(target.id)
+                            setTradesVersion(version => version + 1)
+                        })
                     }}
                 />
             )}

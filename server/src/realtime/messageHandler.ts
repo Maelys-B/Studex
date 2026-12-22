@@ -3,6 +3,7 @@ import type { PendingMatches } from '../battle/pendingMatches.js'
 import type { RoomManager } from '../battle/roomManager.js'
 import { BattleError } from '../errors/BattleError.js'
 import { battleService } from '../services/battle.service.js'
+import { blockService } from '../services/block.service.js'
 import type { ClientMessage, ServerMessage } from '../shared/protocol.js'
 
 type Send = (userId: number, message: ServerMessage) => void
@@ -42,9 +43,12 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
         if (busy(userId)) return
 
         try {
-            const { fighter, mmr } = await battleService.loadPlayer(userId)
+            const [{ fighter, mmr }, avoid] = await Promise.all([
+                battleService.loadPlayer(userId),
+                blockService.hiddenIds(userId),
+            ])
             if (busy(userId)) return
-            queue.join(userId, mmr, fighter)
+            queue.join(userId, mmr, fighter, Date.now(), avoid)
         } catch (err) {
             failed(userId, err)
         }

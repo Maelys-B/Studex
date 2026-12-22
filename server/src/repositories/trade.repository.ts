@@ -96,4 +96,17 @@ export const tradeRepository = {
             data: { status: 'cancelled' },
         })
     },
+
+    cancelAllBetween(db: Db, userId: number, otherId: number) {
+        return db.trade.updateMany({
+            where: {
+                status: 'pending',
+                OR: [
+                    { initiator_id: userId, partner_id: otherId },
+                    { initiator_id: otherId, partner_id: userId },
+                ],
+            },
+            data: { status: 'cancelled' },
+        })
+    },
 }

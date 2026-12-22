@@ -24,5 +24,6 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 
 ## Index
 
+- [blocage.md](blocage.md) — bloquer un joueur, effets sur les amis, les échanges, la recherche et le matchmaking.
 - [combat.md](combat.md) — deck de 5 cartes, cartes de départ, règles du combat V1.
 - [matchmaking.md](matchmaking.md) — file d'attente, MMR caché, repli sur un bot.

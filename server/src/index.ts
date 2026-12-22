@@ -7,6 +7,7 @@ import { authRouter } from './routes/auth.routes.js'
 import { collectionRouter } from './routes/collection.routes.js'
 import { adminRouter } from './routes/admin.routes.js'
 import { friendRouter } from './routes/friend.routes.js'
+import { blockRouter } from './routes/block.routes.js'
 import { profileRouter } from './routes/profile.routes.js'
 import { reportRouter } from './routes/report.routes.js'
 import { tradeRouter } from './routes/trade.routes.js'
@@ -38,6 +39,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/collection', collectionRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api/friends', friendRouter)
+app.use('/api/blocks', blockRouter)
 app.use('/api/profile', profileRouter)
 app.use('/api/reports', reportRouter)
 app.use('/api/trades', tradeRouter)

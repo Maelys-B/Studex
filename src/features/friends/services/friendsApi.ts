@@ -39,3 +39,16 @@ export const answerRequest = (id: number, status: 'accepted' | 'rejected' ) =>
 
 export const removeFriend = ( userId: number ) =>
     request<void>(`/api/friends/${userId}`, {method: 'DELETE' })
+
+export type BlockedUser = { id: number, username: string }
+
+export const fetchBlocked = () => request<BlockedUser[]>('/api/blocks')
+
+export const blockUser = (userId: number) =>
+    request<void>('/api/blocks', {
+        method: 'POST',
+        body: JSON.stringify({ userId })
+    })
+
+export const unblockUser = (userId: number) =>
+    request<void>(`/api/blocks/${userId}`, { method: 'DELETE' })

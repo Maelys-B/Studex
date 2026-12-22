@@ -2,6 +2,7 @@ import { HttpError } from '../errors/HttpError.js'
 import { isUniqueViolation } from '../lib/prisma.js'
 import { friendshipRepository } from '../repositories/friendship.repository.js'
 import { userRepository } from '../repositories/user.repository.js'
+import { blockService } from './block.service.js'
 
 type Relation = 'none' | 'sent' | 'received' | 'friends'
 
@@ -9,7 +10,8 @@ const SEARCH_LIMIT = 10
 
 export const friendService = {
     async search(userId: number, query: string) {
-        const users = await userRepository.searchByUsernamePrefix(query, userId, SEARCH_LIMIT)
+        const hidden = await blockService.hiddenIds(userId)
+        const users = await userRepository.searchByUsernamePrefix(query, [userId, ...hidden], SEARCH_LIMIT)
         const links = await friendshipRepository.findBetween(userId, users.map(u => u.id))
 
         return users.map(user => {
@@ -24,6 +26,7 @@ export const friendService = {
     async sendRequest(userId: number, targetId: number) {
         if (targetId === userId) throw new HttpError(400, 'Tu ne peux pas t\'ajouter toi-même')
         if (!(await userRepository.findUsername(targetId))) throw new HttpError(404, 'Joueur introuvable')
+        if ((await blockService.hiddenIds(userId)).has(targetId)) throw new HttpError(404, 'Joueur introuvable')
 
         try {
             await friendshipRepository.createRequest(userId, targetId)

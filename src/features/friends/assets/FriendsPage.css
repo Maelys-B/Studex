@@ -150,3 +150,7 @@
     background: var(--cream);
     color: var(--ink-deep);
 }
+
+.friends__blocked {
+    margin-top: 44px;
+}
