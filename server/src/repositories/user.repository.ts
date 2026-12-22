@@ -15,6 +15,14 @@ export const userRepository = {
         return prisma.user.findUnique({ where: { email } })
     },
 
+    findVerificationStatus(email: string) {
+        return prisma.user.findUnique({ where: { email }, select: { id: true, username: true, email_verified: true } })
+    },
+
+    markEmailVerified(db: Db, id: number) {
+        return db.user.update({ where: { id }, data: { email_verified: true }, select: publicFields })
+    },
+
     findUsername(id: number) {
         return prisma.user.findUnique({ where: { id }, select: { id: true, username: true } })
     },

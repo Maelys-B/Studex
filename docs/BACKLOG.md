@@ -21,7 +21,6 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Anthonin** · Le champ `decks.name` ne sert à rien tant qu'il n'y a qu'un deck par joueur.
 
 ## Sécurité et RGPD
-- **Maëlys** (en cours) · Blocage de joueur absent du code (règle 7, Trello #42).
 - **Maëlys** (en cours) · Vérification par e-mail d'école absente (règle 9, Trello #46).
 - **Maëlys** · Masquage des contenus très signalés et pondération selon l'ancienneté du compte (règle 7, Trello #42) ; écran de modération des signalements absent.
 - **Anthonin** · CORS ouvert (`cors()` dans `server/src/index.ts`) : à restreindre avant toute ouverture publique (Trello #53).
