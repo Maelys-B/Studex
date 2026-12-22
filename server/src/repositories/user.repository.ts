@@ -35,9 +35,9 @@ export const userRepository = {
         })
     },
 
-    searchByUsernamePrefix(prefix: string, exceptUserId: number, limit: number) {
+    searchByUsernamePrefix(prefix: string, exceptUserIds: number[], limit: number) {
         return prisma.user.findMany({
-            where: { username: { startsWith: prefix.replace(/[\\%_]/g, '\\$&') }, id: { not: exceptUserId } },
+            where: { username: { startsWith: prefix.replace(/[\\%_]/g, '\\$&') }, id: { notIn: exceptUserIds } },
             select: { id: true, username: true },
             orderBy: { username: 'asc' },
             take: limit,

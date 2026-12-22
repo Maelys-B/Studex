@@ -35,6 +35,7 @@ une fois par seconde.
 2. **Repli sur un bot.** Tout joueur qui attend depuis **25 s** sort de la file et part contre le
    bot du palier le plus proche de son MMR (`botForMmr`). Ce combat n'est pas classé.
 
+Deux joueurs qui se sont bloqués ne sont jamais appariés (champ `avoid` de l'entrée, voir `blocage.md`).
 Deux joueurs s'acceptent si l'écart de MMR tient dans la fenêtre des **deux** joueurs. La fenêtre
 s'ouvre avec l'attente :
 

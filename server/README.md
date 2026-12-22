@@ -93,6 +93,9 @@ Le serveur tourne sur http://localhost:3000 et redémarre tout seul à chaque mo
 | GET | `/api/friends/requests` | 🔒 🃏 | demandes reçues |
 | PATCH | `/api/friends/requests/:id` | 🔒 🃏 | accepter ou refuser une demande |
 | DELETE | `/api/friends/:userId` | 🔒 🃏 | retirer un ami |
+| GET | `/api/blocks` | 🔒 | joueurs que l'on bloque |
+| POST | `/api/blocks` | 🔒 | bloquer un joueur (retire l'ami, annule les échanges en cours) |
+| DELETE | `/api/blocks/:userId` | 🔒 | lever un blocage |
 | POST | `/api/reports` | 🔒 | signaler une carte ou un joueur (e-mail envoyé aux admins) |
 | GET | `/api/admin/cards/pending` | 🔒 👑 | cartes en attente de validation |
 | PATCH | `/api/admin/cards/:id` | 🔒 👑 | valider ou refuser une carte |
