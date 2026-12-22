@@ -12,7 +12,7 @@ export const blockController = {
         if (!Number.isInteger(targetId)) throw new HttpError(400, 'Joueur invalide')
 
         await blockService.block(res.locals.userId, targetId)
-        res.status(201).end()
+        res.status(204).end()
     },
 
     async unblock(req: Request, res: Response) {

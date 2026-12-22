@@ -2,7 +2,7 @@
 
 ## Ce que ça fait
 
-Un joueur peut en bloquer un autre via l'API (`/api/blocks`). L'interface n'est pas encore faite.
+Un joueur peut en bloquer un autre depuis la page Amis, par le menu « ⋯ » de chaque ligne (résultats de recherche, demandes reçues, liste d'amis). Une confirmation (`ConfirmModal`) rappelle les effets. Les joueurs bloqués sont listés en bas de la page Amis, avec un bouton « Débloquer ».
 
 Bloquer, dans une seule transaction :
 
@@ -35,14 +35,15 @@ La personne bloquée n'est pas prévenue. Seule la personne qui bloque peut leve
 - `server/src/services/friend.service.ts` : recherche filtrée, demande refusée.
 - `server/src/battle/queueLogic.ts` (champ `avoid`), `matchQueue.ts`, `realtime/messageHandler.ts` : exclusion au matchmaking.
 - `server/db/dev-seed.sql` : efface les blocages des comptes de test à chaque démarrage.
+- `src/features/friends/` : `RowMenu` (menu « ⋯ » qui regroupe Retirer, Signaler et Bloquer), appels `fetchBlocked`, `blockUser`, `unblockUser`, section « Joueurs bloqués ».
 
 ## Ce qui a changé
 
 - 2026-12-22 : première version côté serveur (table, routes, effets sur amis, échanges, recherche, matchmaking).
+- 2026-12-22 : interface dans la page Amis. Les actions secondaires (Retirer, Signaler, Bloquer) passent dans un menu « ⋯ » pour alléger les lignes ; seule l'action principale reste visible.
 
 ## Points ouverts
 
-- **Interface** : pas encore de bouton « Bloquer » ni de liste des joueurs bloqués dans le front.
 - **Bloquer depuis l'écran de résultat d'un combat** : pas encore de bouton. L'adversaire d'une partie classée peut être un inconnu, c'est l'endroit où le bouton manque le plus.
 - **Combat entre amis par invitation** (à faire) : devra vérifier le blocage, même si l'amitié supprimée suffit aujourd'hui.
 - **Blocage pendant l'attente en file** : la liste `avoid` est lue à l'entrée dans la file. Un blocage fait pendant l'attente (25 s au plus) ne compte qu'au passage suivant.

@@ -139,7 +139,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Évolution des cartes étudiantes + notifications | Fait |
 | Amis (recherche, demandes) | Fait |
 | Échanges | Fait (routes et front présents) |
-| Blocage d'un joueur | Serveur fait (routes `/api/blocks`, effets sur amis, échanges, recherche, matchmaking) ; interface à faire |
+| Blocage d'un joueur | Fait (page Amis, effets sur amis, échanges, recherche, matchmaking ; pas encore depuis l'écran de combat) |
 | Signalement + e-mail aux admins | Fait (sans masquage ni écran de modération des signalements) |
 | Moteur de combat pur + tests | Fait |
 | Serveur temps réel (WebSocket, salles, timer, forfait, reconnexion) | Fait |
@@ -167,7 +167,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
 - **CORS ouvert** (`cors()`) et pas de limitation de débit : à corriger avant toute ouverture publique. Vaut aussi pour les messages WebSocket, dont `JOIN_QUEUE` / `LEAVE_QUEUE`.
 - **Pas de Redis** pour l'instant : l'état des combats et la file de matchmaking sont en mémoire, donc perdus au redémarrage du serveur.
-- **Blocage de joueur** : fait côté serveur, sans interface pour l'instant ; il faudra un bouton partout où un joueur en voit un autre (règle 7), y compris l'écran de résultat d'un combat. Voir `docs/documentation/blocage.md`.
+- **Blocage de joueur** : fait depuis la page Amis, pas encore depuis l'écran de résultat d'un combat (règle 7 : partout où un joueur en voit un autre). Voir `docs/documentation/blocage.md`. Voir `docs/documentation/blocage.md`.
 - **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).
 - **Suppression de compte** : exigée (règle 10), absente du code.
 - **Vérification par e-mail d'école** : exigée (règle 9), absente du code.
