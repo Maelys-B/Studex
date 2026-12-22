@@ -81,8 +81,8 @@ export const userRepository = {
         return user !== null
     },
 
-    create(data: { email: string, password: string, username: string }) {
-        return prisma.user.create({ data, select: publicFields })
+    create(db: Db, data: { email: string, password: string, username: string }) {
+        return db.user.create({ data, select: publicFields })
     },
 
     updateProfile(id: number, data: { email: string, username: string }) {
