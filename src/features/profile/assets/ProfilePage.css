@@ -58,6 +58,11 @@
     height: 48px;
 }
 
+.profile-form__field .holo-input:read-only {
+    opacity: 0.7;
+    cursor: default;
+}
+
 .profile-form__error {
     margin: 0;
     padding: 6px 14px;

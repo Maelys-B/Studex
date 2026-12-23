@@ -15,6 +15,14 @@ export const userRepository = {
         return prisma.user.findUnique({ where: { email } })
     },
 
+    findVerificationStatus(email: string) {
+        return prisma.user.findUnique({ where: { email }, select: { id: true, username: true, email_verified: true } })
+    },
+
+    markEmailVerified(db: Db, id: number) {
+        return db.user.update({ where: { id }, data: { email_verified: true }, select: publicFields })
+    },
+
     findUsername(id: number) {
         return prisma.user.findUnique({ where: { id }, select: { id: true, username: true } })
     },
@@ -73,12 +81,12 @@ export const userRepository = {
         return user !== null
     },
 
-    create(data: { email: string, password: string, username: string }) {
-        return prisma.user.create({ data, select: publicFields })
+    create(db: Db, data: { email: string, password: string, username: string }) {
+        return db.user.create({ data, select: publicFields })
     },
 
-    updateProfile(id: number, data: { email: string, username: string }) {
-        return prisma.user.update({ where: { id }, data, select: publicFields })
+    updateUsername(id: number, username: string) {
+        return prisma.user.update({ where: { id }, data: { username }, select: publicFields })
     },
 
     updatePassword(id: number, password: string) {

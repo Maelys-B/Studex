@@ -164,3 +164,26 @@
         animation: none;
     }
 }
+
+.auth-form__info {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(253, 244, 238, 0.35);
+    border-radius: 12px;
+    background: rgba(14, 23, 48, 0.55);
+    color: var(--cream);
+    line-height: 1.45;
+}
+
+.auth-form__hint {
+    margin: 0;
+    color: var(--cream);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    opacity: 0.85;
+}
+
+.auth-form__switch:disabled {
+    opacity: 0.6;
+    cursor: default;
+}

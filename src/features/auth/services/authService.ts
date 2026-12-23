@@ -1,8 +1,17 @@
-import type {User, RegisterData, LoginData} from "../types.ts"
+import type {User, RegisterData, LoginData, RegisterResult} from "../types.ts"
 
-const API_URL = 'http://localhost:3000/api'
+const API_URL = '/api'
 
-async function authenticate(route: string, data: LoginData | RegisterData): Promise<User> {
+export class AuthError extends Error {
+    code?: string
+
+    constructor(message: string, code?: string) {
+        super(message)
+        this.code = code
+    }
+}
+
+async function postAuth(route: string, data: object): Promise<Record<string, unknown>> {
     let response: Response
     try {
         response = await fetch(`${API_URL}/auth/${route}`, {
@@ -11,25 +20,39 @@ async function authenticate(route: string, data: LoginData | RegisterData): Prom
             body: JSON.stringify(data),
         })
     } catch {
-        throw new Error('Erreur de connexion au serveur')
+        throw new AuthError('Erreur de connexion au serveur')
     }
 
     const json = await response.json()
 
     if (!response.ok) {
-        throw new Error(json.error)
+        throw new AuthError(json.error, json.code)
     }
 
-    localStorage.setItem('token', json.token)
-    return json.user
+    return json
 }
 
-export function register(data: RegisterData): Promise<User> {
-    return authenticate('register', data)
+function saveSession(json: Record<string, unknown>): User {
+    localStorage.setItem('token', String(json.token))
+    return json.user as User
 }
 
-export function login(data: LoginData): Promise<User> {
-    return authenticate('login', data)
+export async function register(data: RegisterData): Promise<RegisterResult> {
+    const json = await postAuth('register', data)
+    return { email: String(json.email), school: String(json.school) }
+}
+
+export async function login(data: LoginData): Promise<User> {
+    return saveSession(await postAuth('login', data))
+}
+
+export async function verifyEmail(token: string): Promise<User> {
+    return saveSession(await postAuth('verify-email', { token }))
+}
+
+export async function resendVerification(email: string): Promise<string> {
+    const json = await postAuth('resend-verification', { email })
+    return String(json.message)
 }
 
 export async function getProfile(): Promise<User> {

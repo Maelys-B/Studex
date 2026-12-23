@@ -1,20 +1,10 @@
 import bcrypt from 'bcryptjs'
 import { HttpError } from '../errors/HttpError.js'
-import { isUniqueViolation } from '../lib/prisma.js'
 import { userRepository } from '../repositories/user.repository.js'
 
 export const profileService = {
-    async update(userId: number, email: string, username: string) {
-        if (await userRepository.isEmailTaken(email, userId)) {
-            throw new HttpError(409, 'Email déjà existant')
-        }
-
-        try {
-            return await userRepository.updateProfile(userId, { email, username })
-        } catch (err) {
-            if (isUniqueViolation(err)) throw new HttpError(409, 'Email déjà existant')
-            throw err
-        }
+    updateUsername(userId: number, username: string) {
+        return userRepository.updateUsername(userId, username)
     },
 
     async changePassword(userId: number, oldPassword: string, newPassword: string) {

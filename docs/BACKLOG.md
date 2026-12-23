@@ -21,8 +21,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Anthonin** · Le champ `decks.name` ne sert à rien tant qu'il n'y a qu'un deck par joueur.
 
 ## Sécurité et RGPD
-- **Maëlys** (en cours) · Blocage de joueur absent du code (règle 7, Trello #42).
-- **Maëlys** (en cours) · Vérification par e-mail d'école absente (règle 9, Trello #46).
+- **Maëlys** · Secours de la vérification étudiant : carte étudiante vérifiée à la main, image supprimée dès la validation (règle 9, Trello #46).
 - **Maëlys** · Masquage des contenus très signalés et pondération selon l'ancienneté du compte (règle 7, Trello #42) ; écran de modération des signalements absent.
 - **Anthonin** · CORS ouvert (`cors()` dans `server/src/index.ts`) : à restreindre avant toute ouverture publique (Trello #53).
 - **Anthonin** · Suppression de compte absente, et impossible en base : `cards.created_by` est en `ON DELETE NO ACTION` (règle 10, Trello #45).
@@ -46,6 +45,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Anthonin** · ❓ Sort d'un combat en cours quand le serveur redémarre (état en mémoire perdu) : à trancher avant la bêta (Trello #53).
 - **Anthonin** · Infra 2 : compose de prod, Cloudflare Tunnel + HTTPS, sauvegardes quotidiennes `mysqldump` avec test de restauration, surveillance, procédure de déploiement (Trello #51, #52, #53).
 - **Anthonin** · Infra 3 : VPS en Europe, CI/CD GitHub Actions, staging, test de charge WebSocket (Trello #54, #55, #56).
+- *À attribuer* · `server/db/school-domains.sql` ne suit pas swot tout seul : GitHub Action mensuelle qui relance `npm run db:import-swot` et ouvre une PR à relire (écoles ajoutées ou bloquées). En attendant, relancer l'import à la main avant la bêta.
 
 ## V2 (à faire plus tard)
 - **Maëlys** (en cours) · Mot de passe oublié et bouton pour afficher le mot de passe (Trello #46).

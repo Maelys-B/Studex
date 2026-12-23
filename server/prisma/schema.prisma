@@ -17,6 +17,8 @@ model User {
   coins          Int       @default(0)
   mmr            Int       @default(1000)
   ranked_battles Int       @default(0)
+  // Vrai une fois le lien du mail d'école cliqué : avant, pas de connexion (CLAUDE.md, règle 9).
+  email_verified Boolean   @default(false)
 
   card                   Card?
   collection             UserCard[]
@@ -34,6 +36,7 @@ model User {
   battlesAsPlayerA       Battle[]     @relation("BattlePlayerA")
   battlesAsPlayerB       Battle[]     @relation("BattlePlayerB")
   deck                   Deck?
+  emailVerification      EmailVerification?
   blocksMade             Block[]      @relation("BlockBlocker")
   blocksReceived         Block[]      @relation("BlockBlocked")
 
@@ -162,6 +165,32 @@ model Block {
   @@unique([blocker_id, blocked_id], map: "uniq_block_pair")
   @@index([blocked_id], map: "blocked_id")
   @@map("blocks")
+}
+
+// Lien de confirmation de l'adresse d'école : un seul en cours par compte.
+// Le jeton n'est jamais stocké en clair, seulement son empreinte SHA-256.
+model EmailVerification {
+  user_id    Int      @id
+  token_hash String   @unique(map: "uniq_token_hash") @db.Char(64)
+  expires_at DateTime @db.Timestamp(0)
+  sent_at    DateTime @default(now()) @db.Timestamp(0)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "email_verifications_user_fk")
+
+  @@map("email_verifications")
+}
+
+// Domaines d'adresses reconnus comme des écoles. Un sous-domaine est accepté
+// (etu.univ-exemple.fr passe si univ-exemple.fr est dans la table).
+// blocked : domaine connu mais refusé (adresses d'anciens élèves, de personnel, académies).
+// Un domaine bloqué refuse aussi tous ses sous-domaines.
+model SchoolDomain {
+  id          Int     @id @default(autoincrement())
+  domain      String  @unique(map: "uniq_school_domain") @db.VarChar(255)
+  school_name String  @db.VarChar(150)
+  blocked     Boolean @default(false)
+
+  @@map("school_domains")
 }
 
 model Report {

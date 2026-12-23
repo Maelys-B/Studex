@@ -1,5 +1,6 @@
 import {useState} from 'react'
-import {login} from '../services/authService'
+import {AuthError, login} from '../services/authService'
+import {ResendVerificationButton} from './ResendVerificationButton'
 
 type LoginFormProps = {
     onLogin: () => void,
@@ -10,10 +11,12 @@ export function LoginForm({onLogin, onGoToRegister }: LoginFormProps) {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
+    const [notVerified, setNotVerified] = useState(false)
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setError('')
+        setNotVerified(false)
 
         try {
             await login({email, password})
@@ -22,6 +25,7 @@ export function LoginForm({onLogin, onGoToRegister }: LoginFormProps) {
             if (err instanceof Error) {
                 setError(err.message)
             }
+            setNotVerified(err instanceof AuthError && err.code === 'EMAIL_NOT_VERIFIED')
         }
     }
 
@@ -59,6 +63,7 @@ export function LoginForm({onLogin, onGoToRegister }: LoginFormProps) {
             </div>
 
             {error && <p className="auth-form__error" role="alert">{error}</p>}
+            {notVerified && <ResendVerificationButton email={email} />}
 
             <button className="holo-btn auth-form__submit" type="submit">Envoyer</button>
             <button className="auth-form__switch" type="button" onClick={onGoToRegister}>Pas encore de compte ? S'inscrire</button>

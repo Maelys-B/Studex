@@ -3,6 +3,7 @@ import { HttpError } from '../errors/HttpError.js'
 import { authService } from '../services/auth.service.js'
 import { normalizeEmail, PASSWORD_REGEX, PASSWORD_RULES_MESSAGE } from '../services/authValidation.js'
 import { containsForbiddenWord } from '../services/wordFilter.js'
+import { emailDomain } from '../services/emailVerificationLogic.js'
 
 export const authController = {
     async register(req: Request, res: Response) {
@@ -14,12 +15,33 @@ export const authController = {
 
         const email = normalizeEmail(rawEmail)
         const username = rawUsername.trim()
+        const domain = emailDomain(email)
 
+        if (!domain) throw new HttpError(400, 'Adresse e-mail invalide')
         if (!username) throw new HttpError(400, 'Pseudo requis')
         if (containsForbiddenWord(username)) throw new HttpError(400, 'Ce pseudo contient un mot interdit')
         if (!PASSWORD_REGEX.test(password)) throw new HttpError(400, PASSWORD_RULES_MESSAGE)
 
-        res.status(201).json(await authService.register(email, password, username))
+        res.status(201).json(await authService.register(email, domain, password, username))
+    },
+
+    async verifyEmail(req: Request, res: Response) {
+        const { token } = req.body ?? {}
+
+        if (typeof token !== 'string' || !token) throw new HttpError(400, 'Lien de confirmation manquant')
+
+        res.json(await authService.verifyEmail(token))
+    },
+
+    async resendVerification(req: Request, res: Response) {
+        const { email: rawEmail } = req.body ?? {}
+
+        if (typeof rawEmail !== 'string' || !rawEmail.trim()) throw new HttpError(400, 'Email requis')
+
+        await authService.resendVerification(normalizeEmail(rawEmail))
+        res.json({
+            message: 'Nouveau lien demandé. Attends une minute entre deux envois.',
+        })
     },
 
     async login(req: Request, res: Response) {
