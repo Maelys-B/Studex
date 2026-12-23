@@ -15,6 +15,7 @@ import { notificationRouter } from './routes/notification.routes.js'
 import { deckRouter } from './routes/deck.routes.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { readToken } from './lib/token.js'
+import { redis } from './lib/redis.js'
 import { Connections } from './realtime/connection.js'
 import { startSocketServer } from './realtime/socketServer.js'
 import { RoomManager } from './battle/roomManager.js'
@@ -49,6 +50,8 @@ app.use('/api/deck', deckRouter)
 app.use(errorHandler)
 
 const port = Number(process.env.PORT) || 3000
+
+await redis.connect()
 
 const server = app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`)
