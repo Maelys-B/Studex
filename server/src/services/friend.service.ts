@@ -2,6 +2,8 @@ import { HttpError } from '../errors/HttpError.js'
 import { isUniqueViolation } from '../lib/prisma.js'
 import { friendshipRepository } from '../repositories/friendship.repository.js'
 import { userRepository } from '../repositories/user.repository.js'
+import { presenceRepository } from '../repositories/presence.repository.js'
+import { withPresence } from './presenceLogic.js'
 import { blockService } from './block.service.js'
 
 type Relation = 'none' | 'sent' | 'received' | 'friends'
@@ -43,8 +45,11 @@ export const friendService = {
         return requests.map(r => ({ id: r.id, userId: r.requester.id, username: r.requester.username }))
     },
 
-    listFriends(userId: number) {
-        return userRepository.findFriends(userId)
+    async listFriends(userId: number) {
+        const friends = await userRepository.findFriends(userId)
+        if (friends.length === 0) return []
+        const online = await presenceRepository.areOnline(friends.map(friend => friend.id))
+        return withPresence(friends, online)
     },
 
     async answerRequest(userId: number, requestId: number, status: 'accepted' | 'rejected') {

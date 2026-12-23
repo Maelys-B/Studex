@@ -15,13 +15,17 @@ import { notificationRouter } from './routes/notification.routes.js'
 import { deckRouter } from './routes/deck.routes.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { readToken } from './lib/token.js'
+import { redis } from './lib/redis.js'
 import { Connections } from './realtime/connection.js'
 import { startSocketServer } from './realtime/socketServer.js'
 import { RoomManager } from './battle/roomManager.js'
+import { DEFAULT_TIMINGS } from './battle/room.js'
 import { MatchQueue } from './battle/matchQueue.js'
 import { PendingMatches } from './battle/pendingMatches.js'
+import { QUEUE_STATUS_MS, sendQueueStatus } from './battle/queueStatus.js'
 import { createMessageHandler } from './realtime/messageHandler.js'
 import { battleService } from './services/battle.service.js'
+import { presenceService } from './services/presence.service.js'
 import type { ServerMessage } from './shared/protocol.js'
 
 const app = express()
@@ -50,6 +54,10 @@ app.use(errorHandler)
 
 const port = Number(process.env.PORT) || 3000
 
+await redis.connect()
+await battleService.closeInterruptedBattles()
+await presenceService.reset()
+
 const server = app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`)
 })
@@ -58,7 +66,11 @@ const connections = new Connections()
 const send = (userId: number, message: ServerMessage) => connections.send(userId, message)
 
 const rooms = new RoomManager(send, record => {
-    battleService.saveBattle(record).catch(err => console.error('Combat non sauvegardé', err))
+    battleService.saveBattle(record)
+        .then(() => battleService.untrackBattle(record.id))
+        .catch(err => console.error('Combat non sauvegardé', err))
+}, DEFAULT_TIMINGS, entry => {
+    battleService.trackBattle(entry).catch(err => console.error('Combat non suivi dans Redis', err))
 })
 
 const pending = new PendingMatches({ createRoom: rooms.createRoom, send })
@@ -69,15 +81,20 @@ const queue = new MatchQueue({
     send
 })
 queue.start()
+setInterval(() => sendQueueStatus(queue, send), QUEUE_STATUS_MS).unref()
 
 startSocketServer(server, connections, {
     readToken,
-    onConnect: userId => rooms.connect(userId),
+    onConnect: userId => {
+        rooms.connect(userId)
+        presenceService.setOnline(userId).catch(err => console.error('Présence non enregistrée', err))
+    },
     onMessage: createMessageHandler(rooms, queue, pending, send),
     onDisconnect: userId => {
         queue.leave(userId)
         pending.cancel(userId)
         rooms.disconnect(userId)
+        presenceService.setOffline(userId).catch(err => console.error('Présence non retirée', err))
     }
 })
 

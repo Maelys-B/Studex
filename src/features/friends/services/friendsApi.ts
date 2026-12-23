@@ -1,7 +1,7 @@
 export type Relation = 'none' | 'sent' | 'received' | 'friends'
 
 export type SearchResult = { id: number, username: string, relation: Relation }
-export type Friend = { id: number, username: string }
+export type Friend = { id: number, username: string, online: boolean }
 export type FriendRequest = { id: number, userId: number, username: string }
 
 const authHeaders = () => ({

@@ -3,6 +3,7 @@ import type { ErrorCode, ServerMessage } from '../shared/protocol.js'
 import type { Action, PlayerIndex } from '../shared/type.js'
 import { DEFAULT_TIMINGS, Room, type BattleRecord, type CreateRoom, type Timings } from './room.js'
 import { BattleError } from '../errors/BattleError.js'
+import { toActiveBattle, type ActiveBattle } from '../services/interruptedBattleLogic.js'
 
 
 const MAX_SEED = 2 ** 31
@@ -21,11 +22,13 @@ export class RoomManager {
     private send: (userId: number, message: ServerMessage) => void
     private timings: Timings
     private onFinish: (record: BattleRecord) => void
+    private onStart: (entry: ActiveBattle) => void
 
-    constructor(send: (userId: number, message: ServerMessage) => void, onFinish: (record: BattleRecord) => void,timings = DEFAULT_TIMINGS) {
+    constructor(send: (userId: number, message: ServerMessage) => void, onFinish: (record: BattleRecord) => void,timings = DEFAULT_TIMINGS, onStart: (entry: ActiveBattle) => void = () => {}) {
         this.send = send
         this.onFinish = onFinish
         this.timings = timings
+        this.onStart = onStart
     }
 
     createRoom: CreateRoom = (playerA, playerB, ranked = false) => {
@@ -36,10 +39,12 @@ export class RoomManager {
         if (playerA.setup.userId === playerB.setup.userId) throw new Error('Un joueur ne peut pas se combattre')
 
         const battleId = randomUUID()
+        const seed = randomInt(MAX_SEED)
+        const isRanked = ranked && humans.length === 2
         const room = new Room(players, {
             id: battleId,
-            ranked: ranked && humans.length === 2,
-            seed: randomInt(MAX_SEED),
+            ranked: isRanked,
+            seed,
             timings: this.timings,
             send: this.send,
             onEnd: record => {
@@ -54,6 +59,7 @@ export class RoomManager {
                 this.seats.set(participant.setup.userId, { battleId, room, player: index as PlayerIndex })
             }
         })
+        this.onStart(toActiveBattle(battleId, players, isRanked, seed, new Date()))
         room.start()
         return battleId
     }

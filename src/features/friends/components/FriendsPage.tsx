@@ -165,6 +165,7 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
                             <li className="friend-row" key={f.id}>
                                 <Initial username={f.username} />
                                 <span className="friend-row__name">{f.username}</span>
+                                {f.online && <span className="friend-row__online">En ligne</span>}
                                 <div className="friend-row__actions">
                                     <button className="holo-btn holo-btn--accept" onClick={() => setTradePartner(f)}>Échanger</button>
                                     <RowMenu

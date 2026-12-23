@@ -17,9 +17,10 @@ Fonctionnalités visées : ouverture de boosters, création de sa carte, collect
 | Front (racine) | React 19, TypeScript, Vite, React Router 7, CSS par feature |
 | Back (`server/`) | Node 22, Express 5, TypeScript, Prisma 7 (adaptateur MariaDB), MySQL 8.4 |
 | Temps réel | WebSocket avec `ws`, même port que l'API (3000), proxy Vite `/ws` |
+| État partagé | Redis 8 avec le client `redis` (combats en cours, présence) |
 | Auth | JWT (`jsonwebtoken`), mots de passe `bcryptjs` |
 | Mails | `nodemailer`, Mailpit en local (http://localhost:8025) |
-| Dev | Docker Compose : `db`, `server`, `web`, `mailpit` |
+| Dev | Docker Compose : `db`, `server`, `web`, `mailpit`, `redis` |
 
 Commandes :
 
@@ -138,17 +139,17 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Boosters (stock dans le temps, ouverture) | Fait |
 | Collection, revente contre coins | Fait |
 | Évolution des cartes étudiantes + notifications | Fait |
-| Amis (recherche, demandes) | Fait |
+| Amis (recherche, demandes) | Fait (présence « En ligne » visible des amis acceptés, au chargement de la page) |
 | Échanges | Fait (routes et front présents) |
 | Blocage d'un joueur | Fait (page Amis, effets sur amis, échanges, recherche, matchmaking ; pas encore depuis l'écran de combat) |
 | Signalement + e-mail aux admins | Fait (sans masquage ni écran de modération des signalements) |
 | Moteur de combat pur + tests | Fait |
-| Serveur temps réel (WebSocket, salles, timer, forfait, reconnexion) | Fait |
+| Serveur temps réel (WebSocket, salles, timer, forfait, reconnexion) | Fait (combat coupé par un redémarrage du serveur enregistré en nul, `normal_finish = false`) |
 | Écran de combat + choix des cartes de départ | Fait (contre un bot ou un joueur) |
 | Bots multi-niveaux | Fait (4 paliers 800/1000/1200/1400, étiquette « Bot », niveau choisi par le joueur) |
 | Sauvegarde des combats (résultat, graine, journal) | Fait (`battles`) |
 | Constitution du deck (5 cartes) | Fait (page `/deck`, `GET` et `PUT /api/deck`, deck revalidé à chaque combat) |
-| Matchmaking joueur contre joueur et MMR | Fait (recherche non bloquante, appariement sur le MMR, mise en place de 30 s, repli sur un bot après 25 s) |
+| Matchmaking joueur contre joueur et MMR | Fait (recherche non bloquante, appariement sur le MMR, mise en place de 30 s, repli sur un bot après 25 s, nombre de joueurs en recherche affiché) |
 | Combat entre amis par invitation | À faire |
 | Récompenses de combat + plafond quotidien, anti-abus | À faire (phase 8) |
 | Simulations bot contre bot, équilibrage | À faire (phase 9) |
@@ -157,7 +158,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 
 ## 8. Plan d'infrastructure
 
-- **Infra 1 (dev temps réel)** : Docker avec base, API+WebSocket, front, Mailpit sont en place. Restent : Redis (file d'attente, présence), proxy Caddy, validation des variables d'environnement au démarrage.
+- **Infra 1 (dev temps réel)** : Docker avec base, API+WebSocket, front, Mailpit et Redis (combats en cours, présence) sont en place. Restent : proxy Caddy, validation des variables d'environnement au démarrage.
 - **Infra 2 (production maison pour la bêta)** : compose de prod (images multi-étapes, utilisateur non-root, base non exposée), Cloudflare Tunnel + HTTPS, sauvegardes quotidiennes avec test de restauration, logs sans donnée personnelle, surveillance, en-têtes de sécurité, limitation de débit.
 - **Infra 3 (avant l'ouverture publique)** : VPS en Europe, CI/CD GitHub Actions, staging, test de charge WebSocket, RGPD hébergement, plan de reprise.
 
@@ -167,7 +168,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Force des bots mesurée sur des cartes inventées** : les paliers de bot (800 à 1400) viennent d'un tournoi de simulation utilisant un jeu de cartes fabriqué pour l'occasion, faute de statistiques arrêtées pour les vraies cartes de combat. À refaire en phase 9. L'écart entre les paliers 1200 et 1400 est aujourd'hui trop faible (49 % au lieu de ~76 %).
 - **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
 - **CORS ouvert** (`cors()`) et pas de limitation de débit : à corriger avant toute ouverture publique. Vaut aussi pour les messages WebSocket, dont `JOIN_QUEUE` / `LEAVE_QUEUE`.
-- **Pas de Redis** pour l'instant : l'état des combats et la file de matchmaking sont en mémoire, donc perdus au redémarrage du serveur.
+- **Un seul serveur** : la file de matchmaking et les salles de combat sont en mémoire ; Redis garde seulement la liste des combats en cours (enregistrés en nul au redémarrage) et la présence, deux clés vidées au démarrage. Plusieurs serveurs demanderont la file dans Redis avec un verrou (infra 3). Voir `docs/documentation/redis.md`.
 - **Blocage de joueur** : fait depuis la page Amis, pas encore depuis l'écran de résultat d'un combat (règle 7 : partout où un joueur en voit un autre). Voir `docs/documentation/blocage.md`. Voir `docs/documentation/blocage.md`.
 - **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).
 - **Suppression de compte** : exigée (règle 10), absente du code.

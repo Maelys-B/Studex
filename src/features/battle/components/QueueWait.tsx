@@ -5,10 +5,17 @@ import '../assets/QueueWait.css'
 const TICK_MS = 500
 
 type QueueWaitProps = {
+    searching: number | null,
     onCancel: () => void
 }
 
-export function QueueWait({ onCancel }: QueueWaitProps) {
+function searchingLabel(searching: number): string {
+    return searching <= 1
+        ? 'Tu es le seul joueur en recherche pour l’instant.'
+        : `${searching} joueurs en recherche, toi compris.`
+}
+
+export function QueueWait({ searching, onCancel }: QueueWaitProps) {
     const [waitedMs, setWaitedMs] = useState(0)
 
     useEffect(() => {
@@ -25,6 +32,7 @@ export function QueueWait({ onCancel }: QueueWaitProps) {
             <span className="queue-wait__radar" aria-hidden="true" />
             <p className="queue-wait__title">Recherche d'un adversaire...</p>
             <p className="queue-wait__timer">{seconds} s</p>
+            {searching !== null && <p className="queue-wait__hint">{searchingLabel(searching)}</p>}
             <p className="queue-wait__hint">
                 {beforeBot > 0
                     ? `Si personne ne se présente, un bot de ton niveau prend le relais dans ${beforeBot} s.`

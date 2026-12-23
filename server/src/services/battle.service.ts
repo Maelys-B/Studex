@@ -8,7 +8,9 @@ import { TALENTS, type Talent } from '../shared/talent.js'
 import { battleRepository } from '../repositories/battle.repository.js'
 import { deckRepository } from '../repositories/deck.repository.js'
 import { validateDeck, type DeckCard } from '../shared/deck.js'
-import { prisma } from '../lib/prisma.js'
+import { prisma, isUniqueViolation } from '../lib/prisma.js'
+import { activeBattleRepository } from '../repositories/activeBattle.repository.js'
+import { parseActiveBattle, toInterruptedBattle, type ActiveBattle } from './interruptedBattleLogic.js'
 import { nextMmr } from './mmrLogic.js'
 import type { StudentCardView } from '../shared/protocol.js'
 
@@ -137,5 +139,32 @@ export const battleService = {
         if (winner.kind !== 'human' || loser.kind !== 'human') return
 
         await applyMmr(winner.setup.userId, loser.setup.userId)
-    }
+    },
+
+    async trackBattle(entry: ActiveBattle) {
+        await activeBattleRepository.add(entry)
+    },
+
+    async untrackBattle(id: string) {
+        await activeBattleRepository.remove(id)
+    },
+
+    async closeInterruptedBattles() {
+        const endedAt = new Date()
+        let closed = 0
+
+        for (const raw of await activeBattleRepository.findAll()) {
+            const entry = parseActiveBattle(raw)
+            if (!entry) continue
+            try {
+                await battleRepository.create(toInterruptedBattle(entry, endedAt))
+                closed++
+            } catch (err) {
+                if (!isUniqueViolation(err)) throw err
+            }
+        }
+
+        await activeBattleRepository.clear()
+        if (closed > 0) console.log(`${closed} combat(s) interrompu(s) enregistré(s) en nul`)
+    },
 }
