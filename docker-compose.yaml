@@ -25,6 +25,7 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       SMTP_SECURE: "false"
+      REDIS_URL: redis://redis:6379
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
