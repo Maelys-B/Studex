@@ -133,6 +133,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Domaine | État |
 | --- | --- |
 | Inscription, connexion, profil, mot de passe | Fait |
+| Vérification par e-mail d'école | Fait (domaines importés de swot, lien de confirmation 24 h, connexion refusée avant le clic, adresse non modifiable ; sans secours manuel ni revérification annuelle) |
 | Création de la carte étudiante + validation admin | Fait |
 | Boosters (stock dans le temps, ouverture) | Fait |
 | Collection, revente contre coins | Fait |
@@ -170,7 +171,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Blocage de joueur** : fait depuis la page Amis, pas encore depuis l'écran de résultat d'un combat (règle 7 : partout où un joueur en voit un autre). Voir `docs/documentation/blocage.md`. Voir `docs/documentation/blocage.md`.
 - **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).
 - **Suppression de compte** : exigée (règle 10), absente du code.
-- **Vérification par e-mail d'école** : exigée (règle 9), absente du code.
+- **Vérification par e-mail d'école** : faite (règle 9, voir `docs/documentation/verification-email.md`). Manquent le secours par carte étudiante vérifiée à la main (élèves sans adresse d'école reconnue, académies bloquées) et la revérification annuelle.
 - **Filtre de mots** : appliqué au pseudo à l'inscription et à la carte étudiante, pas à la modification du profil (règle 6). Le message d'un signalement n'est pas filtré, par choix : seuls les admins le lisent.
 - **Tests non lancés** : `boosterLogic.test.ts` et `evolutionLogic.test.ts` manquent dans le script `test`.
 - **`any`** encore présent dans `studentCardValidation.ts` et `tradeLogic.ts`.

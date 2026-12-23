@@ -11,6 +11,17 @@ Seul un étudiant peut créer un compte : il s'inscrit avec l'adresse fournie pa
 3. **Connexion** (`POST /api/auth/login`) : un compte non vérifié reçoit 403 `EMAIL_NOT_VERIFIED`, seulement après un mot de passe correct.
 4. **Renvoi du mail** (`POST /api/auth/resend-verification`, corps `{ email }`) : génère un nouveau lien (l'ancien ne marche plus), au plus un envoi par minute. La réponse est toujours la même, que le compte existe ou non.
 
+5. **Profil** (`PATCH /api/profile`) : seul le pseudo se modifie. Une adresse envoyée est ignorée, et le formulaire « Mon compte » l'affiche en lecture seule.
+
+### Côté interface
+
+- **Inscription** : le champ s'appelle « Adresse e-mail de ton école ». Après l'envoi, le formulaire laisse place au panneau « Vérifie ta boîte mail » (adresse utilisée, délai de 24 h, rappel des indésirables), avec « Renvoyer le mail » et « Aller à la connexion ».
+- **Connexion** : sur `EMAIL_NOT_VERIFIED`, le bouton « Renvoyer le mail » apparaît sous l'erreur, avec l'adresse déjà tapée.
+- **Page `/verifier-email`** : ouverte par le lien du mail, elle envoie le jeton au serveur. Réussite : le joueur est connecté et arrive sur la création de sa carte, l'adresse redevient `/` pour retirer le jeton de la barre d'adresse. Échec (lien expiré, déjà utilisé, incomplet) : message d'erreur, champ pour recevoir un nouveau lien, bouton vers la connexion.
+- Le front distingue les cas grâce au `code` des erreurs (`AuthError` dans `authService.ts`), pas au texte du message.
+- Un `useRef` empêche le double appel du mode `StrictMode` de React en dev : sans lui, le second appel tomberait sur un lien déjà utilisé et afficherait une erreur après la réussite.
+- `authService.ts` appelle `/api` en relatif, comme les autres services, au lieu de `http://localhost:3000/api` écrit en dur : le proxy de `vite.config.ts` fait le lien avec le serveur.
+
 Les sous-domaines sont acceptés : `etu.univ-exemple.fr` passe si `univ-exemple.fr` est reconnu. Quand plusieurs niveaux sont connus, c'est le plus précis qui donne le nom de l'école. Un domaine **bloqué** refuse l'adresse, même si un domaine parent est accepté (`alumni.ecole.fr` bloqué l'emporte sur `ecole.fr` accepté), et refuse aussi tous ses propres sous-domaines.
 
 ## Pourquoi c'est fait ainsi
@@ -23,6 +34,8 @@ Les sous-domaines sont acceptés : `etu.univ-exemple.fr` passe si `univ-exemple.
 - **Réponses qui ne révèlent rien** : le renvoi répond toujours le même message, et la connexion ne dit « non vérifié » qu'après le bon mot de passe. Sinon on pourrait tester si une adresse a un compte (règle 8, pas d'énumération).
 - **Une minute entre deux renvois** (règle 11, anti-abus) : sans ça, la route servirait à inonder une boîte mail.
 - **Envoi du mail en arrière-plan** : une panne du serveur mail ne fait pas échouer l'inscription ; seul le message d'erreur est journalisé, jamais l'adresse (règle 4).
+- **Adresse non modifiable** : sinon on s'inscrirait avec une adresse d'école avant de la remplacer par n'importe quelle autre, et la vérification ne servirait plus à rien.
+- **Message du renvoi neutre** (« Nouveau lien demandé. Attends une minute entre deux envois. ») : vrai que le compte existe ou non.
 - **Revérification annuelle** (décision du 2026-12-22) : une école peut laisser l'adresse active après le départ de l'élève, une vérification unique ne dit pas qui est encore étudiant. Pas encore codée (V3, avec le statut Diplômé).
 
 ## La liste des écoles : import de swot
@@ -86,6 +99,10 @@ Relire le diff de `server/db/school-domains.sql` (écoles ajoutées, bloquées),
 - `server/src/services/auth.service.ts` : inscription, confirmation, renvoi, connexion refusée.
 - `server/src/services/verificationMail.ts` : texte du mail et lien (`APP_URL` dans `server/.env`).
 - `server/src/controllers/auth.controller.ts`, `routes/auth.routes.ts` : routes `verify-email` et `resend-verification`.
+- `server/src/controllers/profile.controller.ts`, `services/profile.service.ts` (`updateUsername`) : l'adresse ne se modifie plus.
+- `src/features/auth/` : `services/authService.ts` (`AuthError`, `register`, `verifyEmail`, `resendVerification`), `components/RegisterForm.tsx`, `LoginForm.tsx`, `VerifyEmailPage.tsx`, `ResendVerificationButton.tsx`, styles `auth-form__info` et `auth-form__hint` dans `assets/AuthPage.css`.
+- `src/App.tsx` : affiche `VerifyEmailPage` sur `/verifier-email` quand personne n'est connecté.
+- `src/features/profile/` : adresse en lecture seule dans `ProfileForm.tsx`.
 - `server/src/errors/HttpError.ts`, `middleware/errorHandler.ts` : champ `code` dans les erreurs, pour que le front distingue les cas.
 - `server/db/school-domains.sql` (généré), `server/db/dev-seed.sql`, script `db:seed` de `server/package.json`.
 
@@ -93,11 +110,13 @@ Relire le diff de `server/db/school-domains.sql` (écoles ajoutées, bloquées),
 
 - 2026-12-22 : tables, logique testée et repositories ; inscription sans token, confirmation par lien, renvoi, connexion refusée tant que l'adresse n'est pas confirmée.
 - 2026-12-23 : la liste écrite à la main est remplacée par l'import de swot ; colonne `blocked` pour les domaines refusés et les académies.
+- 2026-12-23 : interface (panneau après inscription, page du lien, bouton de renvoi) ; adresse non modifiable depuis le profil.
 
 ## Points ouverts
 
-- **Front pas encore fait** : l'inscription attend encore un token, donc elle ne marche plus côté interface tant que l'écran « vérifie ta boîte mail », la page `/verifier-email` et le bouton « renvoyer le mail » ne sont pas en place.
-- **Changement d'adresse depuis le profil** : encore libre, à verrouiller (sinon on contourne la vérification).
+- **Changer d'adresse** (nouvelle école, adresse fermée) : impossible pour l'instant. À prévoir avec la revérification annuelle : nouvelle adresse confirmée par lien avant de remplacer l'ancienne.
+- **Message de confirmation** : après le clic sur le lien, le joueur arrive directement sur la création de sa carte, sans message « adresse confirmée ».
+- **En local, les mails arrivent dans Mailpit**, même envoyés à une vraie adresse. L'arrivée chez un vrai fournisseur (et hors indésirables) ne sera testée qu'avec le serveur d'envoi de production (Infra 2).
 - **Élèves de BTS ou de prépa en lycée** : souvent sans autre adresse que celle de l'académie, donc refusés. Solution prévue : carte étudiante vérifiée à la main, image supprimée à la validation.
 - **École absente de swot** : simple refus pour l'instant. À trancher : formulaire pour demander l'ajout, gestion des domaines par les admins.
 - **Rejouer l'import** remet `blocked` à la valeur de swot (un blocage levé par un admin serait annulé), et les domaines retirés de swot restent en base. À revoir quand les admins pourront gérer la liste.
