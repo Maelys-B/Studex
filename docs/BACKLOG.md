@@ -36,12 +36,15 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - *À attribuer* · `boosterLogic.test.ts` et `evolutionLogic.test.ts` existent mais ne sont pas dans le script `test` de `server/package.json`.
 - *À attribuer* · `any` encore présent dans `studentCardValidation.ts` (`validateStudentCard`) et `tradeLogic.ts` (`validateSide`, `validateOffer`).
 - *À attribuer* · `server/Dockerfile` lance `db:seed:dev` à chaque démarrage : à retirer pour la production.
+- *À attribuer* · Corriger `npm audit` côté serveur (6 failles dont 1 critique, `cross-spawn`) et côté front (12 dont 2 critiques), sans `--force`, dans une branche `fix/...`.
+- *À attribuer* · Migration vers Prisma 8 : `prisma generate` y est remplacé (appelé par `postinstall`, `postdb:migrate`, `db:deploy`). À faire quand `@prisma/client` et l'adaptateur MariaDB sortent en version 8 ; `npm audit fix --force` installe le CLI 8 seul et casse le projet.
 - *À attribuer* · `server/README.md` décrit encore WAMP ; la voie officielle est Docker.
 - *À attribuer* · `docs/documentation/architecture.md` n'existe pas ; la carte interactive `docs/floorplan.html` en tient lieu pour l'instant.
 - *À attribuer* · Copier dans `docs/documentation/` le plan du système de combat, le plan infra Docker et le Notion « tcg étudiant » (seuls `combat.md` et `matchmaking.md` existent).
 
 ## Infra
 - **Anthonin** (en cours) · Redis (file, présence) (Infra 1).
+- *À attribuer* · File de matchmaking dans Redis, avec un verrou pour que deux serveurs n'apparient pas le même joueur : seulement le jour où il y aura plusieurs serveurs (infra 3). Les combats en cours et la présence vident aussi leurs clés au démarrage, ce qui ne marche qu'avec un seul serveur.
 - *À attribuer* · Proxy Caddy, validation des variables d'environnement au démarrage (Infra 1).
 - **Anthonin** · ❓ Sort d'un combat en cours quand le serveur redémarre (état en mémoire perdu) : à trancher avant la bêta (Trello #53).
 - **Anthonin** · Infra 2 : compose de prod (avec Redis), Cloudflare Tunnel + HTTPS, sauvegardes quotidiennes `mysqldump` avec test de restauration, surveillance, procédure de déploiement (Trello #51, #52, #53).
