@@ -5,7 +5,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "tsx --test src/battle/engine.test.ts src/battle/roomManager.test.ts src/battle/setup.test.ts src/battle/queueLogic.test.ts src/battle/matchQueue.test.ts src/battle/pendingMatches.test.ts src/battle/bots/botLogic.test.ts src/realtime/parseMessage.test.ts src/realtime/socketServer.test.ts src/services/mmrLogic.test.ts src/services/studentCardChanges.test.ts src/services/blockLogic.test.ts src/services/emailVerificationLogic.test.ts src/services/swotImportLogic.test.ts src/services/interruptedBattleLogic.test.ts src/services/presenceLogic.test.ts",
+    "test": "tsx --test src/battle/engine.test.ts src/battle/roomManager.test.ts src/battle/setup.test.ts src/battle/queueLogic.test.ts src/battle/matchQueue.test.ts src/battle/pendingMatches.test.ts src/battle/bots/botLogic.test.ts src/realtime/parseMessage.test.ts src/realtime/socketServer.test.ts src/services/mmrLogic.test.ts src/services/studentCardChanges.test.ts src/services/blockLogic.test.ts src/services/emailVerificationLogic.test.ts src/services/swotImportLogic.test.ts src/services/interruptedBattleLogic.test.ts src/services/presenceLogic.test.ts src/battle/queueStatus.test.ts",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "postdb:migrate": "prisma generate",

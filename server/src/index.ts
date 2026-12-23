@@ -22,6 +22,7 @@ import { RoomManager } from './battle/roomManager.js'
 import { DEFAULT_TIMINGS } from './battle/room.js'
 import { MatchQueue } from './battle/matchQueue.js'
 import { PendingMatches } from './battle/pendingMatches.js'
+import { QUEUE_STATUS_MS, sendQueueStatus } from './battle/queueStatus.js'
 import { createMessageHandler } from './realtime/messageHandler.js'
 import { battleService } from './services/battle.service.js'
 import { presenceService } from './services/presence.service.js'
@@ -80,6 +81,7 @@ const queue = new MatchQueue({
     send
 })
 queue.start()
+setInterval(() => sendQueueStatus(queue, send), QUEUE_STATUS_MS).unref()
 
 startSocketServer(server, connections, {
     readToken,

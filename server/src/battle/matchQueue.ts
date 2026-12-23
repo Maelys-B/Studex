@@ -43,6 +43,10 @@ export class MatchQueue {
         return this.waiting.size
     }
 
+    waitingIds(): number[] {
+        return [...this.waiting.keys()]
+    }
+
     join(userId: number, mmr: number, fighter: Fighter, now = Date.now(), avoid?: ReadonlySet<number>) {
         this.waiting.set(userId, { userId, mmr, joinedAt: now, fighter, avoid })
         this.options.send(userId, { type: 'QUEUE_JOINED' })

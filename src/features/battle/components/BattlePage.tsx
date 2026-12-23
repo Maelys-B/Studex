@@ -125,7 +125,7 @@ export function BattlePage() {
             {battle.error && <p role="alert">{battle.error.message}</p>}
 
             {battle.queueing ? (
-                <QueueWait onCancel={battle.leaveQueue} />
+                <QueueWait searching={battle.searching} onCancel={battle.leaveQueue} />
             ) : (
                 <OpponentSelect
                     disabled={battle.status !== 'open'}

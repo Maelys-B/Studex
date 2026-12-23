@@ -52,6 +52,7 @@ export type ServerMessage =
     | { type: 'AUTH_OK', userId: number }
     | { type: 'QUEUE_JOINED' }
     | { type: 'QUEUE_LEFT' }
+    | { type: 'QUEUE_STATUS', searching: number }
     | { type: 'MATCH_FOUND', matchId: string, opponentName: string, opponentIsBot: boolean, timeLeftMs: number }
     | { type: 'LINEUP_SET', matchId: string }
     | { type: 'MATCH_CANCELLED', matchId: string, message: string }

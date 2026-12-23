@@ -13,6 +13,7 @@ export type MatchInfo = {
 export type BattleClientState = {
     battle: BattleSnapshot | null,
     queueing: boolean,
+    searching: number | null,
     match: MatchInfo | null,
     lineupSet: boolean,
     opponentName: string | null,
@@ -27,6 +28,7 @@ export type BattleClientState = {
 export const initialBattleState: BattleClientState = {
     battle: null,
     queueing: false,
+    searching: null,
     match: null,
     lineupSet: false,
     opponentName: null,
@@ -45,9 +47,11 @@ export function battleReducer(state: BattleClientState, message: BattleAction): 
                 ? { ...state, battle: null, events: [], notice: null }
                 : state
         case 'QUEUE_JOINED':
-            return { ...state, queueing: true, error: null, notice: null }
+            return { ...state, queueing: true, searching: null, error: null, notice: null }
         case 'QUEUE_LEFT':
-            return { ...state, queueing: false }
+            return { ...state, queueing: false, searching: null }
+        case 'QUEUE_STATUS':
+            return state.queueing ? { ...state, searching: message.searching } : state
         case 'MATCH_FOUND':
             return {
                 ...state,
