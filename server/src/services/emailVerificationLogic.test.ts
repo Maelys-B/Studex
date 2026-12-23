@@ -6,6 +6,7 @@ import {
     emailDomain,
     hashToken,
     isExpired,
+    pickSchool,
     RESEND_COOLDOWN_MS,
     VERIFICATION_TTL_MS,
     verificationExpiry,
@@ -27,6 +28,36 @@ test('une adresse sans domaine valable ne donne aucun domaine', () => {
 test('un sous-domaine est cherché avec tous ses domaines parents, sans l’extension seule', () => {
     assert.deepEqual(domainCandidates('etu.univ-exemple.fr'), ['etu.univ-exemple.fr', 'univ-exemple.fr'])
     assert.deepEqual(domainCandidates('univ-exemple.fr'), ['univ-exemple.fr'])
+})
+
+test('l’école retenue est celle du domaine le plus précis', () => {
+    const rows = [
+        { domain: 'univ-exemple.fr', school_name: 'Université Exemple', blocked: false },
+        { domain: 'iut.univ-exemple.fr', school_name: 'IUT Exemple', blocked: false },
+    ]
+    const candidates = domainCandidates('etu.iut.univ-exemple.fr')
+    assert.equal(pickSchool(candidates, rows)?.school_name, 'IUT Exemple')
+    assert.equal(pickSchool(domainCandidates('univ-exemple.fr'), rows)?.school_name, 'Université Exemple')
+})
+
+test('un domaine inconnu ne donne aucune école', () => {
+    assert.equal(pickSchool(domainCandidates('gmail.com'), []), null)
+})
+
+test('un domaine bloqué refuse l’adresse, même sous une école acceptée', () => {
+    const rows = [
+        { domain: 'ecole-exemple.fr', school_name: 'École Exemple', blocked: false },
+        { domain: 'alumni.ecole-exemple.fr', school_name: 'École Exemple', blocked: true },
+    ]
+    assert.equal(pickSchool(domainCandidates('alumni.ecole-exemple.fr'), rows), null)
+    assert.equal(pickSchool(domainCandidates('promo.alumni.ecole-exemple.fr'), rows), null)
+    assert.equal(pickSchool(domainCandidates('ecole-exemple.fr'), rows)?.school_name, 'École Exemple')
+})
+
+test('un domaine parent bloqué refuse aussi ses sous-domaines', () => {
+    const rows = [{ domain: 'ac-exemple.fr', school_name: 'Académie Exemple', blocked: true }]
+    assert.equal(pickSchool(domainCandidates('ac-exemple.fr'), rows), null)
+    assert.equal(pickSchool(domainCandidates('lycee.ac-exemple.fr'), rows), null)
 })
 
 test('le hachage du jeton est stable et ne contient pas le jeton', () => {

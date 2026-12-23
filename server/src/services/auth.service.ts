@@ -7,7 +7,7 @@ import { emailVerificationRepository } from '../repositories/emailVerification.r
 import { schoolDomainRepository } from '../repositories/schoolDomain.repository.js'
 import { userRepository } from '../repositories/user.repository.js'
 import type { PublicUser } from '../types.js'
-import { canResend, domainCandidates, hashToken, isExpired, verificationExpiry } from './emailVerificationLogic.js'
+import { canResend, domainCandidates, hashToken, isExpired, pickSchool, verificationExpiry } from './emailVerificationLogic.js'
 import { sendVerificationMail } from './verificationMail.js'
 
 const JWT_SECRET = process.env.JWT_SECRET
@@ -31,12 +31,8 @@ function mailInBackground(email: string, username: string, token: string) {
 
 async function findSchool(domain: string) {
     const candidates = domainCandidates(domain)
-    const schools = await schoolDomainRepository.findByDomains(candidates)
-    for (const candidate of candidates) {
-        const school = schools.find(s => s.domain === candidate)
-        if (school) return school
-    }
-    return null
+    const rows = await schoolDomainRepository.findByDomains(candidates)
+    return pickSchool(candidates, rows)
 }
 
 export const authService = {

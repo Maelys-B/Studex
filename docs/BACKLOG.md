@@ -45,6 +45,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Anthonin** · ❓ Sort d'un combat en cours quand le serveur redémarre (état en mémoire perdu) : à trancher avant la bêta (Trello #53).
 - **Anthonin** · Infra 2 : compose de prod, Cloudflare Tunnel + HTTPS, sauvegardes quotidiennes `mysqldump` avec test de restauration, surveillance, procédure de déploiement (Trello #51, #52, #53).
 - **Anthonin** · Infra 3 : VPS en Europe, CI/CD GitHub Actions, staging, test de charge WebSocket (Trello #54, #55, #56).
+- *À attribuer* · `server/db/school-domains.sql` ne suit pas swot tout seul : GitHub Action mensuelle qui relance `npm run db:import-swot` et ouvre une PR à relire (écoles ajoutées ou bloquées). En attendant, relancer l'import à la main avant la bêta.
 
 ## V2 (à faire plus tard)
 - **Maëlys** (en cours) · Mot de passe oublié et bouton pour afficher le mot de passe (Trello #46).

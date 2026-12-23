@@ -26,6 +26,21 @@ export function domainCandidates(domain: string): string[] {
     return candidates
 }
 
+export type SchoolDomainRow = {
+    domain: string
+    school_name: string
+    blocked: boolean
+}
+
+export function pickSchool(candidates: string[], rows: SchoolDomainRow[]): SchoolDomainRow | null {
+    const matches = candidates
+        .map(candidate => rows.find(row => row.domain === candidate))
+        .filter((row): row is SchoolDomainRow => row !== undefined)
+
+    if (matches.some(row => row.blocked)) return null
+    return matches[0] ?? null
+}
+
 export function hashToken(token: string): string {
     return createHash('sha256').update(token).digest('hex')
 }

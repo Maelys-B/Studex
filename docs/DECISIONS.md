@@ -2,6 +2,7 @@
 
 Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute, on ne réécrit pas : une décision qui change en remplace une autre par une nouvelle ligne.
 
+- 2026-12-22 · L'adresse d'école sera revérifiée chaque année. Une école peut laisser l'adresse active après le départ de l'élève : une vérification unique à l'inscription ne suffit pas à savoir qui est encore étudiant.
 - 2026-12-22 · Pas de blocage depuis l'écran de combat. Bloquer exclut l'autre du matchmaking : un perdant pourrait bloquer chaque adversaire plus fort pour ne plus le croiser. En combat, il n'y a ni chat ni contact, donc rien à bloquer ; le signalement reste possible.
 - 2026-12-21 · Vérification étudiant : l'adresse d'école sert aussi d'adresse de connexion, un compte ne peut pas se connecter avant d'avoir cliqué le lien de confirmation (usage unique, valable 24 h). Une seule adresse stockée (règle 4), et aucun compte non vérifié ne touche au jeu.
 - 2026-12-21 · Blocage : il retire l'amitié, supprime les demandes d'ami et annule les échanges en cours entre les deux joueurs. Laisser un lien ouvert avec quelqu'un qu'on bloque contredirait la règle 7.

@@ -182,10 +182,13 @@ model EmailVerification {
 
 // Domaines d'adresses reconnus comme des écoles. Un sous-domaine est accepté
 // (etu.univ-exemple.fr passe si univ-exemple.fr est dans la table).
+// blocked : domaine connu mais refusé (adresses d'anciens élèves, de personnel, académies).
+// Un domaine bloqué refuse aussi tous ses sous-domaines.
 model SchoolDomain {
-  id          Int    @id @default(autoincrement())
-  domain      String @unique(map: "uniq_school_domain") @db.VarChar(255)
-  school_name String @db.VarChar(150)
+  id          Int     @id @default(autoincrement())
+  domain      String  @unique(map: "uniq_school_domain") @db.VarChar(255)
+  school_name String  @db.VarChar(150)
+  blocked     Boolean @default(false)
 
   @@map("school_domains")
 }
