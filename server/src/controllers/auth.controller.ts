@@ -40,7 +40,7 @@ export const authController = {
 
         await authService.resendVerification(normalizeEmail(rawEmail))
         res.json({
-            message: 'Si un compte non confirmé existe pour cette adresse, un nouveau mail vient de partir. Attends une minute entre deux envois.',
+            message: 'Nouveau lien demandé. Attends une minute entre deux envois.',
         })
     },
 

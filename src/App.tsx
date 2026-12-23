@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { LoginForm } from './features/auth/components/LoginForm'
 import { RegisterForm } from './features/auth/components/RegisterForm'
 import { AuthLayout } from './features/auth/components/AuthLayout'
+import { VerifyEmailPage } from './features/auth/components/VerifyEmailPage'
 import { getProfile } from './features/auth/services/authService'
 import { BoosterOpening } from './features/boosters/components/BoosterOpening'
 import { MyCardPage } from './features/creation-card/components/MyCardPage'
@@ -65,19 +66,28 @@ function App() {
       .catch(() => setIsLoggedIn(false))
   }
 
+  const onEmailVerified = useCallback(() => {
+    navigate('/', { replace: true })
+    setIsLoggedIn(true)
+  }, [navigate])
+
+  const goToLogin = () => {
+    navigate('/', { replace: true })
+    setAuthPage('login')
+  }
+
   if (!isLoggedIn) {
     return (
       <AuthLayout>
-        {authPage === 'login' ? (
+        {pathname === '/verifier-email' ? (
+          <VerifyEmailPage onVerified={onEmailVerified} onGoToLogin={goToLogin} />
+        ) : authPage === 'login' ? (
           <LoginForm
             onLogin={() => setIsLoggedIn(true)}
             onGoToRegister={() => setAuthPage('register')}
           />
         ) : (
-          <RegisterForm
-            onRegister={() => setIsLoggedIn(true)}
-            onGoToLogin={() => setAuthPage('login')}
-          />
+          <RegisterForm onGoToLogin={() => setAuthPage('login')} />
         )}
       </AuthLayout>
     )

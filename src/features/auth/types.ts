@@ -11,6 +11,11 @@ export type LoginData = {
     password: string,
 }
 
+export type RegisterResult = {
+    email: string,
+    school: string,
+}
+
 export type RegisterData = {
     username: string,
     email: string,
