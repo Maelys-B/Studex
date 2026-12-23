@@ -85,8 +85,8 @@ export const userRepository = {
         return db.user.create({ data, select: publicFields })
     },
 
-    updateProfile(id: number, data: { email: string, username: string }) {
-        return prisma.user.update({ where: { id }, data, select: publicFields })
+    updateUsername(id: number, username: string) {
+        return prisma.user.update({ where: { id }, data: { username }, select: publicFields })
     },
 
     updatePassword(id: number, password: string) {

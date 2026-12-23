@@ -10,7 +10,6 @@ type ProfileProps = {
 
 export function ProfileForm({onUpdate, user}:ProfileProps){
     const [username, setUsername] = useState(user.username)
-    const [email, setEmail] = useState(user.email)
     const [error, setError] = useState('')
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -18,7 +17,7 @@ export function ProfileForm({onUpdate, user}:ProfileProps){
         setError('')
 
         try{
-            await updateProfile({email, username})
+            await updateProfile({username})
             onUpdate()
         } catch(err){
             if (err instanceof Error) {
@@ -53,10 +52,8 @@ export function ProfileForm({onUpdate, user}:ProfileProps){
                     id="profile-email"
                     className="holo-input"
                     type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    readOnly
+                    value={user.email}
                 />
             </div>
 

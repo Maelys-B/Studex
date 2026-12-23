@@ -4,7 +4,6 @@ const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('toke
 
 export type ProfileData = {
     username: string,
-    email: string,
 }
 
 export type PasswordData = {

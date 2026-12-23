@@ -1,20 +1,17 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
 import { profileService } from '../services/profile.service.js'
-import { normalizeEmail, PASSWORD_REGEX, PASSWORD_RULES_MESSAGE } from '../services/authValidation.js'
+import { PASSWORD_REGEX, PASSWORD_RULES_MESSAGE } from '../services/authValidation.js'
 
 export const profileController = {
     async update(req: Request, res: Response) {
-        const { email: rawEmail, username: rawUsername } = req.body ?? {}
+        const { username: rawUsername } = req.body ?? {}
 
-        if (!rawEmail || !rawUsername) throw new HttpError(400, 'Pseudo ou Email requis')
+        if (typeof rawUsername !== 'string' || !rawUsername.trim()) throw new HttpError(400, 'Pseudo requis')
 
-        const email = normalizeEmail(rawEmail)
         const username = rawUsername.trim()
 
-        if (!username) throw new HttpError(400, 'Pseudo requis')
-
-        res.json({ user: await profileService.update(res.locals.userId, email, username) })
+        res.json({ user: await profileService.updateUsername(res.locals.userId, username) })
     },
 
     async changePassword(req: Request, res: Response) {
