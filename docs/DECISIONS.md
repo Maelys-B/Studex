@@ -2,6 +2,16 @@
 
 Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute, on ne réécrit pas : une décision qui change en remplace une autre par une nouvelle ligne.
 
+- 2026-12-23 · La colonne de fin de combat est `normal_finish Boolean @default(true)` dans `battles` : `false` seulement pour un combat coupé par un redémarrage du serveur. Un forfait, même après une déconnexion, est une fin normale : sinon, se déconnecter exprès sortirait un combat du plafond quotidien. (Anthonin)
+- 2026-12-23 · Redis fera aussi partie du compose de prod de l'infra 2. (Anthonin)
+- 2026-12-23 · `battles` reçoit une colonne qui dit comment le combat s'est terminé, pour reconnaître un nul dû à une coupure du serveur sans se fier à un journal vide. (Anthonin)
+- 2026-12-23 · Un nul dû à une coupure du serveur ne compte pas dans le plafond quotidien de combats récompensés (phase 8). Le joueur n'y est pour rien. (Anthonin)
+- 2026-12-23 · Client Redis : `redis` (node-redis), le client officiel, écrit en TypeScript. (Anthonin, responsable de Redis)
+- 2026-12-23 · Un combat clos par un redémarrage du serveur est enregistré dans `battles` avec le résultat `draw`, comme les autres combats. (Anthonin)
+- 2026-12-23 · Pas de reprise d'un combat après un redémarrage du serveur : nul pour les deux, et Redis ne garde des salles que la liste des combats en cours, pour enregistrer ces nuls. Plus simple ; une reprise pourra venir plus tard. Précise la ligne sur les salles de combat dans Redis. (Anthonin)
+- 2026-12-23 · Présence : seuls les amis acceptés voient si un joueur est en ligne, jamais un joueur bloqué ; le nombre de joueurs en recherche reste un compteur anonyme. Montrer la présence à tous aiderait à repérer un joueur (règles 1 et 8). (Anthonin)
+- 2026-12-23 · Redis stockera la file de matchmaking, la présence des joueurs et les salles de combat (Anthonin).
+- 2026-12-23 · Un combat interrompu par un redémarrage du serveur se termine sur un nul (Anthonin).
 - 2026-12-23 · Liste des écoles importée de swot (JetBrains, MIT) au lieu d'une liste écrite à la main. Les domaines refusés par swot et les académies `ac-*.fr` sont gardés en base mais bloqués : les adresses d'académie sont surtout celles d'enseignants et du rectorat, des adultes qui n'ont pas à créer une carte étudiante.
 - 2026-12-22 · L'adresse d'école sera revérifiée chaque année. Une école peut laisser l'adresse active après le départ de l'élève : une vérification unique à l'inscription ne suffit pas à savoir qui est encore étudiant.
 - 2026-12-22 · Pas de blocage depuis l'écran de combat. Bloquer exclut l'autre du matchmaking : un perdant pourrait bloquer chaque adversaire plus fort pour ne plus le croiser. En combat, il n'y a ni chat ni contact, donc rien à bloquer ; le signalement reste possible.

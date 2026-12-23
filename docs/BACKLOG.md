@@ -41,9 +41,10 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - *À attribuer* · Copier dans `docs/documentation/` le plan du système de combat, le plan infra Docker et le Notion « tcg étudiant » (seuls `combat.md` et `matchmaking.md` existent).
 
 ## Infra
-- *À attribuer* · Redis (file, présence), proxy Caddy, validation des variables d'environnement au démarrage (Infra 1).
+- **Anthonin** (en cours) · Redis (file, présence) (Infra 1).
+- *À attribuer* · Proxy Caddy, validation des variables d'environnement au démarrage (Infra 1).
 - **Anthonin** · ❓ Sort d'un combat en cours quand le serveur redémarre (état en mémoire perdu) : à trancher avant la bêta (Trello #53).
-- **Anthonin** · Infra 2 : compose de prod, Cloudflare Tunnel + HTTPS, sauvegardes quotidiennes `mysqldump` avec test de restauration, surveillance, procédure de déploiement (Trello #51, #52, #53).
+- **Anthonin** · Infra 2 : compose de prod (avec Redis), Cloudflare Tunnel + HTTPS, sauvegardes quotidiennes `mysqldump` avec test de restauration, surveillance, procédure de déploiement (Trello #51, #52, #53).
 - **Anthonin** · Infra 3 : VPS en Europe, CI/CD GitHub Actions, staging, test de charge WebSocket (Trello #54, #55, #56).
 - *À attribuer* · `server/db/school-domains.sql` ne suit pas swot tout seul : GitHub Action mensuelle qui relance `npm run db:import-swot` et ouvre une PR à relire (écoles ajoutées ou bloquées). En attendant, relancer l'import à la main avant la bêta.
 
