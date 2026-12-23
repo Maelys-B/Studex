@@ -50,6 +50,10 @@ s'ouvre avec l'attente :
 Le joueur quitte la file avec `LEAVE_QUEUE` (pastille de navigation ou bouton « Annuler la
 recherche »), en se déconnectant, ou en fermant l'onglet.
 
+Toutes les 2 s, chaque joueur en file reçoit `QUEUE_STATUS` avec le **nombre** de joueurs en
+recherche, lui compris (`sendQueueStatus`). Le message ne contient aucun pseudo ni identifiant.
+L'écran d'attente l'affiche sous le chrono.
+
 ### La mise en place (`PendingMatches`)
 
 Entre « match trouvé » et « combat lancé », le serveur tient un **match en attente** : les deux
@@ -105,8 +109,10 @@ tour.
 que sa connexion WebSocket est ouverte : la file ne survit donc pas plus longtemps que les salles
 de combat, qui sont déjà en mémoire (`RoomManager`). Ajouter Redis maintenant aurait demandé une
 dépendance et un service de plus pour un état qui ne doit de toute façon pas survivre à une
-déconnexion. Conséquence assumée : **un redémarrage du serveur vide la file**. Redis reste prévu
-(infra 1) le jour où plusieurs serveurs devront partager la file.
+déconnexion. Conséquence assumée : **un redémarrage du serveur vide la file**. Redis est arrivé en
+infra 1 pour les combats en cours et la présence (voir `redis.md`), mais la file reste en mémoire
+(décision du 2026-12-23) : Redis n'y servira que le jour où plusieurs serveurs devront partager la
+file, avec un verrou.
 
 **Le deck est chargé et revalidé à l'entrée dans la file**, pas au moment de l'appariement
 (`loadPlayer`). Deux raisons : le joueur apprend tout de suite que son deck est incomplet, au lieu
@@ -153,6 +159,8 @@ message entre joueurs, aucun moyen de choisir qui on affronte, donc rien à prof
   bot), avec `queueLogic.test.ts`.
 - `server/src/battle/matchQueue.ts` : la file (entrées, examen périodique, ouverture des matchs),
   avec `matchQueue.test.ts`.
+- `server/src/battle/queueStatus.ts` : envoi du nombre de joueurs en recherche, avec
+  `queueStatus.test.ts`.
 - `server/src/battle/pendingMatches.ts` : la mise en place (chrono, cartes reçues, tirage
   automatique, annulation), avec `pendingMatches.test.ts`.
 - `server/src/battle/setup.ts` : type `Fighter` et `toParticipant` (deck + cartes de départ →
@@ -237,7 +245,9 @@ alors que le serveur, lui, garde la salle ouverte et attend sa reconnexion.
 - **Un joueur ne peut pas refuser un match trouvé.** C'est volontaire (esquive), mais s'il ferme
   l'onglet pendant la mise en place son adversaire perd son match sans compensation : il doit
   relancer une recherche à la main. Une remise en file automatique est possible plus tard.
-- **Un redémarrage du serveur vide la file et les matchs en attente.** Redis, prévu en infra 1.
+- **Un redémarrage du serveur vide la file et les matchs en attente.** Voulu : la file reste en
+  mémoire tant qu'il n'y a qu'un serveur. Les combats déjà lancés, eux, sont enregistrés en nul
+  (`redis.md`).
 - **Combat entre amis par invitation** : pas commencé. Il passera par le même `PendingMatches`
   avec `ranked = false`.
 - **Les paliers de bot restent mal calibrés** (écart Stratège / Vétéran trop faible, voir

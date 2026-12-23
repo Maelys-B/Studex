@@ -27,4 +27,5 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 - [blocage.md](blocage.md) — bloquer un joueur, effets sur les amis, les échanges, la recherche et le matchmaking.
 - [combat.md](combat.md) — deck de 5 cartes, cartes de départ, règles du combat V1.
 - [matchmaking.md](matchmaking.md) — file d'attente, MMR caché, repli sur un bot.
+- [redis.md](redis.md) — combats coupés par un redémarrage (nul, `normal_finish`), présence des amis.
 - [verification-email.md](verification-email.md) — inscription avec l'adresse d'école, lien de confirmation, liste des écoles importée de swot.

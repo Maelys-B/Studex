@@ -35,6 +35,9 @@ n'envoie qu'une intention, jamais la composition de son deck.
 (automatique au bout du timer de 30 s), puis `CHOOSE_NEXT` / `CHOOSE_BENCH` après un KO.
 Énergie +1 par tour sans plafond. Les détails des règles figées sont dans `CLAUDE.md`, section 6.
 
+Un combat coupé par un redémarrage du serveur est enregistré en nul, avec
+`battles.normal_finish = false`, sans reprise possible : voir `redis.md`.
+
 ## Pourquoi c'est fait ainsi
 
 **Un seul deck par joueur.** Le schéma autorise techniquement plusieurs decks (table `decks`
