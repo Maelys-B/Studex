@@ -35,8 +35,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - *À attribuer* · `boosterLogic.test.ts` et `evolutionLogic.test.ts` existent mais ne sont pas dans le script `test` de `server/package.json`.
 - *À attribuer* · `any` encore présent dans `studentCardValidation.ts` (`validateStudentCard`) et `tradeLogic.ts` (`validateSide`, `validateOffer`).
 - *À attribuer* · `server/Dockerfile` lance `db:seed:dev` à chaque démarrage : à retirer pour la production.
-- *À attribuer* · Corriger `npm audit` côté serveur (6 failles dont 1 critique, `cross-spawn`) et côté front (12 dont 2 critiques), sans `--force`, dans une branche `fix/...`.
-- *À attribuer* · Migration vers Prisma 8 : `prisma generate` y est remplacé (appelé par `postinstall`, `postdb:migrate`, `db:deploy`). À faire quand `@prisma/client` et l'adaptateur MariaDB sortent en version 8 ; `npm audit fix --force` installe le CLI 8 seul et casse le projet.
+- *À attribuer* · Migration vers Prisma 8 (sortie le 2026-12-22) : refonte complète (`prisma generate` remplacé par `prisma contract emit`), et MySQL/MariaDB seulement en early access (`@prisma/orm-mysql` `8.0.1-ea.0`). À reprendre quand le paquet MySQL sortira en version stable. Ne pas lancer `npm audit fix --force` : il installe le CLI 8 seul et casse le projet. En attendant, `overrides` dans `server/package.json` force des versions corrigées de `effect` et `mysql2` sous Prisma 7 : à retirer lors de la migration.
 - *À attribuer* · `server/README.md` décrit encore WAMP ; la voie officielle est Docker.
 - *À attribuer* · `docs/documentation/architecture.md` n'existe pas ; la carte interactive `docs/floorplan.html` en tient lieu pour l'instant.
 - *À attribuer* · Copier dans `docs/documentation/` le plan du système de combat, le plan infra Docker et le Notion « tcg étudiant » (seuls `combat.md` et `matchmaking.md` existent).
