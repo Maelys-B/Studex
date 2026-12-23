@@ -24,6 +24,7 @@ import { MatchQueue } from './battle/matchQueue.js'
 import { PendingMatches } from './battle/pendingMatches.js'
 import { createMessageHandler } from './realtime/messageHandler.js'
 import { battleService } from './services/battle.service.js'
+import { presenceService } from './services/presence.service.js'
 import type { ServerMessage } from './shared/protocol.js'
 
 const app = express()
@@ -54,6 +55,7 @@ const port = Number(process.env.PORT) || 3000
 
 await redis.connect()
 await battleService.closeInterruptedBattles()
+await presenceService.reset()
 
 const server = app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`)
@@ -81,12 +83,16 @@ queue.start()
 
 startSocketServer(server, connections, {
     readToken,
-    onConnect: userId => rooms.connect(userId),
+    onConnect: userId => {
+        rooms.connect(userId)
+        presenceService.setOnline(userId).catch(err => console.error('Présence non enregistrée', err))
+    },
     onMessage: createMessageHandler(rooms, queue, pending, send),
     onDisconnect: userId => {
         queue.leave(userId)
         pending.cancel(userId)
         rooms.disconnect(userId)
+        presenceService.setOffline(userId).catch(err => console.error('Présence non retirée', err))
     }
 })
 
