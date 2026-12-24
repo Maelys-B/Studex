@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {register} from '../services/authService'
 import type {RegisterResult} from '../types'
 import {ResendVerificationButton} from './ResendVerificationButton'
+import {PasswordInput} from '../../ui/components/PasswordInput'
 
 type RegisterFormProps = {
     onGoToLogin: () => void,
@@ -70,15 +71,7 @@ export function RegisterForm({ onGoToLogin }: RegisterFormProps) {
 
             <div className="auth-form__field">
                 <label htmlFor="register-password">Mot de passe</label>
-                <input
-                    id="register-password"
-                    className="holo-input"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
+                <PasswordInput id="register-password" autoComplete="new-password" value={password} onChange={setPassword} />
             </div>
 
             <div className="auth-form__field">

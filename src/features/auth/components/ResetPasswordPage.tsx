@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {useSearchParams} from 'react-router'
 import {AuthError, resetPassword} from '../services/authService'
+import {PasswordInput} from '../../ui/components/PasswordInput'
 
 type ResetPasswordPageProps = {
     onDone: () => void,
@@ -80,28 +81,12 @@ export function ResetPasswordPage({ onDone, onRequestNewLink }: ResetPasswordPag
 
             <div className="auth-form__field">
                 <label htmlFor="reset-password">Nouveau mot de passe</label>
-                <input
-                    id="reset-password"
-                    className="holo-input"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
+                <PasswordInput id="reset-password" autoComplete="new-password" value={password} onChange={setPassword} />
             </div>
 
             <div className="auth-form__field">
                 <label htmlFor="reset-confirmation">Confirme le mot de passe</label>
-                <input
-                    id="reset-confirmation"
-                    className="holo-input"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={confirmation}
-                    onChange={(e) => setConfirmation(e.target.value)}
-                />
+                <PasswordInput id="reset-confirmation" autoComplete="new-password" value={confirmation} onChange={setConfirmation} />
             </div>
 
             {error && <p className="auth-form__error" role="alert">{error}</p>}

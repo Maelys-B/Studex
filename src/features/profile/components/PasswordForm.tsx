@@ -1,6 +1,7 @@
 import {updatePassword} from '../services/profileService'
 import {useState} from 'react'
 import type React from 'react';
+import {PasswordInput} from '../../ui/components/PasswordInput'
 
 type PasswordProps = {
     onUpdate: () => void,
@@ -36,28 +37,12 @@ export function PasswordForm({onUpdate}:PasswordProps){
 
             <div className="profile-form__field">
                 <label htmlFor="profile-old-password">Ancien mot de passe</label>
-                <input
-                    id="profile-old-password"
-                    className="holo-input"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={oldPassword}
-                    onChange={(e) => setOldPassword(e.target.value)}
-                />
+                <PasswordInput id="profile-old-password" autoComplete="current-password" value={oldPassword} onChange={setOldPassword} />
             </div>
 
             <div className="profile-form__field">
                 <label htmlFor="profile-new-password">Nouveau mot de passe</label>
-                <input
-                    id="profile-new-password"
-                    className="holo-input"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                />
+                <PasswordInput id="profile-new-password" autoComplete="new-password" value={newPassword} onChange={setNewPassword} />
             </div>
 
             {error && <p className="profile-form__error" role="alert">{error}</p>}

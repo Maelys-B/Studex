@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {AuthError, login} from '../services/authService'
 import {ResendVerificationButton} from './ResendVerificationButton'
+import {PasswordInput} from '../../ui/components/PasswordInput'
 
 type LoginFormProps = {
     onLogin: () => void,
@@ -52,15 +53,7 @@ export function LoginForm({onLogin, onGoToRegister, onForgotPassword }: LoginFor
 
             <div className="auth-form__field">
                 <label htmlFor="login-password">Mot de passe</label>
-                <input
-                    id="login-password"
-                    className="holo-input"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
+                <PasswordInput id="login-password" autoComplete="current-password" value={password} onChange={setPassword} />
                 <button className="auth-form__switch auth-form__forgot" type="button" onClick={onForgotPassword}>Mot de passe oublié ?</button>
             </div>
 
