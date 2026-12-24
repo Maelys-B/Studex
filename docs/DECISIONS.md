@@ -2,6 +2,7 @@
 
 Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute, on ne réécrit pas : une décision qui change en remplace une autre par une nouvelle ligne.
 
+- 2026-12-24 · Mot de passe oublié : lien valable 1 h (il donne la main sur le compte), aucun lien pour un compte dont l'adresse n'est pas confirmée (sinon la réinitialisation contournerait la vérification étudiant), et toutes les sessions sont coupées après le changement grâce à une version inscrite dans le token. (Maëlys)
 - 2026-12-23 · La file de matchmaking reste en mémoire, pas dans Redis : un joueur en file n'existe que tant que son WebSocket est ouvert, donc la file ne survivrait pas à un redémarrage. Redis n'y servira qu'avec plusieurs serveurs, avec un verrou. Remplace la partie « file » de la décision du jour sur Redis. Le compteur de joueurs en recherche se calcule sur la file en mémoire. (Anthonin)
 - 2026-12-23 · La colonne de fin de combat est `normal_finish Boolean @default(true)` dans `battles` : `false` seulement pour un combat coupé par un redémarrage du serveur. Un forfait, même après une déconnexion, est une fin normale : sinon, se déconnecter exprès sortirait un combat du plafond quotidien. (Anthonin)
 - 2026-12-23 · Redis fera aussi partie du compose de prod de l'infra 2. (Anthonin)

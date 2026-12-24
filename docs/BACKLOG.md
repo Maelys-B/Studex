@@ -32,6 +32,8 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - *À attribuer* · Validateur automatique de la grille d'équilibrage (logique pure + test), si l'outil passe dans l'application.
 
 ## Dette technique
+- *À attribuer* · Changer son mot de passe depuis le profil ne coupe pas les autres sessions : seule la réinitialisation augmente `users.token_version`.
+- *À attribuer* · Healthcheck du serveur trop court (`start_period: 30s` dans `docker-compose.yaml`) : avec l'import des écoles, le premier démarrage dépasse parfois 55 s, le serveur passe « unhealthy » et le front ne démarre pas (`docker compose up -d web` le relance). Passer à 120 s.
 - *À attribuer* · `boosterLogic.test.ts` et `evolutionLogic.test.ts` existent mais ne sont pas dans le script `test` de `server/package.json`.
 - *À attribuer* · `any` encore présent dans `studentCardValidation.ts` (`validateStudentCard`) et `tradeLogic.ts` (`validateSide`, `validateOffer`).
 - *À attribuer* · `server/Dockerfile` lance `db:seed:dev` à chaque démarrage : à retirer pour la production.
@@ -48,7 +50,6 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - *À attribuer* · `server/db/school-domains.sql` ne suit pas swot tout seul : GitHub Action mensuelle qui relance `npm run db:import-swot` et ouvre une PR à relire (écoles ajoutées ou bloquées). En attendant, relancer l'import à la main avant la bêta.
 
 ## V2 (à faire plus tard)
-- **Maëlys** (en cours) · Mot de passe oublié et bouton pour afficher le mot de passe (Trello #46).
 - **Maëlys** · Succès (Trello #37).
 - **Maëlys** · Classements individuels (Trello #40).
 - **Anthonin** · Mentions légales, confidentialité et export des données personnelles (Trello #45).
