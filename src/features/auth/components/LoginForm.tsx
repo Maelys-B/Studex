@@ -5,9 +5,10 @@ import {ResendVerificationButton} from './ResendVerificationButton'
 type LoginFormProps = {
     onLogin: () => void,
     onGoToRegister: () => void,
+    onForgotPassword: () => void,
 }
 
-export function LoginForm({onLogin, onGoToRegister }: LoginFormProps) {
+export function LoginForm({onLogin, onGoToRegister, onForgotPassword }: LoginFormProps) {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
@@ -60,6 +61,7 @@ export function LoginForm({onLogin, onGoToRegister }: LoginFormProps) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
+                <button className="auth-form__switch auth-form__forgot" type="button" onClick={onForgotPassword}>Mot de passe oublié ?</button>
             </div>
 
             {error && <p className="auth-form__error" role="alert">{error}</p>}
