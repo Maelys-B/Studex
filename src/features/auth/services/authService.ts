@@ -55,6 +55,16 @@ export async function resendVerification(email: string): Promise<string> {
     return String(json.message)
 }
 
+export async function forgotPassword(email: string): Promise<string> {
+    const json = await postAuth('forgot-password', { email })
+    return String(json.message)
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<string> {
+    const json = await postAuth('reset-password', { token, newPassword })
+    return String(json.message)
+}
+
 export async function getProfile(): Promise<User> {
     const response = await fetch(`${API_URL}/auth/profile`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },

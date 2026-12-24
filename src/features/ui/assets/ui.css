@@ -291,3 +291,50 @@
         gap: 32px;
     }
 }
+
+.password-input {
+    position: relative;
+    display: flex;
+    width: 100%;
+}
+
+.password-input .holo-input {
+    padding-right: 48px;
+}
+
+.password-input__toggle,
+.password-input__toggle:hover,
+.password-input__toggle:active {
+    border: none;
+    background: none;
+    transform: translateY(-50%);
+}
+
+.password-input__toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: inherit;
+    opacity: 0.7;
+}
+
+.password-input__toggle:hover,
+.password-input__toggle:focus-visible {
+    color: var(--accent);
+    opacity: 1;
+}
+
+.password-input__toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

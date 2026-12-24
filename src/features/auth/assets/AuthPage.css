@@ -183,6 +183,12 @@
     opacity: 0.85;
 }
 
+.auth-form__forgot {
+    align-self: flex-end;
+    padding: 0;
+    font-size: 0.9rem;
+}
+
 .auth-form__switch:disabled {
     opacity: 0.6;
     cursor: default;

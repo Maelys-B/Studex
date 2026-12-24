@@ -44,6 +44,29 @@ export const authController = {
         })
     },
 
+    async forgotPassword(req: Request, res: Response) {
+        const { email: rawEmail } = req.body ?? {}
+
+        if (typeof rawEmail !== 'string' || !rawEmail.trim()) throw new HttpError(400, 'Email requis')
+
+        await authService.forgotPassword(normalizeEmail(rawEmail))
+        res.json({
+            message: 'Demande reçue. Si cette adresse correspond à un compte, un lien pour changer ton mot de passe vient de partir.',
+        })
+    },
+
+    async resetPassword(req: Request, res: Response) {
+        const { token, newPassword } = req.body ?? {}
+
+        if (typeof token !== 'string' || !token) throw new HttpError(400, 'Lien de réinitialisation manquant')
+        if (typeof newPassword !== 'string' || !PASSWORD_REGEX.test(newPassword)) {
+            throw new HttpError(400, PASSWORD_RULES_MESSAGE)
+        }
+
+        await authService.resetPassword(token, newPassword)
+        res.json({ message: 'Mot de passe changé. Tu peux te connecter avec le nouveau.' })
+    },
+
     async login(req: Request, res: Response) {
         const { email: rawEmail, password } = req.body ?? {}
 

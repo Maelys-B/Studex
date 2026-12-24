@@ -13,7 +13,7 @@ async function start(t: TestContext) {
     const server = createServer()
     const connections = new Connections()
     const wss = startSocketServer(server, connections, {
-        readToken: token => (token === 'lea' ? 1 : null),
+        authenticate: async token => (token === 'lea' ? 1 : null),
         onConnect: id => log.push(`connect ${id}`),
         onMessage: (id, message) => log.push(`${message.type} ${id}`),
         onDisconnect: id => log.push(`disconnect ${id}`)

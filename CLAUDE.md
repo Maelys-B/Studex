@@ -134,6 +134,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Domaine | État |
 | --- | --- |
 | Inscription, connexion, profil, mot de passe | Fait |
+| Mot de passe oublié | Fait (lien par mail valable 1 h, toutes les sessions coupées après le changement, bouton pour afficher le mot de passe) |
 | Vérification par e-mail d'école | Fait (domaines importés de swot, lien de confirmation 24 h, connexion refusée avant le clic, adresse non modifiable ; sans secours manuel ni revérification annuelle) |
 | Création de la carte étudiante + validation admin | Fait |
 | Boosters (stock dans le temps, ouverture) | Fait |

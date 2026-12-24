@@ -1,32 +1,25 @@
 import { randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
-import jwt from 'jsonwebtoken'
 import { HttpError } from '../errors/HttpError.js'
 import { isUniqueViolation, prisma } from '../lib/prisma.js'
+import { signToken } from '../lib/token.js'
 import { emailVerificationRepository } from '../repositories/emailVerification.repository.js'
+import { passwordResetRepository } from '../repositories/passwordReset.repository.js'
 import { schoolDomainRepository } from '../repositories/schoolDomain.repository.js'
 import { userRepository } from '../repositories/user.repository.js'
 import type { PublicUser } from '../types.js'
 import { canResend, domainCandidates, hashToken, isExpired, pickSchool, verificationExpiry } from './emailVerificationLogic.js'
+import { canRequestReset, resetExpiry } from './passwordResetLogic.js'
+import { sendPasswordResetMail } from './passwordResetMail.js'
 import { sendVerificationMail } from './verificationMail.js'
 
-const JWT_SECRET = process.env.JWT_SECRET
-if (!JWT_SECRET) {
-    throw new Error('JWT_SECRET missing from .env')
-}
-
-function signToken(userId: number) {
-    return jwt.sign({ userId }, JWT_SECRET!, { expiresIn: '24h' })
-}
-
-function newVerificationToken() {
+function newMailToken() {
     const token = randomBytes(32).toString('base64url')
     return { token, tokenHash: hashToken(token) }
 }
 
-function mailInBackground(email: string, username: string, token: string) {
-    sendVerificationMail(email, username, token)
-        .catch(err => console.error('Envoi du mail de confirmation échoué :', err instanceof Error ? err.message : err))
+function sendInBackground(sending: Promise<void>, mailName: string) {
+    sending.catch(err => console.error(`Envoi du mail de ${mailName} échoué :`, err instanceof Error ? err.message : err))
 }
 
 async function findSchool(domain: string) {
@@ -51,7 +44,7 @@ export const authService = {
         }
 
         const hash = await bcrypt.hash(password, 10)
-        const { token, tokenHash } = newVerificationToken()
+        const { token, tokenHash } = newMailToken()
         const now = new Date()
 
         try {
@@ -64,7 +57,7 @@ export const authService = {
             throw err
         }
 
-        mailInBackground(email, username, token)
+        sendInBackground(sendVerificationMail(email, username, token), 'confirmation')
 
         return { email, school: school.school_name }
     },
@@ -78,13 +71,13 @@ export const authService = {
             throw new HttpError(400, 'Ce lien a expiré. Demande un nouveau mail depuis la page de connexion.', 'VERIFICATION_EXPIRED')
         }
 
-        const user = await prisma.$transaction(async tx => {
+        const { token_version, ...user } = await prisma.$transaction(async tx => {
             const verified = await userRepository.markEmailVerified(tx, verification.user_id)
             await emailVerificationRepository.delete(tx, verification.user_id)
             return verified
         })
 
-        return { token: signToken(user.id), user }
+        return { token: signToken(user.id, token_version), user }
     },
 
     async resendVerification(email: string) {
@@ -95,10 +88,10 @@ export const authService = {
         const previous = await emailVerificationRepository.findSentAt(user.id)
         if (previous && !canResend(previous.sent_at, now)) return
 
-        const { token, tokenHash } = newVerificationToken()
+        const { token, tokenHash } = newMailToken()
         await emailVerificationRepository.upsert(prisma, user.id, tokenHash, verificationExpiry(now), now)
 
-        mailInBackground(email, user.username, token)
+        sendInBackground(sendVerificationMail(email, user.username, token), 'confirmation')
     },
 
     async login(email: string, password: string) {
@@ -115,7 +108,37 @@ export const authService = {
         }
 
         const publicUser: PublicUser = { id: user.id, username: user.username, email: user.email, role: user.role, coins: user.coins }
-        return { token: signToken(user.id), user: publicUser }
+        return { token: signToken(user.id, user.token_version), user: publicUser }
+    },
+
+    async forgotPassword(email: string) {
+        const user = await userRepository.findVerificationStatus(email)
+        if (!user || !user.email_verified) return
+
+        const now = new Date()
+        const previous = await passwordResetRepository.findSentAt(user.id)
+        if (previous && !canRequestReset(previous.sent_at, now)) return
+
+        const { token, tokenHash } = newMailToken()
+        await passwordResetRepository.upsert(prisma, user.id, tokenHash, resetExpiry(now), now)
+
+        sendInBackground(sendPasswordResetMail(email, user.username, token), 'réinitialisation')
+    },
+
+    async resetPassword(token: string, newPassword: string) {
+        const reset = await passwordResetRepository.findByTokenHash(hashToken(token))
+        if (!reset) {
+            throw new HttpError(400, 'Ce lien est invalide ou a déjà servi.', 'RESET_INVALID')
+        }
+        if (isExpired(reset.expires_at, new Date())) {
+            throw new HttpError(400, 'Ce lien a expiré. Refais une demande depuis la page de connexion.', 'RESET_EXPIRED')
+        }
+
+        const hash = await bcrypt.hash(newPassword, 10)
+        await prisma.$transaction(async tx => {
+            await userRepository.resetPassword(tx, reset.user_id, hash)
+            await passwordResetRepository.delete(tx, reset.user_id)
+        })
     },
 
     async getProfile(userId: number) {

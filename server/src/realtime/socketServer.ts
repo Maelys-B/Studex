@@ -1,5 +1,5 @@
 import type { Server } from 'node:http'
-import { WebSocketServer, type WebSocket } from 'ws'
+import { WebSocketServer, type RawData, type WebSocket } from 'ws'
 import { parseClientMessage } from './parseMessage.js'
 import type { ClientMessage } from '../shared/protocol.js'
 import { sendMessage, type Connections } from './connection.js'
@@ -9,7 +9,7 @@ const HEARTBEAT_MS = 30000
 const MAX_MESSAGE_BYTES = 4096
 
 export type SocketHandlers = {
-    readToken: (token: string) => number | null,
+    authenticate: (token: string) => Promise<number | null>,
     onConnect: (userId: number) => void,
     onMessage: (userId: number, message: ClientMessage) => void,
     onDisconnect: (userId: number) => void
@@ -21,13 +21,14 @@ export function startSocketServer(server: Server, connections: Connections, hand
 
     wss.on('connection', socket => {
         let userId: number | null = null
+        let queue = Promise.resolve()
         const authTimer = setTimeout(() => socket.close(), AUTH_DELAY_MS)
 
         alive.add(socket)
         socket.on('pong', () => alive.add(socket))
         socket.on('error', () => socket.terminate())
 
-        socket.on('message', data => {
+        const handleMessage = async (data: RawData) => {
             if (socket.readyState !== socket.OPEN) return
 
             const message = parseClientMessage(data.toString())
@@ -41,7 +42,9 @@ export function startSocketServer(server: Server, connections: Connections, hand
                 return
             }
 
-            const tokenUserId = message.type === 'AUTH' ? handlers.readToken(message.token) : null
+            const tokenUserId = message.type === 'AUTH' ? await handlers.authenticate(message.token).catch(() => null) : null
+            if (socket.readyState !== socket.OPEN) return
+
             if (tokenUserId === null) {
                 sendMessage(socket, { type: 'ERROR', code: 'UNAUTHORIZED', message: 'Veuillez vous reconnecter' })
                 socket.close()
@@ -53,6 +56,12 @@ export function startSocketServer(server: Server, connections: Connections, hand
             connections.add(userId, socket)
             sendMessage(socket, { type: 'AUTH_OK', userId })
             handlers.onConnect(userId)
+        }
+
+        socket.on('message', data => {
+            queue = queue
+                .then(() => handleMessage(data))
+                .catch(err => console.error('Message WebSocket non traité :', err instanceof Error ? err.message : err))
         })
 
         socket.on('close', () => {

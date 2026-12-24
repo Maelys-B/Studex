@@ -3,6 +3,8 @@ import { LoginForm } from './features/auth/components/LoginForm'
 import { RegisterForm } from './features/auth/components/RegisterForm'
 import { AuthLayout } from './features/auth/components/AuthLayout'
 import { VerifyEmailPage } from './features/auth/components/VerifyEmailPage'
+import { ForgotPasswordForm } from './features/auth/components/ForgotPasswordForm'
+import { ResetPasswordPage } from './features/auth/components/ResetPasswordPage'
 import { getProfile } from './features/auth/services/authService'
 import { BoosterOpening } from './features/boosters/components/BoosterOpening'
 import { MyCardPage } from './features/creation-card/components/MyCardPage'
@@ -24,7 +26,7 @@ function App() {
   const { pathname } = useLocation()
   const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('token'))
   const [isAdmin, setIsAdmin] = useState(false)
-  const [authPage, setAuthPage] = useState<'login' | 'register'>('register')
+  const [authPage, setAuthPage] = useState<'login' | 'register' | 'forgot'>('register')
   const [user, setUser] = useState<User | null>(null)
   const [hasCard, setHasCard] = useState<boolean | null>(null)
   const navigate = useNavigate()
@@ -76,6 +78,24 @@ function App() {
     setAuthPage('login')
   }
 
+  const onPasswordReset = () => {
+    logout()
+    goToLogin()
+  }
+
+  const goToForgotPassword = () => {
+    navigate('/', { replace: true })
+    setAuthPage('forgot')
+  }
+
+  if (pathname === '/nouveau-mot-de-passe') {
+    return (
+      <AuthLayout>
+        <ResetPasswordPage onDone={onPasswordReset} onRequestNewLink={goToForgotPassword} />
+      </AuthLayout>
+    )
+  }
+
   if (!isLoggedIn) {
     return (
       <AuthLayout>
@@ -85,7 +105,10 @@ function App() {
           <LoginForm
             onLogin={() => setIsLoggedIn(true)}
             onGoToRegister={() => setAuthPage('register')}
+            onForgotPassword={() => setAuthPage('forgot')}
           />
+        ) : authPage === 'forgot' ? (
+          <ForgotPasswordForm onGoToLogin={() => setAuthPage('login')} />
         ) : (
           <RegisterForm onGoToLogin={() => setAuthPage('login')} />
         )}
