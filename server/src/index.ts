@@ -14,7 +14,7 @@ import { tradeRouter } from './routes/trade.routes.js'
 import { notificationRouter } from './routes/notification.routes.js'
 import { deckRouter } from './routes/deck.routes.js'
 import { errorHandler } from './middleware/errorHandler.js'
-import { readToken } from './lib/token.js'
+import { sessionService } from './services/session.service.js'
 import { redis } from './lib/redis.js'
 import { Connections } from './realtime/connection.js'
 import { startSocketServer } from './realtime/socketServer.js'
@@ -84,7 +84,7 @@ queue.start()
 setInterval(() => sendQueueStatus(queue, send), QUEUE_STATUS_MS).unref()
 
 startSocketServer(server, connections, {
-    readToken,
+    authenticate: sessionService.authenticate,
     onConnect: userId => {
         rooms.connect(userId)
         presenceService.setOnline(userId).catch(err => console.error('Présence non enregistrée', err))

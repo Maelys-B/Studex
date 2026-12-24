@@ -20,7 +20,19 @@ export const userRepository = {
     },
 
     markEmailVerified(db: Db, id: number) {
-        return db.user.update({ where: { id }, data: { email_verified: true }, select: publicFields })
+        return db.user.update({ where: { id }, data: { email_verified: true }, select: { ...publicFields, token_version: true } })
+    },
+
+    findTokenVersion(id: number) {
+        return prisma.user.findUnique({ where: { id }, select: { token_version: true } })
+    },
+
+    resetPassword(db: Db, id: number, password: string) {
+        return db.user.update({
+            where: { id },
+            data: { password, token_version: { increment: 1 } },
+            select: { id: true },
+        })
     },
 
     findUsername(id: number) {

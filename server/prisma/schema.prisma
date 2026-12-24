@@ -19,6 +19,9 @@ model User {
   ranked_battles Int       @default(0)
   // Vrai une fois le lien du mail d'école cliqué : avant, pas de connexion (CLAUDE.md, règle 9).
   email_verified Boolean   @default(false)
+  // Augmenté à chaque réinitialisation du mot de passe : les tokens de connexion signés avec
+  // une ancienne valeur sont refusés, ce qui déconnecte toutes les sessions ouvertes.
+  token_version  Int       @default(0)
 
   card                   Card?
   collection             UserCard[]
@@ -37,6 +40,7 @@ model User {
   battlesAsPlayerB       Battle[]     @relation("BattlePlayerB")
   deck                   Deck?
   emailVerification      EmailVerification?
+  passwordReset          PasswordReset?
   blocksMade             Block[]      @relation("BlockBlocker")
   blocksReceived         Block[]      @relation("BlockBlocked")
 
@@ -178,6 +182,18 @@ model EmailVerification {
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "email_verifications_user_fk")
 
   @@map("email_verifications")
+}
+
+// Lien « mot de passe oublié » en cours : un seul par compte, seule l'empreinte du jeton est stockée.
+model PasswordReset {
+  user_id    Int      @id
+  token_hash String   @unique(map: "uniq_reset_token_hash") @db.Char(64)
+  expires_at DateTime @db.Timestamp(0)
+  sent_at    DateTime @default(now()) @db.Timestamp(0)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "password_resets_user_fk")
+
+  @@map("password_resets")
 }
 
 // Domaines d'adresses reconnus comme des écoles. Un sous-domaine est accepté
