@@ -5,7 +5,6 @@ import { BattleError } from '../errors/BattleError.js'
 import { battleService } from '../services/battle.service.js'
 import { blockService } from '../services/block.service.js'
 import { abuseService } from '../services/abuse.service.js'
-import { formatWait } from '../services/abusePenaltyLogic.js'
 import type { ClientMessage, ServerMessage } from '../shared/protocol.js'
 
 type Send = (userId: number, message: ServerMessage) => void
@@ -23,7 +22,7 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
             return 0
         })
         if (wait <= 0) return false
-        send(userId, { type: 'ERROR', code: 'ACTION_BLOCKED', message: `Tu pourras relancer un combat dans ${formatWait(wait)}` })
+        send(userId, { type: 'BLOCKED', remainingMs: wait })
         return true
     }
 
@@ -45,7 +44,7 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
                 battleService.loadPlayer(userId),
                 battleService.loadBot(botId),
             ])
-            if (busy(userId)) return
+            if (busy(userId) || await blocked(userId)) return
             pending.open(player.fighter, bot, false)
         } catch (err) {
             failed(userId, err)
@@ -61,7 +60,7 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
                 battleService.loadPlayer(userId),
                 blockService.hiddenIds(userId),
             ])
-            if (busy(userId)) return
+            if (busy(userId) || await blocked(userId)) return
             queue.join(userId, mmr, fighter, Date.now(), avoid)
         } catch (err) {
             failed(userId, err)

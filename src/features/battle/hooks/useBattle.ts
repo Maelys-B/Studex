@@ -7,10 +7,14 @@ import { battleReducer, initialBattleState } from '../services/battleReducer'
 export function useBattle() {
     const [status, setStatus] = useState(battleSocket.getStatus())
     const [state, dispatch] = useReducer(battleReducer, initialBattleState)
+    const [blockedUntil, setBlockedUntil] = useState<number | null>(null)
 
     useEffect(() => {
         const offStatus = battleSocket.onStatus(setStatus)
-        const offMessage = battleSocket.onMessage(dispatch)
+        const offMessage = battleSocket.onMessage(message => {
+            if (message.type === 'BLOCKED') setBlockedUntil(Date.now() + message.remainingMs)
+            dispatch(message)
+        })
         battleSocket.start()
         return () => {
             offStatus()
@@ -38,7 +42,7 @@ export function useBattle() {
     const forfeit = () =>
         state.battle !== null && battleSocket.send({ type: 'FORFEIT', battleId: state.battle.battleId })
 
-    return { status, ...state, joinQueue, leaveQueue, playBot, setLineup, play, forfeit, dismissResult }
+    return { status, blockedUntil, ...state, joinQueue, leaveQueue, playBot, setLineup, play, forfeit, dismissResult }
 }
 
 export type BattleApi = ReturnType<typeof useBattle>

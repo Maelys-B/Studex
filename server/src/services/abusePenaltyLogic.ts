@@ -31,11 +31,3 @@ export function blockDurationMs(strike: number, now: Date): number {
 export function shouldReportToModeration(strike: number): boolean {
     return strike >= REPORT_FROM_STRIKE
 }
-
-export function formatWait(ms: number): string {
-    const seconds = Math.ceil(ms / SECOND_MS)
-    if (seconds < 60) return `${seconds} s`
-    const minutes = Math.ceil(seconds / 60)
-    if (minutes < 60) return `${minutes} min`
-    return `${Math.ceil(minutes / 60)} h`
-}

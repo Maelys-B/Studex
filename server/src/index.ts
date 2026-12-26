@@ -89,10 +89,18 @@ startSocketServer(server, connections, {
     onConnect: userId => {
         rooms.connect(userId)
         presenceService.setOnline(userId).catch(err => console.error('Présence non enregistrée', err))
+        abuseService.remainingBlock(userId)
+            .then(remainingMs => {
+                if (remainingMs > 0) send(userId, { type: 'BLOCKED', remainingMs })
+            })
+            .catch(err => console.error('Blocage non vérifié', err))
     },
     onMessage: createMessageHandler(rooms, queue, pending, send),
     onFlood: userId => {
-        abuseService.recordFlood(userId).catch(err => console.error('Infraction non enregistrée', err))
+        queue.leave(userId)
+        abuseService.recordFlood(userId)
+            .then(({ blockMs }) => send(userId, { type: 'BLOCKED', remainingMs: blockMs }))
+            .catch(err => console.error('Infraction non enregistrée', err))
     },
     onDisconnect: userId => {
         queue.leave(userId)

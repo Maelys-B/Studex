@@ -24,8 +24,9 @@ La limite ci-dessus protège le serveur, mais elle est par connexion : un script
 | 3ᵉ et suivantes | impossible de lancer un combat jusqu'à minuit, heure de Paris, et le joueur est signalé à la modération |
 
 - **Seuls `JOIN_QUEUE` et `PLAY_BOT` sont bloqués.** `ACTION`, `FORFEIT` et `SET_LINEUP` restent permis : un joueur sanctionné en plein combat doit pouvoir finir sa partie, sinon il perdrait au chrono.
+- **La recherche en cours est annulée dès la sanction** : le joueur est retiré de la file (il reçoit `QUEUE_LEFT`), sinon une recherche lancée avant l'abus pouvait encore aboutir à un combat pendant le blocage. Un lancement déjà en route (chargement du joueur en base) revérifie le blocage avant d'entrer dans la file ou de créer le match contre un bot. Un match déjà trouvé, en cours de mise en place, n'est pas annulé : l'adversaire n'y est pour rien.
 - **Remise à zéro chaque semaine** : le compteur expire 7 jours après la première infraction du cycle. Une récidive une semaine plus tard repart à 30 secondes.
-- **Le joueur est prévenu au moment de lancer** : le serveur répond `ACTION_BLOCKED` avec le temps restant (« Tu pourras relancer un combat dans 30 s »), affiché dans le même pop-up rouge.
+- **Le joueur voit le compte à rebours pendant tout le blocage** : le serveur envoie `BLOCKED` avec le temps restant au moment de la sanction, à chaque reconnexion (un rechargement de page ne fait pas disparaître le blocage) et à chaque tentative de lancer un combat. Le front affiche, sur la page Combat seulement, un grand rectangle rouge au milieu de l'écran, au-dessus de tout (« Combat bloqué — Trop de messages envoyés. Tu pourras relancer un combat dans : 0:27 »). Le compteur défile seconde par seconde et le rectangle disparaît à la fin. Les clics le traversent (`pointer-events: none`) pour ne pas empêcher de naviguer pendant un blocage qui peut durer jusqu'à minuit, et il est caché tant qu'un combat ou une mise en place est à l'écran : la sanction ne touche que le lancement, un joueur sanctionné doit pouvoir lire et finir sa partie. L'heure de fin est calculée côté navigateur à partir de la durée restante reçue, pas d'une heure serveur : une horloge mal réglée ne la fausse pas.
 - **Pas de bannissement automatique.** Une machine qui bannit sans humain finirait par punir un joueur à tort (bug du front, jeton volé), et il n'existe encore aucun outil pour débannir. La décision revient à la modération.
 
 ### Signalement à la modération
@@ -55,11 +56,13 @@ La limite ci-dessus protège le serveur, mais elle est par connexion : un script
 - `server/src/realtime/rateLimiter.test.ts` : tests de la règle.
 - `server/src/realtime/socketServer.ts` : constantes `RATE_LIMIT` et `RATE_WINDOW_MS`, un `RateLimiter` par connexion.
 - `server/src/realtime/socketServer.test.ts` : test du flood avec un vrai serveur.
-- `server/src/shared/protocol.ts` : codes d'erreur `RATE_LIMITED` et `ACTION_BLOCKED`.
-- `server/src/services/abusePenaltyLogic.ts` (+ test) : durée de chaque sanction, minuit à Paris, texte de l'attente.
+- `server/src/shared/protocol.ts` : code d'erreur `RATE_LIMITED` et message `BLOCKED`.
+- `server/src/services/abusePenaltyLogic.ts` (+ test) : durée de chaque sanction, minuit à Paris.
 - `server/src/services/abuse.service.ts` : enregistre une infraction et applique le blocage.
 - `server/src/repositories/abuseState.repository.ts` : compteurs et blocages dans Redis.
 - `server/src/realtime/messageHandler.ts` : refuse `JOIN_QUEUE` et `PLAY_BOT` pendant un blocage.
+- `server/src/shared/countdown.ts` (+ test) : écrit un temps restant en `0:27` ou `8:00:15` ; partagé avec le front par l'alias `@shared`.
+- `src/features/battle/components/BlockedNotice.tsx` : le rectangle du compte à rebours, monté dans `BattleProvider` sur la route `/battle`. L'état `blockedUntil` est dans `useBattle`.
 - `src/features/battle/services/toastErrors.ts` : liste des codes d'erreur affichés dans le pop-up.
 - `server/prisma/schema.prisma` et la migration `20261226000000_add_abuse_reports` : table `abuse_reports`.
 - `server/src/repositories/abuseReport.repository.ts` : écrit un signalement, résume par joueur.
