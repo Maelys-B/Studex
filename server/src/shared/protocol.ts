@@ -22,6 +22,7 @@ export type ClientMessage =
 export type ErrorCode = 
     | 'BAD_MESSAGE'
     | 'RATE_LIMITED'
+    | 'ACTION_BLOCKED'
     | 'UNAUTHORIZED'
     | 'INVALID_LINEUP'
     | 'ALREADY_BUSY'

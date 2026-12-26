@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SocketStatus } from '../services/battleSocket'
+import { isToastError } from '../services/toastErrors'
 import { useBattleApi } from '../hooks/battleContext'
 import { OpponentSelect } from './OpponentSelect'
 import { QueueWait } from './QueueWait'
@@ -107,7 +108,7 @@ export function BattlePage() {
                             disabled={battle.status !== 'open'}
                             onConfirm={battle.setLineup}
                         />
-                        {battle.error && battle.error.code !== 'RATE_LIMITED' && (
+                        {battle.error && !isToastError(battle.error.code) && (
                             <p className="stage__error" role="alert">{battle.error.message}</p>
                         )}
                     </div>
@@ -124,7 +125,7 @@ export function BattlePage() {
 
             {battle.status !== 'open' && <p>{STATUS_LABELS[battle.status]}</p>}
             {battle.notice && <p role="status">{battle.notice}</p>}
-            {battle.error && battle.error.code !== 'RATE_LIMITED' && <p role="alert">{battle.error.message}</p>}
+            {battle.error && !isToastError(battle.error.code) && <p role="alert">{battle.error.message}</p>}
 
             {battle.queueing ? (
                 <QueueWait searching={battle.searching} onCancel={battle.leaveQueue} />

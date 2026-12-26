@@ -15,6 +15,7 @@ export type SocketHandlers = {
     authenticate: (token: string) => Promise<number | null>,
     onConnect: (userId: number) => void,
     onMessage: (userId: number, message: ClientMessage) => void,
+    onFlood: (userId: number) => void,
     onDisconnect: (userId: number) => void
 }
 
@@ -70,6 +71,7 @@ export function startSocketServer(server: Server, connections: Connections, hand
             }
             if (verdict === 'warn') {
                 sendMessage(socket, { type: 'ERROR', code: 'RATE_LIMITED', message: 'Attention : trop de messages, ralentis' })
+                if (userId !== null) handlers.onFlood(userId)
             }
             if (verdict !== 'allow') return
 

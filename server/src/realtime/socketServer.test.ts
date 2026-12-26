@@ -16,6 +16,7 @@ async function start(t: TestContext) {
         authenticate: async token => (token === 'lea' ? 1 : null),
         onConnect: id => log.push(`connect ${id}`),
         onMessage: (id, message) => log.push(`${message.type} ${id}`),
+        onFlood: id => log.push(`flood ${id}`),
         onDisconnect: id => log.push(`disconnect ${id}`)
     })
     server.listen(0)
@@ -94,6 +95,7 @@ test('ignore les messages en trop puis coupe la connexion', async t => {
 
     const errors = lea.received.filter(m => m.type === 'ERROR' && m.code === 'RATE_LIMITED')
     assert.equal(errors.length, 1)
+    assert.equal(log.filter(entry => entry === 'flood 1').length, 1)
     assert.ok(log.filter(entry => entry.startsWith('LEAVE_QUEUE')).length <= 29)
 })
 
