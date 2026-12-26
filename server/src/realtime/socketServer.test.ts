@@ -83,6 +83,20 @@ test('signale un message invalide sans fermer la connexion', async t => {
     assert.equal(lea.socket.readyState, WebSocket.OPEN)
 })
 
+test('ignore les messages en trop puis coupe la connexion', async t => {
+    const { url, log } = await start(t)
+    const lea = await open(url)
+    lea.send({ type: 'AUTH', token: 'lea' })
+    await waitFor(() => lea.received.length === 1)
+    for (let i = 0; i < 100; i++) lea.send({ type: 'LEAVE_QUEUE' })
+    await once(lea.socket, 'close')
+    await waitFor(() => log.includes('disconnect 1'))
+
+    const errors = lea.received.filter(m => m.type === 'ERROR' && m.code === 'RATE_LIMITED')
+    assert.equal(errors.length, 1)
+    assert.ok(log.filter(entry => entry.startsWith('LEAVE_QUEUE')).length <= 29)
+})
+
 test('le dernier onglet remplace le premier sans déconnecter le joueur', async t => {
     const { url, log, connections } = await start(t)
     const first = await open(url)

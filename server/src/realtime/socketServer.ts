@@ -3,7 +3,10 @@ import { WebSocketServer, type RawData, type WebSocket } from 'ws'
 import { parseClientMessage } from './parseMessage.js'
 import type { ClientMessage } from '../shared/protocol.js'
 import { sendMessage, type Connections } from './connection.js'
+import { RateLimiter } from './rateLimiter.js'
 
+const RATE_LIMIT = 30
+const RATE_WINDOW_MS = 10000
 const AUTH_DELAY_MS = 5000
 const HEARTBEAT_MS = 30000
 const MAX_MESSAGE_BYTES = 4096
@@ -22,6 +25,7 @@ export function startSocketServer(server: Server, connections: Connections, hand
     wss.on('connection', socket => {
         let userId: number | null = null
         let queue = Promise.resolve()
+        const limiter = new RateLimiter(RATE_LIMIT, RATE_WINDOW_MS)
         const authTimer = setTimeout(() => socket.close(), AUTH_DELAY_MS)
 
         alive.add(socket)
@@ -59,6 +63,16 @@ export function startSocketServer(server: Server, connections: Connections, hand
         }
 
         socket.on('message', data => {
+            const verdict = limiter.check(Date.now())
+            if (verdict === 'close') {
+                socket.close(1008, 'Trop de messages')
+                return
+            }
+            if (verdict === 'warn') {
+                sendMessage(socket, { type: 'ERROR', code: 'RATE_LIMITED', message: 'Trop de messages, ralentis' })
+            }
+            if (verdict !== 'allow') return
+
             queue = queue
                 .then(() => handleMessage(data))
                 .catch(err => console.error('Message WebSocket non traité :', err instanceof Error ? err.message : err))
