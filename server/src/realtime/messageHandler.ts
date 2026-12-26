@@ -4,6 +4,7 @@ import type { RoomManager } from '../battle/roomManager.js'
 import { BattleError } from '../errors/BattleError.js'
 import { battleService } from '../services/battle.service.js'
 import { blockService } from '../services/block.service.js'
+import { abuseService } from '../services/abuse.service.js'
 import type { ClientMessage, ServerMessage } from '../shared/protocol.js'
 
 type Send = (userId: number, message: ServerMessage) => void
@@ -12,6 +13,16 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
     function busy(userId: number): boolean {
         if (!rooms.isBusy(userId) && !queue.has(userId) && !pending.has(userId)) return false
         send(userId, { type: 'ERROR', code: 'ALREADY_BUSY', message: 'Tu es déjà en combat ou dans la file' })
+        return true
+    }
+
+    async function blocked(userId: number): Promise<boolean> {
+        const wait = await abuseService.remainingBlock(userId).catch(err => {
+            console.error('Blocage non vérifié', err)
+            return 0
+        })
+        if (wait <= 0) return false
+        send(userId, { type: 'BLOCKED', remainingMs: wait })
         return true
     }
 
@@ -26,13 +37,14 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
 
     async function playBot(userId: number, botId: string) {
         if (busy(userId)) return
+        if (await blocked(userId)) return
 
         try {
             const [player, bot] = await Promise.all([
                 battleService.loadPlayer(userId),
                 battleService.loadBot(botId),
             ])
-            if (busy(userId)) return
+            if (busy(userId) || await blocked(userId)) return
             pending.open(player.fighter, bot, false)
         } catch (err) {
             failed(userId, err)
@@ -41,13 +53,14 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
 
     async function joinQueue(userId: number) {
         if (busy(userId)) return
+        if (await blocked(userId)) return
 
         try {
             const [{ fighter, mmr }, avoid] = await Promise.all([
                 battleService.loadPlayer(userId),
                 blockService.hiddenIds(userId),
             ])
-            if (busy(userId)) return
+            if (busy(userId) || await blocked(userId)) return
             queue.join(userId, mmr, fighter, Date.now(), avoid)
         } catch (err) {
             failed(userId, err)

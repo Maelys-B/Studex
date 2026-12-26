@@ -16,6 +16,7 @@ async function start(t: TestContext) {
         authenticate: async token => (token === 'lea' ? 1 : null),
         onConnect: id => log.push(`connect ${id}`),
         onMessage: (id, message) => log.push(`${message.type} ${id}`),
+        onFlood: id => log.push(`flood ${id}`),
         onDisconnect: id => log.push(`disconnect ${id}`)
     })
     server.listen(0)
@@ -81,6 +82,21 @@ test('signale un message invalide sans fermer la connexion', async t => {
     await waitFor(() => lea.received.length === 2)
     assert.equal(lea.received[1].type === 'ERROR' && lea.received[1].code, 'BAD_MESSAGE')
     assert.equal(lea.socket.readyState, WebSocket.OPEN)
+})
+
+test('ignore les messages en trop puis coupe la connexion', async t => {
+    const { url, log } = await start(t)
+    const lea = await open(url)
+    lea.send({ type: 'AUTH', token: 'lea' })
+    await waitFor(() => lea.received.length === 1)
+    for (let i = 0; i < 100; i++) lea.send({ type: 'LEAVE_QUEUE' })
+    await once(lea.socket, 'close')
+    await waitFor(() => log.includes('disconnect 1'))
+
+    const errors = lea.received.filter(m => m.type === 'ERROR' && m.code === 'RATE_LIMITED')
+    assert.equal(errors.length, 1)
+    assert.equal(log.filter(entry => entry === 'flood 1').length, 1)
+    assert.ok(log.filter(entry => entry.startsWith('LEAVE_QUEUE')).length <= 29)
 })
 
 test('le dernier onglet remplace le premier sans déconnecter le joueur', async t => {

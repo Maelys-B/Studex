@@ -152,7 +152,8 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Constitution du deck (5 cartes) | Fait (page `/deck`, `GET` et `PUT /api/deck`, deck revalidé à chaque combat) |
 | Matchmaking joueur contre joueur et MMR | Fait (recherche non bloquante, appariement sur le MMR, mise en place de 30 s, repli sur un bot après 25 s, nombre de joueurs en recherche affiché) |
 | Combat entre amis par invitation | À faire |
-| Récompenses de combat + plafond quotidien, anti-abus | À faire (phase 8) |
+| Limitation de débit WebSocket + sanctions par compte | Fait (30 messages par 10 s et par connexion ; 1ʳᵉ infraction 30 s sans lancer de combat, 2ᵉ 1 min, 3ᵉ jusqu'à minuit, remise à zéro au bout de 7 jours ; pas de ban automatique ; la 3ᵉ est listée dans la section « Abus de messages WebSocket » de la page Modération) |
+| Récompenses de combat + plafond quotidien, autres anti-abus | À faire (phase 8) |
 | Simulations bot contre bot, équilibrage | À faire (phase 9) |
 | Bêta fermée (comptes de test uniquement) | À faire (phase 10) |
 | Classements, boutique, ligues, raids, succès | À faire (V2/V3) |
@@ -168,7 +169,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Talents** : existent dans le code, absents des règles figées. À documenter ou retirer.
 - **Force des bots mesurée sur des cartes inventées** : les paliers de bot (800 à 1400) viennent d'un tournoi de simulation utilisant un jeu de cartes fabriqué pour l'occasion, faute de statistiques arrêtées pour les vraies cartes de combat. À refaire en phase 9. L'écart entre les paliers 1200 et 1400 est aujourd'hui trop faible (49 % au lieu de ~76 %).
 - **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
-- **CORS ouvert** (`cors()`) et pas de limitation de débit : à corriger avant toute ouverture publique. Vaut aussi pour les messages WebSocket, dont `JOIN_QUEUE` / `LEAVE_QUEUE`.
+- **CORS ouvert** (`cors()`) et pas de limitation de débit sur l'API HTTP : à corriger avant toute ouverture publique. Les messages WebSocket sont limités (30 par 10 s et par connexion, coupure au triple) et les récidivistes sont sanctionnés par compte, voir `docs/documentation/limitation-debit-websocket.md`.
 - **Un seul serveur** : la file de matchmaking et les salles de combat sont en mémoire ; Redis garde seulement la liste des combats en cours (enregistrés en nul au redémarrage) et la présence, deux clés vidées au démarrage. Plusieurs serveurs demanderont la file dans Redis avec un verrou (infra 3). Voir `docs/documentation/redis.md`.
 - **Blocage de joueur** : fait depuis la page Amis, pas encore depuis l'écran de résultat d'un combat (règle 7 : partout où un joueur en voit un autre). Voir `docs/documentation/blocage.md`. Voir `docs/documentation/blocage.md`.
 - **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).

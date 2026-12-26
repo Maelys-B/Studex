@@ -21,6 +21,7 @@ export type ClientMessage =
 
 export type ErrorCode = 
     | 'BAD_MESSAGE'
+    | 'RATE_LIMITED'
     | 'UNAUTHORIZED'
     | 'INVALID_LINEUP'
     | 'ALREADY_BUSY'
@@ -60,4 +61,5 @@ export type ServerMessage =
     | { type: 'BATTLE_UPDATE', battle: BattleSnapshot, events: BattleEvent[] }
     | { type: 'OPPONENT_CONNECTION', battleId: string, connected: boolean }
     | { type: 'REPLACED' }
+    | { type: 'BLOCKED', remainingMs: number }
     | { type: 'ERROR', code: ErrorCode, message: string }

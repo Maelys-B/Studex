@@ -41,6 +41,7 @@ model User {
   deck                   Deck?
   emailVerification      EmailVerification?
   passwordReset          PasswordReset?
+  abuseReports           AbuseReport[]
   blocksMade             Block[]      @relation("BlockBlocker")
   blocksReceived         Block[]      @relation("BlockBlocked")
 
@@ -267,6 +268,24 @@ model TradeItem {
   @@index([giver_id])
   @@index([card_id])
   @@map("trade_items")
+}
+
+// Un joueur qui atteint la 3e infraction de la semaine est signalé à la modération (une ligne par jour au plus).
+// Le nombre de lignes d'un joueur dit combien de fois il a récidivé ; la décision d'un ban reste humaine.
+model AbuseReport {
+  id         Int       @id @default(autoincrement())
+  user_id    Int
+  kind       AbuseKind
+  created_at DateTime  @default(now()) @db.Timestamp(0)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "abuse_reports_user_fk")
+
+  @@index([kind, user_id], map: "idx_abuse_kind_user")
+  @@map("abuse_reports")
+}
+
+enum AbuseKind {
+  websocket_flood
 }
 
 enum Role {

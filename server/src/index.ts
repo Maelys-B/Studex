@@ -26,6 +26,7 @@ import { QUEUE_STATUS_MS, sendQueueStatus } from './battle/queueStatus.js'
 import { createMessageHandler } from './realtime/messageHandler.js'
 import { battleService } from './services/battle.service.js'
 import { presenceService } from './services/presence.service.js'
+import { abuseService } from './services/abuse.service.js'
 import type { ServerMessage } from './shared/protocol.js'
 
 const app = express()
@@ -88,8 +89,19 @@ startSocketServer(server, connections, {
     onConnect: userId => {
         rooms.connect(userId)
         presenceService.setOnline(userId).catch(err => console.error('Présence non enregistrée', err))
+        abuseService.remainingBlock(userId)
+            .then(remainingMs => {
+                if (remainingMs > 0) send(userId, { type: 'BLOCKED', remainingMs })
+            })
+            .catch(err => console.error('Blocage non vérifié', err))
     },
     onMessage: createMessageHandler(rooms, queue, pending, send),
+    onFlood: userId => {
+        queue.leave(userId)
+        abuseService.recordFlood(userId)
+            .then(({ blockMs }) => send(userId, { type: 'BLOCKED', remainingMs: blockMs }))
+            .catch(err => console.error('Infraction non enregistrée', err))
+    },
     onDisconnect: userId => {
         queue.leave(userId)
         pending.cancel(userId)
