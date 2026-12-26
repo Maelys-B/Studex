@@ -21,12 +21,21 @@ La limite ci-dessus protège le serveur, mais elle est par connexion : un script
 | --- | --- |
 | 1ʳᵉ | impossible de lancer un combat pendant 30 secondes |
 | 2ᵉ | impossible de lancer un combat pendant 1 minute |
-| 3ᵉ et suivantes | impossible de lancer un combat jusqu'à minuit, heure de Paris |
+| 3ᵉ et suivantes | impossible de lancer un combat jusqu'à minuit, heure de Paris, et le joueur est signalé à la modération |
 
 - **Seuls `JOIN_QUEUE` et `PLAY_BOT` sont bloqués.** `ACTION`, `FORFEIT` et `SET_LINEUP` restent permis : un joueur sanctionné en plein combat doit pouvoir finir sa partie, sinon il perdrait au chrono.
 - **Remise à zéro chaque semaine** : le compteur expire 7 jours après la première infraction du cycle. Une récidive une semaine plus tard repart à 30 secondes.
 - **Le joueur est prévenu au moment de lancer** : le serveur répond `ACTION_BLOCKED` avec le temps restant (« Tu pourras relancer un combat dans 30 s »), affiché dans le même pop-up rouge.
 - **Pas de bannissement automatique.** Une machine qui bannit sans humain finirait par punir un joueur à tort (bug du front, jeton volé), et il n'existe encore aucun outil pour débannir. La décision revient à la modération.
+
+### Signalement à la modération
+
+À la 3ᵉ infraction de la semaine, le serveur écrit une ligne dans la table `abuse_reports` (type `websocket_flood`). La page **Modération** (admin) a une section « Cartes » puis une section « Abus de messages WebSocket » : un tableau avec, pour chaque joueur, le nombre de signalements et la date du dernier. Le nombre de lignes dit combien de fois le joueur a récidivé, ce qui permet de décider d'un ban en connaissance de cause.
+
+- **Une ligne par joueur et par jour au plus** : le jour d'abus est marqué dans Redis (`abuse:reported:<id>`, jusqu'à minuit). Un script qui se reconnecte en boucle ne remplit donc pas la table : le nombre affiché est un nombre de jours d'abus.
+- **Une section par type d'abus** : la colonne `kind` est un `ENUM`. Un nouveau type d'abus ajoute une valeur à l'enum et une entrée dans `SECTIONS` de `AbuseSection.tsx`.
+- La route `GET /api/admin/abuses` est réservée aux admins.
+- **Pas encore de bouton « Bannir »** : le projet n'a aucune notion de joueur banni (colonne, refus de connexion, coupure des sessions, débannissement). C'est un sujet à part, voir les points ouverts.
 - Les sockets pas encore authentifiés ne sont pas sanctionnés : il n'y a pas de compte à qui attribuer l'infraction.
 
 ## Pourquoi c'est fait ainsi
@@ -52,6 +61,10 @@ La limite ci-dessus protège le serveur, mais elle est par connexion : un script
 - `server/src/repositories/abuseState.repository.ts` : compteurs et blocages dans Redis.
 - `server/src/realtime/messageHandler.ts` : refuse `JOIN_QUEUE` et `PLAY_BOT` pendant un blocage.
 - `src/features/battle/services/toastErrors.ts` : liste des codes d'erreur affichés dans le pop-up.
+- `server/prisma/schema.prisma` et la migration `20261226000000_add_abuse_reports` : table `abuse_reports`.
+- `server/src/repositories/abuseReport.repository.ts` : écrit un signalement, résume par joueur.
+- `server/src/services/admin.service.ts`, `controllers/admin.controller.ts`, `routes/admin.routes.ts` : route `GET /api/admin/abuses`.
+- `src/features/admin/components/AbuseSection.tsx`, `AdminPage.tsx`, `service/adminApi.ts` : sections de la page Modération.
 
 ## Ce qui a changé
 
@@ -62,6 +75,7 @@ La limite ci-dessus protège le serveur, mais elle est par connexion : un script
 
 ## Points ouverts
 
+- Bannir un joueur depuis la page Modération : demande une colonne de ban, le refus à la connexion (API et WebSocket), la coupure des sessions ouvertes et un déblocage.
 - Pas de limitation sur l'API HTTP (`express-rate-limit` demanderait une nouvelle dépendance, à valider).
 - Le compteur est en mémoire, par serveur : avec plusieurs serveurs, il restera par connexion, donc sans changement.
 - Le front ne s'arrête pas de se reconnecter après une coupure pour flood : un front qui enverrait en boucle par erreur reviendrait chaque seconde. Il faudrait un statut dédié dans `SocketStatus` si le cas se présente.

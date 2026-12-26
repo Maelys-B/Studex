@@ -8,3 +8,4 @@ adminRouter.use(verifyToken, verifyAdmin)
 
 adminRouter.get('/cards/pending', adminController.listPendingCards)
 adminRouter.patch('/cards/:id', adminController.setCardStatus)
+adminRouter.get('/abuses', adminController.listAbuses)

@@ -7,6 +7,7 @@ const TIME_ZONE = 'Europe/Paris'
 export const STRIKE_WINDOW_SECONDS = 7 * 24 * 60 * 60
 export const FIRST_BLOCK_MS = 30 * SECOND_MS
 export const SECOND_BLOCK_MS = MINUTE_MS
+export const REPORT_FROM_STRIKE = 3
 
 export function msUntilMidnight(now: Date): number {
     const parts = new Intl.DateTimeFormat('en-GB', {
@@ -25,6 +26,10 @@ export function blockDurationMs(strike: number, now: Date): number {
     if (strike <= 1) return FIRST_BLOCK_MS
     if (strike === 2) return SECOND_BLOCK_MS
     return msUntilMidnight(now)
+}
+
+export function shouldReportToModeration(strike: number): boolean {
+    return strike >= REPORT_FROM_STRIKE
 }
 
 export function formatWait(ms: number): string {

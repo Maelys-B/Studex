@@ -56,3 +56,56 @@
     stroke-linejoin: round;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
+
+.moderation__section {
+    display: flex;
+    flex-direction: column;
+    gap: 3vh;
+}
+
+.moderation__heading {
+    width: fit-content;
+    margin: 0;
+    padding-bottom: 4px;
+    border-bottom: 3px solid var(--accent);
+    color: var(--cream);
+    font-family: var(--font-title);
+    font-size: clamp(1.5rem, 3.5vh, 2rem);
+    font-weight: 800;
+}
+
+.moderation__hint {
+    max-width: 70ch;
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.moderation__section .moderation__empty {
+    margin: 0;
+}
+
+.moderation__abuses {
+    padding: 18px 22px;
+    overflow-x: auto;
+}
+
+.moderation__table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+}
+
+.moderation__table th {
+    padding: 8px 14px;
+    color: var(--accent-light);
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.moderation__table td {
+    padding: 10px 14px;
+    border-top: 1px solid rgba(255, 190, 150, 0.2);
+}

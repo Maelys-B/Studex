@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { blockDurationMs, formatWait, msUntilMidnight } from './abusePenaltyLogic.js'
+import { blockDurationMs, formatWait, msUntilMidnight, shouldReportToModeration } from './abusePenaltyLogic.js'
 
 const NOW = new Date('2026-12-26T12:00:00Z')
 
@@ -32,4 +32,11 @@ test('l’attente s’écrit en secondes, minutes ou heures arrondies vers le ha
     assert.equal(formatWait(61_000), '2 min')
     assert.equal(formatWait(3_599_000), '1 h')
     assert.equal(formatWait(5_400_000), '2 h')
+})
+
+test('la modération est prévenue à partir de la troisième infraction', () => {
+    assert.equal(shouldReportToModeration(1), false)
+    assert.equal(shouldReportToModeration(2), false)
+    assert.equal(shouldReportToModeration(3), true)
+    assert.equal(shouldReportToModeration(4), true)
 })

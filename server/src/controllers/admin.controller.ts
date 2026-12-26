@@ -7,6 +7,10 @@ export const adminController = {
         res.json(await adminService.listPendingCards())
     },
 
+    async listAbuses(_req: Request, res: Response) {
+        res.json(await adminService.listAbuses())
+    },
+
     async setCardStatus(req: Request, res: Response) {
         const status = req.body?.status
         if (status !== 'approved' && status !== 'rejected') {
