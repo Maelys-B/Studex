@@ -69,7 +69,7 @@ export function startSocketServer(server: Server, connections: Connections, hand
                 return
             }
             if (verdict === 'warn') {
-                sendMessage(socket, { type: 'ERROR', code: 'RATE_LIMITED', message: 'Trop de messages, ralentis' })
+                sendMessage(socket, { type: 'ERROR', code: 'RATE_LIMITED', message: 'Attention : trop de messages, ralentis' })
             }
             if (verdict !== 'allow') return
 

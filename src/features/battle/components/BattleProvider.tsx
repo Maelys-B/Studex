@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { BattleContext } from '../hooks/battleContext'
 import { useBattle } from '../hooks/useBattle'
+import { RateLimitToast } from './RateLimitToast'
 
 type BattleProviderProps = {
     children: ReactNode
@@ -16,5 +17,10 @@ export function BattleProvider({ children }: BattleProviderProps) {
         if (matchId) navigate('/battle')
     }, [matchId, navigate])
 
-    return <BattleContext.Provider value={battle}>{children}</BattleContext.Provider>
+    return (
+        <BattleContext.Provider value={battle}>
+            {children}
+            <RateLimitToast error={battle.error} />
+        </BattleContext.Provider>
+    )
 }

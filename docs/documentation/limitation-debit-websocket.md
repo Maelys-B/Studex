@@ -31,11 +31,13 @@ Au bout de 10 secondes, le compteur repart à zéro. Un joueur normal envoie env
 
 ## Ce qui a changé
 
-- Nouveau code d'erreur `RATE_LIMITED` dans le protocole. Le front ne traite aucun code d'erreur en particulier pour l'instant : le message reste donc ignoré côté interface.
+- Nouveau code d'erreur `RATE_LIMITED` dans le protocole, avec le message « Attention : trop de messages, ralentis ».
+- Côté front, le reducer de combat range toute erreur dans `state.error`. `RateLimitToast` (monté dans `BattleProvider`, donc visible à tout moment du combat) affiche ce message dans un pop-up rouge qui disparaît après 4 secondes. `BattlePage` n'affiche plus ce code en texte simple, pour ne pas le dire deux fois.
+- Après une coupure (code 1008), `battleSocket` se reconnecte seul au bout de 1 s, comme pour toute coupure sauf `replaced` et `unauthorized`.
 - Quand le serveur ferme une connexion, les messages déjà acceptés mais encore en file ne sont pas traités (le socket n'est plus ouvert).
 
 ## Points ouverts
 
 - Pas de limitation sur l'API HTTP (`express-rate-limit` demanderait une nouvelle dépendance, à valider).
 - Le compteur est en mémoire, par serveur : avec plusieurs serveurs, il restera par connexion, donc sans changement.
-- Le front pourrait afficher un message quand il reçoit `RATE_LIMITED`.
+- Le front ne s'arrête pas de se reconnecter après une coupure pour flood : un front qui enverrait en boucle par erreur reviendrait chaque seconde. Il faudrait un statut dédié dans `SocketStatus` si le cas se présente.

@@ -107,7 +107,9 @@ export function BattlePage() {
                             disabled={battle.status !== 'open'}
                             onConfirm={battle.setLineup}
                         />
-                        {battle.error && <p className="stage__error" role="alert">{battle.error.message}</p>}
+                        {battle.error && battle.error.code !== 'RATE_LIMITED' && (
+                            <p className="stage__error" role="alert">{battle.error.message}</p>
+                        )}
                     </div>
                 )}
             </BattleStage>
@@ -122,7 +124,7 @@ export function BattlePage() {
 
             {battle.status !== 'open' && <p>{STATUS_LABELS[battle.status]}</p>}
             {battle.notice && <p role="status">{battle.notice}</p>}
-            {battle.error && <p role="alert">{battle.error.message}</p>}
+            {battle.error && battle.error.code !== 'RATE_LIMITED' && <p role="alert">{battle.error.message}</p>}
 
             {battle.queueing ? (
                 <QueueWait searching={battle.searching} onCancel={battle.leaveQueue} />
