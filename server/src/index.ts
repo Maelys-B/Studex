@@ -19,6 +19,7 @@ import { startSocketServer } from './realtime/socketServer.js'
 import { RoomManager } from './battle/roomManager.js'
 import { MatchQueue } from './battle/matchQueue.js'
 import { PendingMatches } from './battle/pendingMatches.js'
+import { FriendInvites } from './battle/friendInvites.js'
 import { createMessageHandler } from './realtime/messageHandler.js'
 import { battleService } from './services/battle.service.js'
 import type { ServerMessage } from './shared/protocol.js'
@@ -61,6 +62,8 @@ const rooms = new RoomManager(send, record => {
 
 const pending = new PendingMatches({ createRoom: rooms.createRoom, send })
 
+const invites = new FriendInvites({ send })
+
 const queue = new MatchQueue({
     openMatch: pending.open,
     loadBot: mmr => battleService.loadBotForMmr(mmr),
@@ -71,10 +74,18 @@ queue.start()
 startSocketServer(server, connections, {
     readToken,
     onConnect: userId => rooms.connect(userId),
-    onMessage: createMessageHandler(rooms, queue, pending, send),
+    onMessage: createMessageHandler({
+        rooms,
+        queue,
+        pending,
+        invites,
+        send,
+        isOnline: userId => connections.isConnected(userId)
+    }),
     onDisconnect: userId => {
         queue.leave(userId)
         pending.cancel(userId)
+        invites.dropAll(userId, name => `${name} s’est déconnecté`)
         rooms.disconnect(userId)
     }
 })

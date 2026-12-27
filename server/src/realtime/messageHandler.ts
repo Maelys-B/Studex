@@ -1,3 +1,4 @@
+import type { FriendInvites } from '../battle/friendInvites.js'
 import type { MatchQueue } from '../battle/matchQueue.js'
 import type { PendingMatches } from '../battle/pendingMatches.js'
 import type { RoomManager } from '../battle/roomManager.js'
@@ -7,11 +8,36 @@ import type { ClientMessage, ServerMessage } from '../shared/protocol.js'
 
 type Send = (userId: number, message: ServerMessage) => void
 
-export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pending: PendingMatches, send: Send) {
-    function busy(userId: number): boolean {
-        if (!rooms.isBusy(userId) && !queue.has(userId) && !pending.has(userId)) return false
+export type HandlerOptions = {
+    rooms: RoomManager,
+    queue: MatchQueue,
+    pending: PendingMatches,
+    invites: FriendInvites,
+    send: Send,
+    isOnline: (userId: number) => boolean
+}
+
+export function createMessageHandler({ rooms, queue, pending, invites, send, isOnline }: HandlerOptions) {
+    function engaged(userId: number): boolean {
+        return rooms.isBusy(userId) || queue.has(userId) || pending.has(userId)
+    }
+
+    function fighting(userId: number): boolean {
+        if (!engaged(userId)) return false
         send(userId, { type: 'ERROR', code: 'ALREADY_BUSY', message: 'Tu es déjà en combat ou dans la file' })
         return true
+    }
+
+    function busy(userId: number): boolean {
+        if (fighting(userId)) return true
+        if (!invites.has(userId)) return false
+
+        send(userId, { type: 'ERROR', code: 'ALREADY_BUSY', message: 'Tu attends déjà la réponse d’un ami' })
+        return true
+    }
+
+    function release(userId: number) {
+        invites.dropAll(userId, name => `${name} a lancé un autre combat`)
     }
 
     function failed(userId: number, err: unknown) {
@@ -32,6 +58,7 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
                 battleService.loadBot(botId),
             ])
             if (busy(userId)) return
+            release(userId)
             pending.open(player.fighter, bot, false)
         } catch (err) {
             failed(userId, err)
@@ -44,7 +71,51 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
         try {
             const { fighter, mmr } = await battleService.loadPlayer(userId)
             if (busy(userId)) return
+            release(userId)
             queue.join(userId, mmr, fighter)
+        } catch (err) {
+            failed(userId, err)
+        }
+    }
+
+    function away(userId: number, name: string): boolean {
+        if (isOnline(userId) && !engaged(userId)) return false
+        send(userId, { type: 'ERROR', code: 'FRIEND_AWAY', message: `${name} n’est pas disponible pour un combat` })
+        return true
+    }
+
+    async function inviteFriend(userId: number, friendId: number) {
+        if (busy(userId)) return
+
+        try {
+            const { fighter, friend } = await battleService.loadInvite(userId, friendId)
+            if (busy(userId)) return
+            if (away(friend.id, friend.username)) return
+
+            invites.open(fighter, fighter.name, friend.id, friend.username)
+        } catch (err) {
+            failed(userId, err)
+        }
+    }
+
+    async function acceptInvite(userId: number, inviteId: string) {
+        const found = invites.find(userId, inviteId)
+        if (!found || fighting(userId) || away(found.fromId, found.fromName)) return
+
+        try {
+            const { fighter } = await battleService.loadPlayer(userId)
+            if (fighting(userId)) return
+
+            const invite = invites.accept(userId, inviteId)
+            if (!invite) return
+
+            if (away(invite.fromId, invite.fromName)) {
+                const message = `Le combat avec ${invite.fromName} n’a pas pu commencer`
+                send(invite.fromId, { type: 'INVITE_CLOSED', inviteId, message })
+                send(invite.toId, { type: 'INVITE_CLOSED', inviteId, message })
+                return
+            }
+            pending.open(invite.fighter, fighter, false)
         } catch (err) {
             failed(userId, err)
         }
@@ -60,6 +131,18 @@ export function createMessageHandler(rooms: RoomManager, queue: MatchQueue, pend
                 break
             case 'PLAY_BOT':
                 void playBot(userId, message.botId)
+                break
+            case 'INVITE_FRIEND':
+                void inviteFriend(userId, message.friendId)
+                break
+            case 'CANCEL_INVITE':
+                invites.cancel(userId, message.inviteId)
+                break
+            case 'ACCEPT_INVITE':
+                void acceptInvite(userId, message.inviteId)
+                break
+            case 'DECLINE_INVITE':
+                invites.decline(userId, message.inviteId)
                 break
             case 'SET_LINEUP':
                 pending.setLineup(userId, message.matchId, message.lineup)

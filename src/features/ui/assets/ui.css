@@ -71,6 +71,18 @@
     font-weight: 600;
 }
 
+.page-hint {
+    max-width: 48ch;
+    margin: 1.2rem auto 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.page-hint a {
+    color: var(--accent-light);
+}
+
 .page-loading {
     margin: 20vh auto;
     color: var(--cream);

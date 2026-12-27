@@ -9,6 +9,7 @@ import { CoinToss } from './CoinToss'
 import { BattleBoard } from './BattleBoard'
 import { BattleResult } from './BattleResult'
 import { PageTitle } from '../../ui/components/PageTitle'
+import { Link } from 'react-router'
 import { INTRO_MS } from '@shared/protocol'
 
 const STATUS_LABELS: Record<SocketStatus, string> = {
@@ -127,10 +128,16 @@ export function BattlePage() {
             {battle.queueing ? (
                 <QueueWait onCancel={battle.leaveQueue} />
             ) : (
-                <OpponentSelect
-                    disabled={battle.status !== 'open'}
-                    onPlay={opponent => (opponent.kind === 'queue' ? battle.joinQueue() : battle.playBot(opponent.botId))}
-                />
+                <>
+                    <OpponentSelect
+                        disabled={battle.status !== 'open'}
+                        onPlay={opponent => (opponent.kind === 'queue' ? battle.joinQueue() : battle.playBot(opponent.botId))}
+                    />
+                    <p className="page-hint">
+                        Envie d'affronter quelqu'un que tu connais ? Défie un ami depuis la page{' '}
+                        <Link to="/friends">Amis</Link> : le combat est amical et ne compte pas au classement.
+                    </p>
+                </>
             )}
         </section>
     )

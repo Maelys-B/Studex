@@ -19,6 +19,7 @@ export function useBattle() {
     }, [])
 
     const dismissResult = useCallback(() => dispatch({ type: 'DISMISS_RESULT' }), [])
+    const dismissInviteNotice = useCallback(() => dispatch({ type: 'DISMISS_INVITE_NOTICE' }), [])
 
     const joinQueue = () =>
         battleSocket.send({ type: 'JOIN_QUEUE' })
@@ -29,6 +30,18 @@ export function useBattle() {
     const playBot = (botId: string) =>
         battleSocket.send({ type: 'PLAY_BOT', botId })
 
+    const inviteFriend = (friendId: number) =>
+        battleSocket.send({ type: 'INVITE_FRIEND', friendId })
+
+    const cancelInvite = (inviteId: string) =>
+        battleSocket.send({ type: 'CANCEL_INVITE', inviteId })
+
+    const acceptInvite = (inviteId: string) =>
+        battleSocket.send({ type: 'ACCEPT_INVITE', inviteId })
+
+    const declineInvite = (inviteId: string) =>
+        battleSocket.send({ type: 'DECLINE_INVITE', inviteId })
+
     const setLineup = (lineup: Lineup) =>
         state.match !== null && battleSocket.send({ type: 'SET_LINEUP', matchId: state.match.matchId, lineup })
 
@@ -38,7 +51,22 @@ export function useBattle() {
     const forfeit = () =>
         state.battle !== null && battleSocket.send({ type: 'FORFEIT', battleId: state.battle.battleId })
 
-    return { status, ...state, joinQueue, leaveQueue, playBot, setLineup, play, forfeit, dismissResult }
+    return {
+        status,
+        ...state,
+        joinQueue,
+        leaveQueue,
+        playBot,
+        inviteFriend,
+        cancelInvite,
+        acceptInvite,
+        declineInvite,
+        setLineup,
+        play,
+        forfeit,
+        dismissResult,
+        dismissInviteNotice
+    }
 }
 
 export type BattleApi = ReturnType<typeof useBattle>

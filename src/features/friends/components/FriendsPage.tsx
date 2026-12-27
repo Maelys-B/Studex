@@ -6,6 +6,8 @@ import { ReportModal } from '../../reports/components/ReportModal'
 import { PageTitle } from '../../ui/components/PageTitle'
 import { TradesPanel } from '../../trades/components/TradesPanel'
 import { TradeOfferModal } from '../../trades/components/TradeOfferModal'
+import { ChallengeButton } from '../../battle/components/ChallengeButton'
+import { InviteError } from '../../battle/components/InviteError'
 import '../assets/FriendsPage.css'
 
 function Initial({ username }: { username: string }) {
@@ -152,6 +154,7 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
                         <span>Mes amis</span>
                         <span className="holo-panel__count">{friends.length}</span>
                     </h2>
+                    <InviteError />
                     <ul className="friends__list">
                         {friends.length === 0 && <li className="holo-panel__empty">Pas encore d'amis.</li>}
                         {friends.map(f => (
@@ -159,6 +162,7 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
                                 <Initial username={f.username} />
                                 <span className="friend-row__name">{f.username}</span>
                                 <div className="friend-row__actions">
+                                    <ChallengeButton friendId={f.id} username={f.username} />
                                     <button className="holo-btn holo-btn--accept" onClick={() => setTradePartner(f)}>Échanger</button>
                                     <button className="holo-btn holo-btn--ghost" onClick={() => run(() => removeFriend(f.id))}>Retirer</button>
                                     {reportButton(f.id, f.username)}

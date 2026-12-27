@@ -13,6 +13,18 @@ export const friendshipRepository = {
         })
     },
 
+    async findFriend(userId: number, otherId: number) {
+        const link = await prisma.friendship.findFirst({
+            where: { ...pair(userId, otherId), status: 'accepted' },
+            select: {
+                requester: { select: { id: true, username: true } },
+                addressee: { select: { id: true, username: true } },
+            },
+        })
+        if (!link) return null
+        return link.requester.id === otherId ? link.requester : link.addressee
+    },
+
     createRequest(requesterId: number, addresseeId: number) {
         return prisma.friendship.create({
             data: { requester_id: requesterId, addressee_id: addresseeId, ...pair(requesterId, addresseeId) },
