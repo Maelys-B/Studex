@@ -228,6 +228,9 @@ Les quatre paliers sont ordonnés. Attentes Elo : environ 76 % pour 200 points d
 400 et 97 % pour 600. La graine 99 donne les mêmes résultats à 2 points près. Le tournoi complet
 prend environ 5 minutes.
 
+Après le resserrement de la grille (mêmes réglages, 12 cartes), les paliers tiennent : Apprenti contre
+Novice 83,3 %, Stratège contre Apprenti 73,9 %, Vétéran contre Stratège 72,7 %.
+
 ### Économiser son énergie
 
 La tactique et la notée ne dépensent plus en bouclier l'énergie qui servira à une attaque de la carte

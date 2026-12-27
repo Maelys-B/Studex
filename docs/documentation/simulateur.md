@@ -44,27 +44,25 @@ Les deux camps jouent avec le même bot. On ne compte que les combats où un seu
 carte ; le score est celui de ce deck (victoire 1, nul 0,5). 50 % = neutre. La carte compte même si
 elle reste en réserve.
 
-## Grille d'équilibrage : mesure du 2026-12-27, avant resserrement
-
-La grille a été resserrée après cette mesure (voir `docs/DECISIONS.md`). Les chiffres ci-dessous
-décrivent l'ancienne grille.
+## Grille d'équilibrage resserrée : mesure du 2026-12-27
 
 Bot Vétéran, 2000 combats par mesure, graine 1, les 12 cartes de combat du seed.
 
 - **Respect** : aucune carte ne sort de la grille de `.claude/skills/carte/SKILL.md`.
-- **Cartes** : de 40,5 % (Tombé dans les pommes, rare) à 57,8 % (La semaine des partiels,
-  légendaire).
-- **Rareté**, entre des paquets fictifs construits au plafond de la grille :
+- **Cartes** : de 42,6 % (Tombé dans les pommes, rare) à 55,4 % (Stack Overflow à la rescousse),
+  contre 40,5 à 57,8 % avec l'ancienne grille.
+- **Rareté**, entre des paquets fictifs construits au plafond de la grille (ancienne valeur entre
+  parenthèses) :
 
 | | Commune | Peu commune | Rare | Épique |
 | --- | --- | --- | --- | --- |
-| Peu commune | 80,1 % | | | |
-| Rare | 90,1 % | 71,1 % | | |
-| Épique | 93,2 % | 81,3 % | 66,6 % | |
-| Légendaire | 97,7 % | 87,0 % | 78,8 % | 69,0 % |
+| Peu commune | 61,7 % (80,1) | | | |
+| Rare | 76,9 % (90,1) | 63,9 % (71,1) | | |
+| Épique | 81,8 % (93,2) | 74,8 % (81,3) | 59,4 % (66,6) | |
+| Légendaire | 89,9 % (97,7) | 83,3 % (87,0) | 74,9 % (78,8) | 65,5 % (69,0) |
 
-- **Combinaisons**, au plafond rare (A = attaque, D = défense, chiffre = coût) : de 62,8 %
-  (A1 + A2) à 37,8 % (A3 + D2). La grille ne limite pas les combinaisons.
+- **Combinaisons**, au plafond rare (A = attaque, D = défense, chiffre = coût) : de 58,5 %
+  (A1 + A2) à 39,4 % (A3 + D1). La grille ne limite pas les combinaisons.
 
-**La grille n'est pas validée en l'état** : le poids voulu pour la rareté reste à décider. Les paquets au plafond sont un cas extrême : les cartes réelles sont plus proches les unes
-des autres.
+Les paquets au plafond sont un cas extrême : les cartes réelles sont plus proches les unes des
+autres.
