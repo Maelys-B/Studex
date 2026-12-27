@@ -184,3 +184,25 @@ test('le taux d\'erreur remplace parfois le choix du bot', () => {
     assert.notDeepEqual(always(state, createRandom(2)), { type: 'PASS' })
     assert.deepEqual(never(state, createRandom(2)), { type: 'PASS' })
 })
+
+for (const [name, choose] of [['tacticien', chooseTacticalAction], ['stratège', chooseExpertAction]] as const) {
+    test(`le bot ${name} économise au lieu de poser un bouclier inutile à sa survie`, () => {
+        const action = choose(
+            view({ active: card(1, 100, [guard(25, 1), hit(75, 3)]), energy: 1 }),
+            createRandom(1)
+        )
+        assert.deepEqual(action, { type: 'PASS' })
+    })
+
+    test(`le bot ${name} dépense son énergie en bouclier quand cela sauve sa carte`, () => {
+        const action = choose(
+            view({
+                active: card(1, 30, [guard(60, 1), hit(75, 3)]),
+                foeActive: card(9, 100, [hit(50, 1), hit(50, 1)]),
+                energy: 1,
+            }),
+            createRandom(1)
+        )
+        assert.deepEqual(action, { type: 'USE_ABILITY', index: 0 })
+    })
+}

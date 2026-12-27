@@ -1,6 +1,6 @@
 import { KOS_TO_WIN } from '../../shared/rules.js'
 import type { Action, PlayerView } from '../../shared/type.js'
-import { affordableAbilities, incomingThreat } from './botLogic.js'
+import { affordableAbilities, incomingThreat, savingForAttack } from './botLogic.js'
 
 const WIN = 10000
 const KO = 1000
@@ -35,9 +35,11 @@ export function scoreAction(view: PlayerView, action: Action, threat: number, we
             return score
         }
 
-        let score = Math.min(option.shield, threat) * weights.guard
-        if (threat >= me.active.hp && threat - option.shield < me.active.hp) score += weights.survive
-        return score
+        const lifesaving = threat >= me.active.hp && threat - option.shield < me.active.hp
+        if (!lifesaving && savingForAttack(view)) return -weights.tempo
+
+        const score = Math.min(option.shield, threat) * weights.guard
+        return lifesaving ? score + weights.survive : score
     }
 
     if (action.type === 'SWITCH') {
@@ -55,10 +57,7 @@ export function scoreAction(view: PlayerView, action: Action, threat: number, we
         return card ? card.hp : -Infinity
     }
 
-    const banked = me.active.abilities.some(
-        ability => ability.kind === 'attack' && ability.cost > me.energy && ability.cost <= me.energy + 1
-    )
-    return banked ? -weights.tempo : -weights.tempo * 3
+    return savingForAttack(view) ? 0 : -weights.tempo * 3
 }
 
 export function chooseExpertAction(view: PlayerView, random: () => number, weights: ExpertWeights = EXPERT_WEIGHTS): Action {

@@ -1,5 +1,5 @@
 import type { Action, PlayerView } from '../../shared/type.js'
-import { affordableAbilities, bestGuard, incomingThreat, killers, savesActive, sturdiest, survivors } from './botLogic.js'
+import { affordableAbilities, bestGuard, incomingThreat, killers, savesActive, savingForAttack, sturdiest, survivors } from './botLogic.js'
 
 function pick<T>(items: T[], random: () => number): T {
     return items[Math.floor(random() * items.length)]
@@ -40,6 +40,8 @@ export function chooseTacticalAction(view: PlayerView, random: () => number): Ac
         null
     )
     if (strongest && strongest.damage > 0) return { type: 'USE_ABILITY', index: strongest.index }
+
+    if (savingForAttack(view)) return { type: 'PASS' }
 
     const guard = bestGuard(view)
     if (guard) return { type: 'USE_ABILITY', index: guard.index }

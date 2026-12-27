@@ -3,8 +3,8 @@
 Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello n'en est que la vue graphique. Une ligne par point, précédée de la personne qui s'en charge (d'après la carte Trello indiquée) ou de « À attribuer ». Quand une personne commence un point, elle ajoute « (en cours) » après son nom et le détaille dans son `docs/CURRENT.local.md` ; le point disparaît d'ici quand il est fusionné.
 
 ## Équilibrage (phase 9)
-- **Anthonin** · Refaire le tournoi des bots sur les vraies cartes de combat : les paliers 800 à 1400 ont été mesurés sur un jeu inventé.
-- **Anthonin** · L'écart Stratège (1200) / Vétéran (1400) ne donne que 49 % de victoires au lieu de ~76 % : les deux paliers du haut sont trop proches.
+- **Anthonin** (en cours) · Refaire le tournoi des bots sur les vraies cartes de combat : les paliers 800 à 1400 ont été mesurés sur un jeu inventé.
+- **Anthonin** (en cours) · Stratège (1200) et Vétéran (1400) sont à égalité (Vétéran : 48,9 % au lieu de ~76 %) : les deux paliers du haut sont trop proches.
 - **Anthonin** (en cours) · Le script de simulation bot contre bot est resté hors dépôt : à reprendre comme vrai outil ; les poids sont déjà dans `EXPERT_WEIGHTS`.
 - **Anthonin** · Valider la grille d'équilibrage de `.claude/skills/carte/SKILL.md` (encore une proposition) avec les simulations.
 - **Anthonin** · Les combats contre un bot abandonnés par des scripts d'essai sont en base (`battles`) : les exclure des statistiques d'équilibrage.

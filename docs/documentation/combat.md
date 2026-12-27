@@ -154,12 +154,15 @@ suffit, sinon passer sur une carte du banc qui survit ; sinon frapper le plus fo
 
 **Notée** (`expertBot.ts`) donne une note à chaque action légale et prend la meilleure. Elle tient
 compte de choses que la tactique ignore : le bouclier adverse (une attaque entièrement absorbée
-ne vaut rien), les dégâts gaspillés au-delà des PV de la cible, et l'énergie mise de côté pour
-une attaque payable au tour suivant.
+ne vaut rien), les dégâts gaspillés au-delà des PV de la cible, et l'énergie à mettre de côté pour
+une attaque pas encore payable.
 
 Le calcul de la menace est commun aux deux : l'adversaire gagne 1 énergie en début de tour, donc
 la menace est la plus forte attaque de sa carte active payable avec `énergie + 1`. Son talent est
 connu (il est dans la vue), donc le bonus de `striker` est compté.
+
+Les deux stratégies économisent aussi leur énergie quand une attaque de la carte active n'est pas
+encore payable (voir « Économiser son énergie »).
 
 ### Pourquoi ces niveaux-là
 
@@ -180,14 +183,8 @@ Dans un combat qui se gagne au premier à 3 KO, garder sa carte en vie vaut plus
 quelques dégâts. Les paliers suivent donc la force mesurée et non la sophistication du code : la
 tactique est en haut de l'échelle.
 
-Deux limites à garder en tête :
-
-- Les mesures utilisent un **jeu de cartes inventé** pour la simulation, car les statistiques des
-  vraies cartes de combat ne sont pas encore arrêtées (voir section 9 de `CLAUDE.md`). Tout ceci
-  est à refaire quand elles le seront (phase 9).
-- L'écart entre Stratège (1200) et Vétéran (1400) est très faible (49 %) alors que 200 points de
-  MMR devraient donner environ 76 %. Les deux niveaux du haut sont plus proches que leur MMR ne
-  le laisse croire.
+**Ce tableau ne vaut plus** : il a été mesuré sur un jeu de cartes inventé, et les bots ont changé
+depuis. La mesure actuelle est dans « Simulation bot contre bot » ci-dessous.
 
 Les poids de la stratégie notée sont réglables (`EXPERT_WEIGHTS`) justement pour pouvoir refaire
 ce réglage en phase 9 sans toucher à la logique.
@@ -213,24 +210,25 @@ ainsi autant sur les deux. La même graine redonne exactement le même tableau. 
 une victoire pour 1 et un nul pour 0,5 ; c'est lui qu'on compare à l'attente Elo (~76 % pour 200
 points d'écart).
 
-Première mesure sur les 10 cartes du seed (2026-12-27, 4000 combats par paire, graine 1), score de
-la ligne contre la colonne :
+Mesure sur les 10 cartes du seed (2026-12-27, 4000 combats par paire, graine 1), score de la ligne
+contre la colonne :
 
 | | Novice | Apprenti | Stratège |
 | --- | --- | --- | --- |
-| Apprenti | 54,7 % | | |
-| Stratège | 54,9 % | 52,5 % | |
-| Vétéran | 49,6 % | 47,3 % | 43,7 % |
+| Apprenti | 82,8 % | | |
+| Stratège | 92,3 % | 71,4 % | |
+| Vétéran | 91,6 % | 70,2 % | 48,9 % |
 
-Les paliers ne sont **plus ordonnés** : le Vétéran (le plus haut) est le plus faible, et aucun écart
-n'approche les 76 % attendus. Le tableau précédent, mesuré sur des cartes inventées, ne vaut plus.
+Novice, Apprenti et Stratège sont bien ordonnés. **Stratège et Vétéran restent à égalité** alors
+que 200 points de MMR les séparent (~76 % attendus) : c'est le point à corriger.
 
-Cause observée : les bots posent un bouclier au lieu de garder leur énergie. Sur une carte avec une
-défense peu chère et une attaque chère, l'énergie gagnée chaque tour repart aussitôt en bouclier.
-La tactique le fait quand aucune attaque n'est payable ; la notée aussi, car un bouclier y vaut au
-moins 0 alors que passer son tour est pénalisé. Cela arrive sur environ un tour sur deux pour le
-Stratège et le Vétéran, contre un sur quatre pour le Novice. Corriger demande de changer la logique
-des bots ; le Vétéran n'utilise pas `EXPERT_WEIGHTS`.
+### Économiser son énergie
+
+Les deux stratégies ne dépensent plus en bouclier l'énergie qui servira à une attaque de la carte
+active pas encore payable (`savingForAttack` dans `botLogic.ts`). Exception : un bouclier qui sauve
+la carte active est toujours posé. Avant ce changement, les bots posaient un bouclier environ un
+tour sur deux au lieu d'économiser et n'atteignaient pas leurs grosses attaques : le Vétéran
+faisait alors 49,6 % contre le Novice.
 
 ### Étiquette « Bot »
 
