@@ -13,10 +13,10 @@ export const MINIMUMS: Limits = { hp: 60, values: [20, 40, 60] }
 
 export const GRID: Record<Rarity, Limits> = {
     common: { hp: 75, values: [25, 45, 65] },
-    uncommon: { hp: 80, values: [30, 50, 70] },
-    rare: { hp: 85, values: [30, 55, 75] },
-    epic: { hp: 90, values: [30, 55, 80] },
-    legendary: { hp: 95, values: [30, 60, 85] },
+    uncommon: { hp: 77, values: [26, 47, 67] },
+    rare: { hp: 80, values: [27, 49, 70] },
+    epic: { hp: 82, values: [28, 51, 72] },
+    legendary: { hp: 85, values: [30, 53, 75] },
 }
 
 export type CardScore = {

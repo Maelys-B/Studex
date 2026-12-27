@@ -44,7 +44,10 @@ Les deux camps jouent avec le même bot. On ne compte que les combats où un seu
 carte ; le score est celui de ce deck (victoire 1, nul 0,5). 50 % = neutre. La carte compte même si
 elle reste en réserve.
 
-## Grille d'équilibrage : mesure du 2026-12-27
+## Grille d'équilibrage : mesure du 2026-12-27, avant resserrement
+
+La grille a été resserrée après cette mesure (voir `docs/DECISIONS.md`). Les chiffres ci-dessous
+décrivent l'ancienne grille.
 
 Bot Vétéran, 2000 combats par mesure, graine 1, les 12 cartes de combat du seed.
 

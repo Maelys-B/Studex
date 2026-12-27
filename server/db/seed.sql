@@ -30,10 +30,10 @@ ON DUPLICATE KEY UPDATE description = VALUES(description), image = VALUES(image)
 
 UPDATE cards SET hp = CASE id
     WHEN 11 THEN 70 WHEN 12 THEN 60
-    WHEN 13 THEN 75 WHEN 14 THEN 80
-    WHEN 15 THEN 65 WHEN 16 THEN 85
-    WHEN 17 THEN 70 WHEN 18 THEN 90
-    WHEN 19 THEN 70 WHEN 20 THEN 95
+    WHEN 13 THEN 75 WHEN 14 THEN 77
+    WHEN 15 THEN 65 WHEN 16 THEN 80
+    WHEN 17 THEN 70 WHEN 18 THEN 82
+    WHEN 19 THEN 70 WHEN 20 THEN 85
 END
 WHERE id BETWEEN 11 AND 20;
 
@@ -45,18 +45,18 @@ INSERT INTO card_attacks (card_id, slot, name, kind, energy_cost, damage, descri
     (12, 2, 'Double expresso', 'attack', 2, 45, 'Inflige 45 dégâts. Il n''a pas dormi non plus.'),
     (13, 1, 'Connexion instable', 'attack', 1, 20, 'Inflige 20 dégâts. Le chargement n''en finit pas.'),
     (13, 2, 'Coupure en plein rendu', 'attack', 3, 65, 'Inflige 65 dégâts. Tout est perdu, sans sauvegarde.'),
-    (14, 1, 'Annuler', 'defense', 1, 30, 'Bloque 30 dégâts. Comme si rien ne s''était passé.'),
+    (14, 1, 'Annuler', 'defense', 1, 26, 'Bloque 26 dégâts. Comme si rien ne s''était passé.'),
     (14, 2, 'Ctrl+Z x 50', 'attack', 2, 45, 'Inflige 45 dégâts. Plus rien ne reste de la veille.'),
-    (15, 1, 'Dernière minute', 'attack', 2, 50, 'Inflige 50 dégâts. La panique rend très productif.'),
-    (15, 2, 'Commit sans relire', 'attack', 3, 75, 'Inflige 75 dégâts. Pas le temps de tester.'),
+    (15, 1, 'Dernière minute', 'attack', 2, 49, 'Inflige 49 dégâts. La panique rend très productif.'),
+    (15, 2, 'Commit sans relire', 'attack', 3, 70, 'Inflige 70 dégâts. Pas le temps de tester.'),
     (16, 1, 'Copier-coller', 'attack', 1, 25, 'Inflige 25 dégâts. Sans lire la réponse.'),
-    (16, 2, 'Réponse de 2014', 'defense', 2, 55, 'Bloque 55 dégâts. Elle marche encore, étonnamment.'),
-    (17, 1, 'git push --force', 'attack', 3, 80, 'Inflige 80 dégâts. Tes collègues vont avoir des questions.'),
+    (16, 2, 'Réponse de 2014', 'defense', 2, 49, 'Bloque 49 dégâts. Elle marche encore, étonnamment.'),
+    (17, 1, 'git push --force', 'attack', 3, 72, 'Inflige 72 dégâts. Tes collègues vont avoir des questions.'),
     (17, 2, 'Merge de la dernière chance', 'attack', 2, 45, 'Inflige 45 dégâts. Tout est vert… presque.'),
     (18, 1, '<<<<<<< HEAD', 'defense', 2, 50, 'Bloque 50 dégâts. Personne ne passe avant la résolution.'),
     (18, 2, 'Conflit sur 42 fichiers', 'attack', 3, 70, 'Inflige 70 dégâts. Personne ne sait lequel garder.'),
     (19, 1, 'sudo', 'attack', 2, 50, 'Inflige 50 dégâts. Plus aucune permission demandée.'),
-    (19, 2, 'rm -rf /', 'attack', 3, 85, 'Inflige 85 dégâts. Aucun retour en arrière possible.'),
+    (19, 2, 'rm -rf /', 'attack', 3, 75, 'Inflige 75 dégâts. Aucun retour en arrière possible.'),
     (20, 1, 'Révisions de la veille', 'defense', 1, 30, 'Bloque 30 dégâts. Tout le cours en une seule nuit.'),
     (20, 2, 'Les partiels', 'attack', 3, 75, 'Inflige 75 dégâts. Cinq examens en cinq jours.');
 
@@ -78,7 +78,7 @@ WHERE id = @id;
 DELETE FROM card_attacks WHERE card_id = @id;
 
 INSERT INTO card_attacks (card_id, slot, name, kind, energy_cost, damage, description) VALUES
-    (@id, 1, 'Jambes en l''air', 'defense', 1, 30, 'Bloque 30 dégâts. Tout le monde s''écarte et t''évente avec un cahier.'),
+    (@id, 1, 'Jambes en l''air', 'defense', 1, 27, 'Bloque 27 dégâts. Tout le monde s''écarte et t''évente avec un cahier.'),
     (@id, 2, 'Chute libre', 'attack', 3, 70, 'Inflige 70 dégâts. Tu t''es écroulé pile sur le chariot de matériel.');
 
 INSERT INTO cards (name, rarity, type)
@@ -88,11 +88,11 @@ WHERE NOT EXISTS (SELECT 1 FROM cards WHERE name = 'Le chef-d''œuvre du siècle
 SET @id = (SELECT id FROM cards WHERE name = 'Le chef-d''œuvre du siècle' AND type = 'battle');
 
 UPDATE cards
-SET description = 'Ton projet de fin d''année est si beau que le jury a pleuré. Même le prof qui ne sourit jamais a pris une photo.', image = 'battle_37.webp', position_collection = @id, hp = 85
+SET description = 'Ton projet de fin d''année est si beau que le jury a pleuré. Même le prof qui ne sourit jamais a pris une photo.', image = 'battle_37.webp', position_collection = @id, hp = 82
 WHERE id = @id;
 
 DELETE FROM card_attacks WHERE card_id = @id;
 
 INSERT INTO card_attacks (card_id, slot, name, kind, energy_cost, damage, description) VALUES
-    (@id, 1, 'Couche de vernis', 'defense', 2, 55, 'Bloque 55 dégâts. Trois couches, et plus personne n''ose y toucher.'),
-    (@id, 2, 'Coup de pinceau magistral', 'attack', 3, 80, 'Inflige 80 dégâts. Un seul trait, et toute la salle reste bouche bée.');
+    (@id, 1, 'Couche de vernis', 'defense', 2, 51, 'Bloque 51 dégâts. Trois couches, et plus personne n''ose y toucher.'),
+    (@id, 2, 'Coup de pinceau magistral', 'attack', 3, 72, 'Inflige 72 dégâts. Un seul trait, et toute la salle reste bouche bée.');

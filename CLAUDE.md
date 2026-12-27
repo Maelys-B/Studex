@@ -103,7 +103,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - La rareté est portée **par exemplaire** (une carte peut exister en plusieurs raretés dans la collection).
 - Monnaie : les « coins ». Revente d'une carte : commune 1, peu commune 2, rare 6, épique 15, légendaire 60.
 - Cartes de combat conçues par l'équipe, qui peut se faire aider d'une IA pour le texte, les stats et les images (voir `.claude/skills/carte/SKILL.md`, commande `/carte`). Décision du 2026-12-09 : une IA propose, un membre de l'équipe relit et valide chaque carte (texte, stats, image) avant son entrée dans le jeu. Jamais d'images de memes existants, de logos ou de marques réelles, jamais de meme sur une personne précise sans son accord.
-- Équilibrage des cartes de combat (proposition à valider) : la rareté monte les plafonds de PV et de valeur des capacités, grille dans `.claude/skills/carte/SKILL.md`.
+- Équilibrage des cartes de combat (resserré le 2026-12-27) : la rareté monte les plafonds de PV et de valeur des capacités avec un écart faible, grille dans `.claude/skills/carte/SKILL.md`. Vérifier avec `npm run simulate:cards`.
 
 ### Carte étudiante et évolution
 
@@ -157,7 +157,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Combat entre amis par invitation | À faire |
 | Limitation de débit WebSocket + sanctions par compte | Fait (30 messages par 10 s et par connexion ; 1ʳᵉ infraction 30 s sans lancer de combat, 2ᵉ 1 min, 3ᵉ jusqu'à minuit, remise à zéro au bout de 7 jours ; pas de ban automatique ; la 3ᵉ est listée dans la section « Abus de messages WebSocket » de la page Modération) |
 | Récompenses de combat + plafond quotidien, autres anti-abus | À faire (phase 8) |
-| Simulations bot contre bot, équilibrage | En cours (phase 9) : outil `npm run simulate` fait, paliers de bots ordonnés ; grille des cartes à valider |
+| Simulations bot contre bot, équilibrage | Fait : `npm run simulate` et `simulate:cards`, simulateur web, paliers de bots ordonnés, grille resserrée |
 | Bêta fermée (comptes de test uniquement) | À faire (phase 10) |
 | Classements, boutique, ligues, raids, succès | À faire (V2/V3) |
 
