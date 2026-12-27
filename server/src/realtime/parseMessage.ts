@@ -53,6 +53,14 @@ function parseFields(value: Fields): ClientMessage | null {
             return { type: 'LEAVE_QUEUE' }
         case 'PLAY_BOT':
             return isText(value.botId) ? { type: 'PLAY_BOT', botId: value.botId } : null
+        case 'INVITE_FRIEND':
+            return isId(value.friendId) ? { type: 'INVITE_FRIEND', friendId: value.friendId } : null
+        case 'CANCEL_INVITE':
+            return isText(value.inviteId) ? { type: 'CANCEL_INVITE', inviteId: value.inviteId } : null
+        case 'ACCEPT_INVITE':
+            return isText(value.inviteId) ? { type: 'ACCEPT_INVITE', inviteId: value.inviteId } : null
+        case 'DECLINE_INVITE':
+            return isText(value.inviteId) ? { type: 'DECLINE_INVITE', inviteId: value.inviteId } : null
         case 'SET_LINEUP': {
             const lineup = parseLineup(value.lineup)
             return lineup && isText(value.matchId) ? { type: 'SET_LINEUP', matchId: value.matchId, lineup } : null

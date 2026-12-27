@@ -71,6 +71,18 @@
     font-weight: 600;
 }
 
+.page-hint {
+    max-width: 48ch;
+    margin: 1.2rem auto 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.page-hint a {
+    color: var(--accent-light);
+}
+
 .page-loading {
     margin: 20vh auto;
     color: var(--cream);
@@ -283,6 +295,23 @@
     border-color: var(--ink-deep);
     background: var(--ink-deep);
     color: var(--cream);
+}
+
+.holo-btn--report,
+.holo-btn--report:hover {
+    background: #6d2f3d;
+}
+
+.holo-btn--report {
+    border-color: #a8475c;
+    color: #ffe3e8;
+    box-shadow: 0 2px 0 #4a1f29;
+}
+
+.holo-btn--report:hover:not(:disabled) {
+    border-color: #ff8fa3;
+    background: #8d3c4e;
+    color: #fff;
 }
 
 @media (max-width: 700px) {

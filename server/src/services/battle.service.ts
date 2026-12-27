@@ -6,6 +6,7 @@ import { cardRepository } from '../repositories/card.repository.js'
 import { userRepository } from '../repositories/user.repository.js'
 import { TALENTS, type Talent } from '../shared/talent.js'
 import { battleRepository } from '../repositories/battle.repository.js'
+import { friendshipRepository } from '../repositories/friendship.repository.js'
 import { deckRepository } from '../repositories/deck.repository.js'
 import { validateDeck, type DeckCard } from '../shared/deck.js'
 import { prisma } from '../lib/prisma.js'
@@ -14,6 +15,11 @@ import type { StudentCardView } from '../shared/protocol.js'
 
 const RESULTS = { 0: 'player_a', 1: 'player_b', draw: 'draw' } as const
 const TALENT_LIST = Object.keys(TALENTS) as Talent[]
+
+export type Friend = {
+    id: number,
+    username: string
+}
 
 export type LoadedPlayer = {
     fighter: Fighter,
@@ -88,6 +94,16 @@ export const battleService = {
             },
             mmr: user.mmr,
         }
+    },
+
+    async loadInvite(userId: number, friendId: number): Promise<{ fighter: Fighter, friend: Friend }> {
+        if (userId === friendId) throw new BattleError('NOT_FRIENDS', 'Tu ne peux pas te défier toi-même')
+
+        const friend = await friendshipRepository.findFriend(userId, friendId)
+        if (!friend) throw new BattleError('NOT_FRIENDS', 'Tu ne peux défier que tes amis')
+
+        const { fighter } = await battleService.loadPlayer(userId)
+        return { fighter, friend }
     },
 
     async loadBot(botId: string): Promise<Fighter> {

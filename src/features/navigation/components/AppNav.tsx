@@ -3,6 +3,7 @@ import type { FocusEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { NotificationBell } from '../../notifications/components/NotificationBell'
 import { QueueIndicator } from '../../battle/components/QueueIndicator'
+import { InvitePill } from '../../battle/components/InvitePill'
 
 type AppNavProps = {
     isAdmin: boolean
@@ -182,6 +183,7 @@ export function AppNav({ isAdmin, coins }: AppNavProps) {
         <nav className="app-nav">
             <div className="app-nav__start">
                 <QueueIndicator />
+                <InvitePill />
             </div>
 
             <div

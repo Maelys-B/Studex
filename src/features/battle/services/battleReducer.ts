@@ -1,7 +1,7 @@
 import type { BattleEvent } from '@shared/type'
 import type { BattleSnapshot, ErrorCode, ServerMessage, StudentCardView } from '@shared/protocol'
 
-export type BattleAction = ServerMessage | { type: 'DISMISS_RESULT' }
+export type BattleAction = ServerMessage | { type: 'DISMISS_RESULT' } | { type: 'DISMISS_INVITE_NOTICE' }
 
 export type MatchInfo = {
     matchId: string,
@@ -10,9 +10,24 @@ export type MatchInfo = {
     timeLeftMs: number
 }
 
+export type SentInvite = {
+    inviteId: string,
+    friendId: number,
+    friendName: string
+}
+
+export type ReceivedInvite = {
+    inviteId: string,
+    fromId: number,
+    fromName: string
+}
+
 export type BattleClientState = {
     battle: BattleSnapshot | null,
     queueing: boolean,
+    sentInvite: SentInvite | null,
+    invites: ReceivedInvite[],
+    inviteNotice: string | null,
     match: MatchInfo | null,
     lineupSet: boolean,
     opponentName: string | null,
@@ -27,6 +42,9 @@ export type BattleClientState = {
 export const initialBattleState: BattleClientState = {
     battle: null,
     queueing: false,
+    sentInvite: null,
+    invites: [],
+    inviteNotice: null,
     match: null,
     lineupSet: false,
     opponentName: null,
@@ -44,6 +62,33 @@ export function battleReducer(state: BattleClientState, message: BattleAction): 
             return state.battle && state.battle.view.result !== null
                 ? { ...state, battle: null, events: [], notice: null }
                 : state
+        case 'DISMISS_INVITE_NOTICE':
+            return state.inviteNotice === null ? state : { ...state, inviteNotice: null }
+        case 'INVITE_SENT':
+            return {
+                ...state,
+                sentInvite: { inviteId: message.inviteId, friendId: message.friendId, friendName: message.friendName },
+                inviteNotice: null,
+                error: null
+            }
+        case 'INVITE_RECEIVED':
+            return state.invites.some(invite => invite.inviteId === message.inviteId)
+                ? state
+                : {
+                    ...state,
+                    invites: [
+                        ...state.invites,
+                        { inviteId: message.inviteId, fromId: message.fromId, fromName: message.fromName }
+                    ],
+                    inviteNotice: null
+                }
+        case 'INVITE_CLOSED':
+            return {
+                ...state,
+                sentInvite: state.sentInvite?.inviteId === message.inviteId ? null : state.sentInvite,
+                invites: state.invites.filter(invite => invite.inviteId !== message.inviteId),
+                inviteNotice: message.message
+            }
         case 'QUEUE_JOINED':
             return { ...state, queueing: true, error: null, notice: null }
         case 'QUEUE_LEFT':
@@ -52,6 +97,9 @@ export function battleReducer(state: BattleClientState, message: BattleAction): 
             return {
                 ...state,
                 queueing: false,
+                sentInvite: null,
+                invites: [],
+                inviteNotice: null,
                 match: {
                     matchId: message.matchId,
                     opponentName: message.opponentName,

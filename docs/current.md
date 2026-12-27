@@ -14,6 +14,58 @@ Format d'une entrée :
 
 ---
 
+## 2026-12-27 : combat entre amis par invitation (Claude)
+- **Fait** : un joueur peut défier un ami depuis la page Amis, l'ami accepte ou refuse, et le
+  combat qui part est **amical** (non classé, aucun effet sur le MMR). Détail complet dans
+  `docs/documentation/combat-amis.md`.
+  - **Protocole** : quatre messages client (`INVITE_FRIEND`, `ACCEPT_INVITE`, `DECLINE_INVITE`,
+    `CANCEL_INVITE`), trois messages serveur (`INVITE_SENT`, `INVITE_RECEIVED`, `INVITE_CLOSED`),
+    trois codes d'erreur (`NOT_FRIENDS`, `FRIEND_AWAY`, `UNKNOWN_INVITE`) et `INVITE_MS` (60 s).
+  - **Serveur** : nouvelle classe `FriendInvites` (en mémoire, comme la file et les salles) qui
+    tient les invitations, leur chrono, et les ferme en cascade (acceptation, refus, annulation,
+    expiration, déconnexion, départ en combat). Une fois acceptée, l'invitation rejoint le chemin
+    existant `PendingMatches` → `RoomManager` avec `ranked = false` : la mise en place, le tirage
+    au sort et le combat sont strictement les mêmes que pour un match de la file.
+  - **Front** : bouton « Défier » dans la ligne d'un ami, pastille « Défi · pseudo » dans la barre
+    de navigation (pendant de la pastille de recherche), et boîte aux lettres des invitations
+    reçues en bas à droite, montée au-dessus des routes : une invitation arrive et se répond depuis
+    n'importe quelle page.
+  - **Tests** : `friendInvites.test.ts` (10 tests) ajouté au script `test`, plus les nouveaux
+    messages dans `parseMessage.test.ts`. 135 tests au vert, `tsc`, lint et build propres.
+- **Pourquoi** : c'était la dernière ligne « à faire » de la V1 sociale du combat. Trois choix
+  méritent d'être notés.
+  1. **Non classé.** La règle était déjà écrite dans `matchmaking.md` avant la fonctionnalité :
+     entre amis on peut convenir de perdre, donc laisser bouger le MMR offrirait une montée au
+     classement à deux comptes complices.
+  2. **Une seule invitation envoyée à la fois, mais recevoir n'empêche rien.** Bloquer l'invité
+     tant qu'il n'a pas répondu aurait donné à n'importe quel ami un moyen de l'empêcher de jouer
+     pendant une minute. Du coup, accepter un défi annule celui qu'on avait soi-même envoyé plutôt
+     que d'être refusé. Écarté : autoriser plusieurs invitations envoyées, qui permettrait d'être
+     apparié deux fois en même temps.
+  3. **Rien en base.** Une invitation ne survit pas à la connexion WebSocket des deux joueurs :
+     la stocker aurait demandé une table, un nettoyage et une migration pour un état plus court
+     qu'une entrée de file. Conséquence assumée, la même que pour la file : un redémarrage du
+     serveur efface les invitations en cours.
+  Côté sécurité (section 5) : aucune invitation ne transporte de texte libre (rien à modérer),
+  l'auteur vient du token et jamais du message, et un défi n'est possible qu'entre amis acceptés,
+  déjà connectés et libres — donc aucun moyen nouveau de contacter ou de pister quelqu'un.
+- **Fichiers** : `server/src/battle/friendInvites.ts` (nouveau), `friendInvites.test.ts` (nouveau),
+  `server/src/realtime/messageHandler.ts`, `parseMessage.ts`, `parseMessage.test.ts`,
+  `server/src/services/battle.service.ts`, `server/src/repositories/friendship.repository.ts`,
+  `server/src/shared/protocol.ts`, `server/src/index.ts`, `server/package.json`,
+  `src/features/battle/components/ChallengeButton.tsx`, `InviteInbox.tsx`, `InvitePill.tsx`,
+  `InviteError.tsx` (nouveaux), `assets/InviteInbox.css` (nouveau), `BattleProvider.tsx`,
+  `BattlePage.tsx`, `src/features/battle/services/battleReducer.ts`, `hooks/useBattle.ts`,
+  `src/features/friends/components/FriendsPage.tsx`,
+  `src/features/navigation/components/AppNav.tsx`, `src/features/ui/assets/ui.css`,
+  `CLAUDE.md`, `docs/documentation/combat-amis.md` (nouveau), `README.md`, `matchmaking.md`.
+- **À suivre** : **essai à deux joueurs réels non fait** (Docker n'était pas lancé) — à rejouer à
+  deux comptes avant de fusionner, en vérifiant surtout la déconnexion de l'hôte pendant que
+  l'invité répond. Pas de revanche en un clic en fin de combat amical. Pas de limitation de débit
+  sur `INVITE_FRIEND` : elle viendra avec la limitation générale des messages WebSocket
+  (section 9). Le blocage de joueur reste absent : retirer l'ami est le seul moyen de couper les
+  invitations de quelqu'un.
+
 ## 2026-12-19 : finitions du matchmaking après essai à deux joueurs (Claude)
 - **Fait** : cinq correctifs trouvés en jouant une vraie partie joueur contre joueur.
   1. **Pastille de recherche en haut à gauche** : nouveau bloc `.app-nav__start`, pendant de

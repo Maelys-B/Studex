@@ -1,0 +1,146 @@
+/*
+ * Boîte aux lettres des défis entre amis, posée en bas à droite.
+ * Une invitation peut arriver depuis n'importe quelle page : la boîte vit donc
+ * au-dessus des routes, comme la pastille de recherche d'adversaire.
+ */
+
+.invite-inbox {
+    position: fixed;
+    right: 1.2rem;
+    bottom: 1.2rem;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(22rem, calc(100vw - 2.4rem));
+}
+
+.invite-inbox__notice {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.invite-inbox__notice span {
+    flex: 1;
+}
+
+.invite-inbox__notice button {
+    display: inline-flex;
+    flex: none;
+    padding: 0.25em;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--hover-transition);
+}
+
+.invite-inbox__notice button:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--cream);
+}
+
+.invite-inbox__notice svg {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.invite-card {
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(255, 190, 150, 0.7);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    animation: invite-card-in 0.25s ease-out;
+}
+
+@keyframes invite-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.6rem);
+    }
+}
+
+.invite-card__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--cream);
+    font-family: var(--font-title);
+}
+
+.invite-card__title strong {
+    color: var(--accent-light);
+}
+
+.invite-card__swords {
+    color: var(--accent);
+}
+
+.invite-card__hint {
+    margin: 0.3rem 0 0.8rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.invite-card__actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.invite-card__actions button {
+    flex: 1;
+    padding: 0.5em 0.8em;
+    border-radius: var(--radius);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--hover-transition);
+}
+
+.invite-card__actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.invite-card__accept {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--ink-deep);
+}
+
+.invite-card__accept:hover:not(:disabled) {
+    background: var(--accent-light);
+}
+
+.invite-card__decline {
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--text-muted);
+}
+
+.invite-card__decline:hover:not(:disabled) {
+    border-color: var(--accent-dark);
+    color: var(--cream);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .invite-card {
+        animation: none;
+    }
+}
