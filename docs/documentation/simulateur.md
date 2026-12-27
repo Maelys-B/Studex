@@ -46,7 +46,7 @@ elle reste en réserve.
 
 ## Grille d'équilibrage : mesure du 2026-12-27
 
-Bot Vétéran, 2000 combats par mesure, graine 1, 12 cartes (les 10 du seed et 2 locales).
+Bot Vétéran, 2000 combats par mesure, graine 1, les 12 cartes de combat du seed.
 
 - **Respect** : aucune carte ne sort de la grille de `.claude/skills/carte/SKILL.md`.
 - **Cartes** : de 40,5 % (Tombé dans les pommes, rare) à 57,8 % (La semaine des partiels,

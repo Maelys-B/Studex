@@ -64,3 +64,35 @@ UPDATE cards SET position_collection = CASE id
     WHEN 31 THEN 21 WHEN 32 THEN 22 WHEN 33 THEN 23 WHEN 34 THEN 24 WHEN 35 THEN 25
     ELSE id
 END;
+
+INSERT INTO cards (name, rarity, type)
+SELECT 'Tombé dans les pommes', 'rare', 'battle' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM cards WHERE name = 'Tombé dans les pommes' AND type = 'battle');
+
+SET @id = (SELECT id FROM cards WHERE name = 'Tombé dans les pommes' AND type = 'battle');
+
+UPDATE cards
+SET description = 'Premier TP de prise de sang : tu as vu une goutte, puis plus rien. Tu te réveilles sur le carrelage, entouré de toute la promo.', image = 'battle_tombe_dans_les_pommes.webp', position_collection = @id, hp = 70
+WHERE id = @id;
+
+DELETE FROM card_attacks WHERE card_id = @id;
+
+INSERT INTO card_attacks (card_id, slot, name, kind, energy_cost, damage, description) VALUES
+    (@id, 1, 'Jambes en l''air', 'defense', 1, 30, 'Bloque 30 dégâts. Tout le monde s''écarte et t''évente avec un cahier.'),
+    (@id, 2, 'Chute libre', 'attack', 3, 70, 'Inflige 70 dégâts. Tu t''es écroulé pile sur le chariot de matériel.');
+
+INSERT INTO cards (name, rarity, type)
+SELECT 'Le chef-d''œuvre du siècle', 'epic', 'battle' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM cards WHERE name = 'Le chef-d''œuvre du siècle' AND type = 'battle');
+
+SET @id = (SELECT id FROM cards WHERE name = 'Le chef-d''œuvre du siècle' AND type = 'battle');
+
+UPDATE cards
+SET description = 'Ton projet de fin d''année est si beau que le jury a pleuré. Même le prof qui ne sourit jamais a pris une photo.', image = 'battle_37.webp', position_collection = @id, hp = 85
+WHERE id = @id;
+
+DELETE FROM card_attacks WHERE card_id = @id;
+
+INSERT INTO card_attacks (card_id, slot, name, kind, energy_cost, damage, description) VALUES
+    (@id, 1, 'Couche de vernis', 'defense', 2, 55, 'Bloque 55 dégâts. Trois couches, et plus personne n''ose y toucher.'),
+    (@id, 2, 'Coup de pinceau magistral', 'attack', 3, 80, 'Inflige 80 dégâts. Un seul trait, et toute la salle reste bouche bée.');
