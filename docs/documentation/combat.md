@@ -164,7 +164,7 @@ connu (il est dans la vue), donc le bonus de `striker` est compté.
 ### Pourquoi ces niveaux-là
 
 Les paliers viennent de **mesures**, pas d'une intuition. Un tournoi toutes rondes de 500 combats
-par paire (`battle/bots/`, script de simulation hors dépôt) donne le taux de victoire de la ligne
+par paire (`battle/bots/`, ancien script resté hors dépôt) donne le taux de victoire de la ligne
 contre la colonne :
 
 | | Novice | Apprenti | Stratège | Vétéran |
@@ -173,7 +173,7 @@ contre la colonne :
 | Stratège | 80,0 % | 61,4 % | — | 46,8 % |
 | Vétéran | 85,4 % | 68,0 % | 49,0 % | — |
 
-L'échelle est donc bien croissante. **Attention : c'est l'inverse de ce qu'on attendait.** La
+Sur ces cartes inventées, l'échelle était donc croissante. **Attention : c'est l'inverse de ce qu'on attendait.** La
 stratégie notée, plus élaborée, perd contre la tactique, plus simple. En regardant les décisions
 où elles divergent, une seule différence ressort : la tactique se défend là où la notée attaque.
 Dans un combat qui se gagne au premier à 3 KO, garder sa carte en vie vaut plus cher que gratter
@@ -191,6 +191,46 @@ Deux limites à garder en tête :
 
 Les poids de la stratégie notée sont réglables (`EXPERT_WEIGHTS`) justement pour pouvoir refaire
 ce réglage en phase 9 sans toucher à la logique.
+
+### Simulation bot contre bot
+
+```bash
+cd server && npm run simulate              # 4000 combats par paire, graine 1
+cd server && npm run simulate -- 10000 42  # nombre de combats (pair), graine
+```
+
+L'outil lit les cartes de combat approuvées **de la base** (la base Docker doit tourner ; hors
+Docker, `DB_HOST=127.0.0.1 DB_PORT=3308` et le mot de passe du `.env` de la racine). Des cartes
+ajoutées seulement dans ta base locale entrent donc dans la mesure : vérifie le nombre affiché.
+
+- `battle/simulation.ts` : logique pure, qui utilise le même moteur et les mêmes bots que le jeu,
+  sans salle ni minuteur.
+- `scripts/simulate-bots.ts` : lit les cartes, lance le tournoi, affiche le tableau.
+
+Chaque paire de bots s'affronte en **miroir** : un même tirage (decks, talents, cartes de départ)
+est joué deux fois en échangeant les bots, et chacun commence une fois. La chance du tirage pèse
+ainsi autant sur les deux. La même graine redonne exactement le même tableau. Le **score** compte
+une victoire pour 1 et un nul pour 0,5 ; c'est lui qu'on compare à l'attente Elo (~76 % pour 200
+points d'écart).
+
+Première mesure sur les 10 cartes du seed (2026-12-27, 4000 combats par paire, graine 1), score de
+la ligne contre la colonne :
+
+| | Novice | Apprenti | Stratège |
+| --- | --- | --- | --- |
+| Apprenti | 54,7 % | | |
+| Stratège | 54,9 % | 52,5 % | |
+| Vétéran | 49,6 % | 47,3 % | 43,7 % |
+
+Les paliers ne sont **plus ordonnés** : le Vétéran (le plus haut) est le plus faible, et aucun écart
+n'approche les 76 % attendus. Le tableau précédent, mesuré sur des cartes inventées, ne vaut plus.
+
+Cause observée : les bots posent un bouclier au lieu de garder leur énergie. Sur une carte avec une
+défense peu chère et une attaque chère, l'énergie gagnée chaque tour repart aussitôt en bouclier.
+La tactique le fait quand aucune attaque n'est payable ; la notée aussi, car un bouclier y vaut au
+moins 0 alors que passer son tour est pénalisé. Cela arrive sur environ un tour sur deux pour le
+Stratège et le Vétéran, contre un sur quatre pour le Novice. Corriger demande de changer la logique
+des bots ; le Vétéran n'utilise pas `EXPERT_WEIGHTS`.
 
 ### Étiquette « Bot »
 
@@ -254,5 +294,5 @@ L'alternative écartée était un message « prêt » envoyé par le client : el
 - **Rareté en combat** : le combat utilise `cards.rarity` et ignore la rareté de l'exemplaire
   possédé. La page `/deck` affiche, elle, le meilleur exemplaire possédé pour la bordure. À
   trancher avec l'équipe : la rareté doit-elle compter en combat ?
-- Phases suivantes non commencées : récompenses de combat et anti-abus (phase 8), simulations
-  d'équilibrage (phase 9). Le combat entre amis par invitation reste à faire.
+- Phase 8 non commencée (récompenses de combat et anti-abus). Phase 9 en cours : l'outil de
+  simulation existe, l'équilibrage reste à faire. Le combat entre amis par invitation reste à faire.
