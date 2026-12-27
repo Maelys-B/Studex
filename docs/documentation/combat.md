@@ -143,9 +143,9 @@ aux mêmes règles que le joueur.
 | 800 | Bot Novice | Découverte | Aléatoire |
 | 1000 | Bot Apprenti | Facile | Tactique, avec 35 % de coups au hasard |
 | 1200 | Bot Stratège | Normal | Note chaque action possible et prend la meilleure |
-| 1400 | Bot Vétéran | Difficile | Tactique |
+| 1400 | Bot Vétéran | Difficile | Anticipe son tour et la riposte adverse |
 
-### Les deux stratégies
+### Les trois stratégies
 
 **Tactique** (`tacticalBot.ts`) suit un ordre de priorités fixe : achever la carte adverse si une
 attaque payable le permet (la moins chère d'abord) ; sinon, si la carte active ne survivrait pas
@@ -157,11 +157,20 @@ compte de choses que la tactique ignore : le bouclier adverse (une attaque enti�
 ne vaut rien), les dégâts gaspillés au-delà des PV de la cible, et l'énergie à mettre de côté pour
 une attaque pas encore payable.
 
-Le calcul de la menace est commun aux deux : l'adversaire gagne 1 énergie en début de tour, donc
+**Anticipation** (`veteranBot.ts`, le Vétéran) essaie chaque action avec le moteur du jeu, puis
+chaque réponse de l'adversaire, et garde l'action dont la pire réponse laisse la meilleure position
+(minimax avec élagage). La position est notée sur les KO, les PV et l'énergie
+(`VETERAN_SETTINGS`). Il ne reçoit que sa `PlayerView` : la réserve adverse, cachée, est remplacée
+par des cartes inventées à partir des cartes visibles.
+
+La profondeur est réglée à 2 tours (le sien et la riposte). Mesuré contre le Stratège : 73 % à 2
+tours (600 combats), 91 % à 3 tours, trop fort pour 200 points de MMR.
+
+Le calcul de la menace est commun aux deux premières : l'adversaire gagne 1 énergie en début de tour, donc
 la menace est la plus forte attaque de sa carte active payable avec `énergie + 1`. Son talent est
 connu (il est dans la vue), donc le bonus de `striker` est compté.
 
-Les deux stratégies économisent aussi leur énergie quand une attaque de la carte active n'est pas
+La tactique et la notée économisent aussi leur énergie quand une attaque de la carte active n'est pas
 encore payable (voir « Économiser son énergie »).
 
 ### Pourquoi ces niveaux-là
@@ -176,12 +185,8 @@ contre la colonne :
 | Stratège | 80,0 % | 61,4 % | — | 46,8 % |
 | Vétéran | 85,4 % | 68,0 % | 49,0 % | — |
 
-Sur ces cartes inventées, l'échelle était donc croissante. **Attention : c'est l'inverse de ce qu'on attendait.** La
-stratégie notée, plus élaborée, perd contre la tactique, plus simple. En regardant les décisions
-où elles divergent, une seule différence ressort : la tactique se défend là où la notée attaque.
-Dans un combat qui se gagne au premier à 3 KO, garder sa carte en vie vaut plus cher que gratter
-quelques dégâts. Les paliers suivent donc la force mesurée et non la sophistication du code : la
-tactique est en haut de l'échelle.
+Sur ces cartes inventées, la tactique, plus simple, battait la stratégie notée : elle se défendait là
+où la notée attaquait.
 
 **Ce tableau ne vaut plus** : il a été mesuré sur un jeu de cartes inventé, et les bots ont changé
 depuis. La mesure actuelle est dans « Simulation bot contre bot » ci-dessous.
@@ -217,14 +222,15 @@ contre la colonne :
 | --- | --- | --- | --- |
 | Apprenti | 82,8 % | | |
 | Stratège | 92,3 % | 71,4 % | |
-| Vétéran | 91,6 % | 70,2 % | 48,9 % |
+| Vétéran | 94,6 % | 84,3 % | 71,9 % |
 
-Novice, Apprenti et Stratège sont bien ordonnés. **Stratège et Vétéran restent à égalité** alors
-que 200 points de MMR les séparent (~76 % attendus) : c'est le point à corriger.
+Les quatre paliers sont ordonnés. Attentes Elo : environ 76 % pour 200 points d'écart, 91 % pour
+400 et 97 % pour 600. La graine 99 donne les mêmes résultats à 2 points près. Le tournoi complet
+prend environ 5 minutes.
 
 ### Économiser son énergie
 
-Les deux stratégies ne dépensent plus en bouclier l'énergie qui servira à une attaque de la carte
+La tactique et la notée ne dépensent plus en bouclier l'énergie qui servira à une attaque de la carte
 active pas encore payable (`savingForAttack` dans `botLogic.ts`). Exception : un bouclier qui sauve
 la carte active est toujours posé. Avant ce changement, les bots posaient un bouclier environ un
 tour sur deux au lieu d'économiser et n'atteignaient pas leurs grosses attaques : le Vétéran

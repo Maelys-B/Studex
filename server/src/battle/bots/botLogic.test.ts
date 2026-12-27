@@ -6,6 +6,7 @@ import { affordableAbilities, damageThrough, incomingThreat, killers, sturdiest,
 import { chooseTacticalAction } from './tacticalBot.js'
 import { chooseExpertAction } from './expertBot.js'
 import { botForMmr, BOTS, withMistakes } from './index.js'
+import { chooseVeteranAction, imagineState } from './veteranBot.js'
 
 const hit = (value: number, cost = 1): Ability => ({ name: `Coup ${value}`, kind: 'attack', cost, value })
 const guard = (value: number, cost = 1): Ability => ({ name: `Garde ${value}`, kind: 'defense', cost, value })
@@ -135,7 +136,7 @@ test('le bot tacticien reprend la carte la plus solide après un KO', () => {
     assert.deepEqual(action, { type: 'CHOOSE_NEXT', cardId: 3 })
 })
 
-test('le bot vétéran préfère l\'attaque qui gagne le combat', () => {
+test('le bot stratège préfère l\'attaque qui gagne le combat', () => {
     const action = chooseExpertAction(
         view({
             active: card(1, 100, [hit(80, 3), hit(30, 1)]),
@@ -147,7 +148,7 @@ test('le bot vétéran préfère l\'attaque qui gagne le combat', () => {
     assert.deepEqual(action, { type: 'USE_ABILITY', index: 1 })
 })
 
-test('le bot vétéran tient compte du bouclier adverse', () => {
+test('le bot stratège tient compte du bouclier adverse', () => {
     const action = chooseExpertAction(
         view({
             active: card(1, 100, [hit(30, 1), hit(45, 2)]),
@@ -159,7 +160,7 @@ test('le bot vétéran tient compte du bouclier adverse', () => {
     assert.deepEqual(action, { type: 'USE_ABILITY', index: 1 })
 })
 
-test('le bot vétéran ne gaspille pas une défense sans menace', () => {
+test('le bot stratège ne gaspille pas une défense sans menace', () => {
     const action = chooseExpertAction(
         view({ active: card(1, 100, [hit(25, 1), guard(90, 1)]), foeActive: card(9, 100, [guard(10), guard(10)]) }),
         createRandom(1)
@@ -206,3 +207,44 @@ for (const [name, choose] of [['tacticien', chooseTacticalAction], ['stratège',
         assert.deepEqual(action, { type: 'USE_ABILITY', index: 0 })
     })
 }
+
+test('le bot vétéran ne voit pas la réserve adverse et l\'imagine à partir des cartes visibles', () => {
+    const state = imagineState(view({ foeActive: card(9, 100, [hit(30), guard(20)]) }))
+    const foe = state.players[1]
+
+    assert.equal(foe.reserve.length, 2)
+    assert.ok(foe.reserve.every(id => id < 0))
+})
+
+test('le bot vétéran achève le combat quand il le peut', () => {
+    const action = chooseVeteranAction(
+        view({
+            active: card(1, 100, [hit(10), hit(80, 2)]),
+            foeActive: card(9, 60, [hit(10), guard(10)]),
+            knockouts: 2,
+        }),
+        createRandom(1)
+    )
+    assert.deepEqual(action, { type: 'USE_ABILITY', index: 1 })
+})
+
+test('le bot vétéran anticipe la riposte et protège sa carte', () => {
+    const action = chooseVeteranAction(
+        view({
+            active: card(1, 40, [hit(10), guard(60)]),
+            foeActive: card(9, 100, [hit(50), hit(50)]),
+            energy: 1,
+        }),
+        createRandom(1)
+    )
+    assert.deepEqual(action, { type: 'USE_ABILITY', index: 1 })
+})
+
+test('le bot vétéran ne modifie pas la vue qu\'il reçoit', () => {
+    const state = view({ bench: [card(2, 80, [hit(20), guard(10)])] })
+    const before = structuredClone(state)
+
+    chooseVeteranAction(state, createRandom(1))
+
+    assert.deepEqual(state, before)
+})
