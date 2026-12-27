@@ -35,9 +35,20 @@ export default function SimulatorApp() {
   const cardIds = cards.map(card => card.id).filter(id => !excluded.includes(id))
 
   const lastId = Math.max(0, ...cards.map(card => card.id))
-  const deckChoices = [
-    ...cards.map(card => ({ id: card.id, name: card.name })),
-    ...drafts.map((draft, index) => ({ id: lastId + index + 1, name: `${draft.name} (essai)` })),
+  const allCards: SimulatorCard[] = [
+    ...cards,
+    ...drafts.map((draft, index) => ({
+      id: lastId + index + 1,
+      name: `${draft.name} (essai)`,
+      rarity: draft.rarity,
+      hp: draft.hp,
+      abilities: draft.abilities,
+      profile: 'carte à l’essai',
+      violations: [],
+      image: null,
+      number: lastId + index + 1,
+      descriptions: [],
+    })),
   ]
 
   return (
@@ -52,9 +63,10 @@ export default function SimulatorApp() {
       )}
 
       {catalog && (
+        <>
+        <CardPicker cards={cards} excluded={excluded} onChange={setExcluded} />
         <div className="layout">
           <aside>
-            <CardPicker cards={cards} excluded={excluded} onChange={setExcluded} />
             <DraftCards drafts={drafts} onChange={setDrafts} />
           </aside>
           <div className="content">
@@ -71,19 +83,20 @@ export default function SimulatorApp() {
               ))}
             </nav>
             <div hidden={tab !== 'cards'}>
-              <SimulationPanel kind="cards" bots={catalog.bots} cardIds={cardIds} drafts={drafts} />
+              <SimulationPanel kind="cards" cards={allCards} bots={catalog.bots} cardIds={cardIds} drafts={drafts} />
             </div>
             <div hidden={tab !== 'bots'}>
-              <SimulationPanel kind="bots" bots={catalog.bots} cardIds={cardIds} drafts={drafts} />
+              <SimulationPanel kind="bots" cards={allCards} bots={catalog.bots} cardIds={cardIds} drafts={drafts} />
             </div>
             <div hidden={tab !== 'replay'}>
               <ReplayPanel
-                key={JSON.stringify(deckChoices)}
+                key={JSON.stringify(drafts)}
                 bots={catalog.bots}
-                cards={deckChoices} cardIds={cardIds} drafts={drafts} />
+                cards={allCards} cardIds={cardIds} drafts={drafts} />
             </div>
           </div>
         </div>
+        </>
       )}
     </main>
   )

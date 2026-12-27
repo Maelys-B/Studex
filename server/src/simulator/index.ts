@@ -19,7 +19,12 @@ async function loadCards() {
     const cards = toBattleCards(stored).sort((a, b) => a.id - b.id)
     const usable = new Set(cards.map(card => card.id))
 
-    return { cards, ignored: stored.filter(card => !usable.has(card.id)).map(card => card.name) }
+    const details = new Map(stored.map(card => [card.id, {
+        number: card.position_collection,
+        descriptions: card.attacks.map(attack => attack.description ?? ''),
+    }]))
+
+    return { cards, details, ignored: stored.filter(card => !usable.has(card.id)).map(card => card.name) }
 }
 
 app.get('/api/health', (_req, res) => {
@@ -27,10 +32,10 @@ app.get('/api/health', (_req, res) => {
 })
 
 app.get('/api/simulator/catalog', async (_req, res) => {
-    const { cards, ignored } = await loadCards()
+    const { cards, details, ignored } = await loadCards()
     const catalog: SimulatorCatalog = {
         bots: [...BOTS.values()].map(({ id, name, mmr }) => ({ id, name, mmr })),
-        cards: cards.map(toSimulatorCard),
+        cards: cards.map(card => ({ ...toSimulatorCard(card), ...details.get(card.id) })),
         ignored,
     }
     res.json(catalog)

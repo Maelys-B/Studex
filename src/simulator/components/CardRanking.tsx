@@ -1,8 +1,9 @@
-import type { CardRow } from '@shared/simulator'
-import { margin, percent, RARITY_LABELS } from '../format'
+import type { CardRow, SimulatorCard } from '@shared/simulator'
+import { margin, percent } from '../format'
 import ScoreBar from './ScoreBar'
+import SimCard from './SimCard'
 
-export default function CardRanking({ rows }: { rows: CardRow[] }) {
+export default function CardRanking({ rows, cards }: { rows: CardRow[], cards: SimulatorCard[] }) {
   const compare = rows.some(row => row.before !== null)
 
   return (
@@ -15,7 +16,7 @@ export default function CardRanking({ rows }: { rows: CardRow[] }) {
         <table>
           <thead>
             <tr>
-              <th>#</th><th>Carte</th><th>Rareté</th><th>PV</th><th>Capacités</th><th>Score</th>
+              <th>#</th><th>Carte</th><th>Score</th>
               {compare && <th>Sans brouillon</th>}
               <th>Combats</th><th>Marge</th>
             </tr>
@@ -25,17 +26,8 @@ export default function CardRanking({ rows }: { rows: CardRow[] }) {
               <tr key={card.id}>
                 <td>{index + 1}</td>
                 <td>
-                  {card.name} {draft && <span className="tag">essai</span>}
-                  {card.violations.length > 0 && <div className="warning">⚠ {card.violations.join(', ')}</div>}
-                </td>
-                <td>{RARITY_LABELS[card.rarity]}</td>
-                <td>{card.hp}</td>
-                <td>
-                  {card.abilities.map((ability, slot) => (
-                    <div key={slot}>
-                      {ability.kind === 'attack' ? 'Attaque' : 'Défense'} {ability.value} (coût {ability.cost})
-                    </div>
-                  ))}
+                  <SimCard card={cards.find(entry => entry.id === card.id) ?? card} width={180} />
+                  {draft && <span className="tag">essai</span>}
                 </td>
                 <td><ScoreBar score={score} /></td>
                 {compare && <td>{before === null ? '—' : percent(before)}</td>}

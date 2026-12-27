@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { DECK_SIZE } from '@shared/deck'
-import type { DraftCard, Replay, SimulatorBot } from '@shared/simulator'
+import type { DraftCard, Replay, SimulatorBot, SimulatorCard } from '@shared/simulator'
 import { simulatorApi } from '../api'
 import Board from './Board'
-
-type DeckChoice = { id: number, name: string }
+import SimCard from './SimCard'
 
 type Props = {
   bots: SimulatorBot[],
-  cards: DeckChoice[],
+  cards: SimulatorCard[],
   cardIds: number[],
   drafts: DraftCard[]
 }
@@ -16,7 +15,7 @@ type Props = {
 type SideProps = {
   title: string,
   bots: SimulatorBot[],
-  cards: DeckChoice[],
+  cards: SimulatorCard[],
   bot: string,
   deck: number[],
   onBot: (bot: string) => void,
@@ -36,21 +35,19 @@ function SideSettings({ title, bots, cards, bot, deck, onBot, onDeck }: SideProp
       </label>
       <details>
         <summary>{deck.length === 0 ? 'Deck au hasard' : `Deck choisi : ${deck.length}/${DECK_SIZE}`}</summary>
-        <ul className="picker">
+        <div className="gallery">
           {cards.map(card => (
-            <li key={card.id}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={deck.includes(card.id)}
-                  disabled={!deck.includes(card.id) && deck.length >= DECK_SIZE}
-                  onChange={() => toggle(card.id)}
-                />
-                {card.name}
-              </label>
-            </li>
+            <label key={card.id} className={deck.includes(card.id) ? 'choice choice-on' : 'choice'}>
+              <input
+                type="checkbox"
+                checked={deck.includes(card.id)}
+                disabled={!deck.includes(card.id) && deck.length >= DECK_SIZE}
+                onChange={() => toggle(card.id)}
+              />
+              <SimCard card={card} width={170} />
+            </label>
           ))}
-        </ul>
+        </div>
       </details>
     </div>
   )
@@ -124,6 +121,7 @@ export default function ReplayPanel({ bots, cards, cardIds, drafts }: Props) {
                 key={index}
                 title={`Joueur ${index + 1} : ${side.bot} (${side.talent})`}
                 fighter={fighters[index]}
+                cards={cards}
                 playing={step?.player === index}
               />
             ))}

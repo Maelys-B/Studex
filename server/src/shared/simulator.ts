@@ -17,7 +17,10 @@ export type SimulatorCard = {
     hp: number,
     abilities: [Ability, Ability],
     profile: string,
-    violations: string[]
+    violations: string[],
+    image: string | null,
+    number: number,
+    descriptions: string[]
 }
 
 export type SimulatorCatalog = {

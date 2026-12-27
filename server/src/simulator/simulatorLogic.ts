@@ -38,6 +38,9 @@ export function toSimulatorCard(card: BattleCard): SimulatorCard {
         abilities: card.abilities,
         profile: profileOf(card),
         violations: gridViolations(card),
+        image: card.image,
+        number: card.id,
+        descriptions: [],
     }
 }
 

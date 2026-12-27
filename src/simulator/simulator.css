@@ -49,3 +49,13 @@
 .log { list-style: none; padding: 0; max-height: 320px; overflow-y: auto; }
 .simulator .log button { width: 100%; text-align: left; background: none; border-color: transparent; }
 .simulator .log-current button { border-color: var(--primary); }
+
+.gallery { display: flex; flex-wrap: wrap; gap: 14px; max-height: 720px; overflow-y: auto; padding: 4px; }
+.sim-card { margin: 0; display: flex; flex-direction: column; gap: 4px; width: var(--sim-width); }
+.sim-card .bcard { --w: var(--sim-width); }
+.sim-card figcaption { display: flex; flex-direction: column; font-size: 12px; }
+.simulator label.choice { position: relative; cursor: pointer; opacity: 0.4; }
+.simulator label.choice-on { opacity: 1; }
+.choice > input { position: absolute; z-index: 1; top: -2px; left: -2px; width: 18px; height: 18px; }
+.simulator .gallery { scrollbar-width: thin; }
+.simulator .gallery::-webkit-scrollbar { display: block; width: 8px; }

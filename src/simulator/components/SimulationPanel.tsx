@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { DraftCard, SimulationKind, SimulatorBot } from '@shared/simulator'
+import type { DraftCard, SimulationKind, SimulatorBot, SimulatorCard } from '@shared/simulator'
 import { useSimulation } from '../useSimulation'
 import CardRanking from './CardRanking'
 import BotTournament from './BotTournament'
@@ -7,11 +7,12 @@ import BotTournament from './BotTournament'
 type Props = {
   kind: SimulationKind,
   bots: SimulatorBot[],
+  cards: SimulatorCard[],
   cardIds: number[],
   drafts: DraftCard[]
 }
 
-export default function SimulationPanel({ kind, bots, cardIds, drafts }: Props) {
+export default function SimulationPanel({ kind, bots, cards, cardIds, drafts }: Props) {
   const [bot, setBot] = useState('stratege')
   const [games, setGames] = useState(kind === 'cards' ? 2000 : 1000)
   const [seed, setSeed] = useState(1)
@@ -50,7 +51,7 @@ export default function SimulationPanel({ kind, bots, cardIds, drafts }: Props) 
       {running && job && <progress value={job.progress} max={1} />}
       {job?.status === 'cancelled' && <p className="muted">Simulation annulée.</p>}
       {error && <p className="warning">{error}</p>}
-      {job?.result?.kind === 'cards' && <CardRanking rows={job.result.rows} />}
+      {job?.result?.kind === 'cards' && <CardRanking rows={job.result.rows} cards={cards} />}
       {job?.result?.kind === 'bots' && <BotTournament rows={job.result.rows} games={job.result.games} />}
     </section>
   )
