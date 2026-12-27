@@ -64,7 +64,6 @@ export default function SimulatorApp() {
 
       {catalog && (
         <>
-        <CardPicker cards={cards} excluded={excluded} onChange={setExcluded} />
         <div className="layout">
           <aside>
             <DraftCards drafts={drafts} onChange={setDrafts} />
@@ -96,6 +95,7 @@ export default function SimulatorApp() {
             </div>
           </div>
         </div>
+        <CardPicker cards={cards} excluded={excluded} onChange={setExcluded} />
         </>
       )}
     </main>

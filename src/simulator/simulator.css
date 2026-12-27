@@ -59,3 +59,7 @@
 .choice > input { position: absolute; z-index: 1; top: -2px; left: -2px; width: 18px; height: 18px; }
 .simulator .gallery { scrollbar-width: thin; }
 .simulator .gallery::-webkit-scrollbar { display: block; width: 8px; }
+
+.filters { margin-top: 8px; }
+.simulator label.inline { flex-direction: row; align-items: center; align-self: end; padding: 5px 0; }
+.simulator input[type="search"] { width: 270px; }

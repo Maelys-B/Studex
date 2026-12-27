@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { DECK_SIZE } from '@shared/deck'
 import type { DraftCard, Replay, SimulatorBot, SimulatorCard } from '@shared/simulator'
 import { simulatorApi } from '../api'
+import { filterCards, NO_FILTER } from '../cardFilter'
 import Board from './Board'
+import CardFilters from './CardFilters'
 import SimCard from './SimCard'
 
 type Props = {
@@ -23,6 +25,9 @@ type SideProps = {
 }
 
 function SideSettings({ title, bots, cards, bot, deck, onBot, onDeck }: SideProps) {
+  const [filter, setFilter] = useState(NO_FILTER)
+  const shown = filterCards(cards, filter)
+
   const toggle = (id: number) =>
     onDeck(deck.includes(id) ? deck.filter(other => other !== id) : [...deck, id])
 
@@ -35,8 +40,9 @@ function SideSettings({ title, bots, cards, bot, deck, onBot, onDeck }: SideProp
       </label>
       <details>
         <summary>{deck.length === 0 ? 'Deck au hasard' : `Deck choisi : ${deck.length}/${DECK_SIZE}`}</summary>
+        <CardFilters filter={filter} shown={shown.length} total={cards.length} onChange={setFilter} />
         <div className="gallery">
-          {cards.map(card => (
+          {shown.map(card => (
             <label key={card.id} className={deck.includes(card.id) ? 'choice choice-on' : 'choice'}>
               <input
                 type="checkbox"
