@@ -42,7 +42,7 @@ export function playBattle(
     return state.result
 }
 
-function randomSetup(userId: number, cards: BattleCard[], random: () => number): PlayerSetup {
+export function randomSetup(userId: number, cards: BattleCard[], random: () => number): PlayerSetup {
     const deck = randomDeck(cards, random)
     const lineup = deck && randomLineup(deck, random)
     if (!deck || !lineup) throw new Error(`Il faut au moins ${DECK_SIZE} cartes de combat`)
@@ -54,13 +54,21 @@ function randomSetup(userId: number, cards: BattleCard[], random: () => number):
     return setup
 }
 
-export function playMatchup(
+export type Steps<T> = Generator<void, T>
+
+export function drain<T>(steps: Steps<T>): T {
+    let step = steps.next()
+    while (!step.done) step = steps.next()
+    return step.value
+}
+
+export function* matchupSteps(
     bot: SimulatedBot,
     opponent: SimulatedBot,
     cards: BattleCard[],
     games: number,
     seed: number
-): Matchup {
+): Steps<Matchup> {
     if (!Number.isInteger(games) || games < 2 || games % 2 !== 0) {
         throw new Error('Le nombre de combats doit être un entier pair')
     }
@@ -82,9 +90,20 @@ export function playMatchup(
             else if (result === botSide) matchup.wins++
             else matchup.losses++
         }
+        yield
     }
 
     return matchup
+}
+
+export function playMatchup(
+    bot: SimulatedBot,
+    opponent: SimulatedBot,
+    cards: BattleCard[],
+    games: number,
+    seed: number
+): Matchup {
+    return drain(matchupSteps(bot, opponent, cards, games, seed))
 }
 
 export function playTournament(bots: SimulatedBot[], cards: BattleCard[], games: number, seed: number): Matchup[] {

@@ -6,7 +6,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Anthonin** (en cours) · Refaire le tournoi des bots sur les vraies cartes de combat : les paliers 800 à 1400 ont été mesurés sur un jeu inventé.
 - **Anthonin** (en cours) · Écart entre Stratège (1200) et Vétéran (1400) : 71,9 % mesurés pour ~76 % attendus depuis que le Vétéran anticipe la riposte.
 - **Anthonin** (en cours) · Le script de simulation bot contre bot est resté hors dépôt : à reprendre comme vrai outil ; les poids sont déjà dans `EXPERT_WEIGHTS`.
-- **Anthonin** · Valider la grille d'équilibrage de `.claude/skills/carte/SKILL.md` (encore une proposition) avec les simulations.
+- **Anthonin** (en cours) · Valider la grille d'équilibrage de `.claude/skills/carte/SKILL.md` (encore une proposition) avec les simulations.
 - **Anthonin** · Les combats contre un bot abandonnés par des scripts d'essai sont en base (`battles`) : les exclure des statistiques d'équilibrage.
 - **Anthonin** · Formule de puissance de deck non tranchée : le matchmaking apparie sur le seul MMR. À reprendre si des decks d'écart évident se croisent à MMR égal.
 

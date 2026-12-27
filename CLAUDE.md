@@ -20,15 +20,16 @@ Fonctionnalités visées : ouverture de boosters, création de sa carte, collect
 | État partagé | Redis 8 avec le client `redis` (combats en cours, présence) |
 | Auth | JWT (`jsonwebtoken`), mots de passe `bcryptjs` |
 | Mails | `nodemailer`, Mailpit en local (http://localhost:8025) |
-| Dev | Docker Compose : `db`, `server`, `web`, `mailpit`, `redis` |
+| Dev | Docker Compose : `db`, `server`, `web`, `mailpit`, `redis`, `simulator`, `simulator-api` |
 
 Commandes :
 
 ```bash
-docker compose up --watch            # tout lancer (front 5173, API 3000, Mailpit 8025)
+docker compose up --watch            # tout lancer (front 5173, API 3000, Mailpit 8025, simulateur 5174)
 cd server && npm run dev             # API seule avec rechargement
 cd server && npm test                # tests listés dans le script test de server/package.json
 cd server && npm run simulate        # tournoi bot contre bot sur les cartes de la base
+cd server && npm run simulate:cards  # force des cartes et de la grille d'équilibrage
 cd server && npm run db:migrate -- --name ce_qui_change   # nouvelle migration Prisma
 cd server && npm run db:deploy       # appliquer les migrations
 cd server && npm run db:seed         # cartes du jeu ; db:seed:dev pour les comptes de test
@@ -54,6 +55,7 @@ Chaque requête traverse les couches dans cet ordre, chaque couche n'appelle que
 - `battle/` : moteur de combat pur (`engine.ts`), salles (`room.ts`, `roomManager.ts`), bots (`bots/`).
 - `realtime/` : serveur WebSocket, parsing et traitement des messages.
 - `shared/` : types, règles et protocole partagés avec le front via l'alias `@shared`. **Ne pas y mettre de code serveur** (Prisma, Node, secrets).
+- `simulator/` : API de l'outil d'équilibrage de l'équipe (service séparé, jamais en production), page dans `src/simulator/`. Voir `docs/documentation/simulateur.md`.
 - `generated/prisma/` est généré : ne jamais l'éditer à la main.
 
 ### Front (`src/features/<feature>/`)
