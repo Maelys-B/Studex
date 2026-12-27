@@ -25,7 +25,7 @@ export function FriendsPage({ onBalanceChange }: { onBalanceChange: () => void }
     const [tradesVersion, setTradesVersion] = useState(0)
 
     const reportButton = (id: number, username: string) => (
-        <button type="button" className="holo-btn holo-btn--ghost" onClick={() => setReportTarget({ id, username })}>Signaler</button>
+        <button type="button" className="holo-btn holo-btn--report" onClick={() => setReportTarget({ id, username })}>Signaler</button>
     )
 
     const reload = async () => {
