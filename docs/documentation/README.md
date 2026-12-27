@@ -26,3 +26,4 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 
 - [combat.md](combat.md) — deck de 5 cartes, cartes de départ, règles du combat V1.
 - [matchmaking.md](matchmaking.md) — file d'attente, MMR caché, repli sur un bot.
+- [combat-amis.md](combat-amis.md) — défi d'un ami par invitation, combat amical non classé.

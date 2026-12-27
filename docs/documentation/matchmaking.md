@@ -18,7 +18,8 @@ que dans n'importe quel jeu en ligne : **on cherche d'abord, on s'équipe ensuit
    le combat commence.
 
 Un combat contre un bot suit exactement le même chemin : le match est simplement trouvé
-instantanément, et le bot pose ses cartes tout seul.
+instantanément, et le bot pose ses cartes tout seul. Le **défi d'un ami** aussi, à ceci près qu'il
+remplace la recherche par une invitation : voir [combat-amis.md](combat-amis.md).
 
 ### La file d'attente
 

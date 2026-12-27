@@ -148,7 +148,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Sauvegarde des combats (résultat, graine, journal) | Fait (`battles`) |
 | Constitution du deck (5 cartes) | Fait (page `/deck`, `GET` et `PUT /api/deck`, deck revalidé à chaque combat) |
 | Matchmaking joueur contre joueur et MMR | Fait (recherche non bloquante, appariement sur le MMR, mise en place de 30 s, repli sur un bot après 25 s) |
-| Combat entre amis par invitation | À faire |
+| Combat entre amis par invitation | Fait (défi depuis la page Amis, combat amical non classé) |
 | Récompenses de combat + plafond quotidien, anti-abus | À faire (phase 8) |
 | Simulations bot contre bot, équilibrage | À faire (phase 9) |
 | Bêta fermée (comptes de test uniquement) | À faire (phase 10) |
