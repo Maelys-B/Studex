@@ -6,3 +6,4 @@ server/node_modules
 server/dist
 server/src/generated
 server/.env
+mobile
