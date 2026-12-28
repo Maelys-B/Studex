@@ -6,18 +6,27 @@ avec le moteur du jeu. Il ne lit que les cartes de combat, aucune donnée de jou
 ## Interface web
 
 ```bash
-docker compose up -d --build simulator        # ou docker compose up --watch
+docker compose up -d --build simulator-api simulator   # ou docker compose up --watch
 ```
 
 Puis ouvrir http://localhost:5174.
 
-- **Cartes** : toutes les cartes de combat approuvées de la base, cochées par défaut. « Recharger les
-  cartes » prend en compte un ajout.
-- **Carte à l'essai** : une carte saisie dans la page, simulée sans être écrite en base. Avec une
-  carte à l'essai, le classement rappelle le score de chaque carte sans elle.
-- **Classement des cartes** (au moins 6 cartes), **Tournoi des bots**, **Combat pas à pas**.
+Une page par usage, avec un menu en haut. L'adresse change (`/#/classement`, `/#/bots`, `/#/combat`,
+`/#/cartes`).
 
-Une simulation à la fois. Une carte à l'essai disparaît si on recharge la page.
+| Page | Ce qu'on y voit |
+| --- | --- |
+| **Classement des cartes** (au moins 6 cartes) | Chiffres clés, force de chaque carte autour de 50 % avec sa marge d'erreur (barre grise quand l'écart à 50 % reste dans la marge), moyenne par rareté, répartition au-dessus / dans la marge / en dessous, tableau détaillé. Les filtres changent les graphiques et le tableau, pas les scores. |
+| **Tournoi des bots** | Score moyen de chaque bot, score mesuré face à celui attendu d'après le MMR, tableau des duels. |
+| **Combat pas à pas** | Vainqueur et totaux, courbes des PV, de l'énergie et des KO, plateau et journal. Un clic sur une courbe va à cette action. « Voir le combat » le rejoue en plein écran sur le plateau du jeu, avec ses animations : lecture, pause, action précédente ou suivante, vitesse ×0,5, ×1, ×2. Le plateau est vu du joueur 1, comme en vrai combat : la réserve du joueur 2 reste cachée. |
+| **Cartes** | Toutes les cartes de combat approuvées de la base, cochées par défaut, et la carte à l'essai. Cette sélection sert aux trois autres pages. « Recharger les cartes » prend en compte un ajout. |
+
+La carte à l'essai est saisie dans la page et simulée sans être écrite en base. Avec une carte à
+l'essai, le classement rappelle le score de chaque carte sans elle.
+
+Une simulation à la fois. Les résultats restent quand on change de page et disparaissent, comme la
+carte à l'essai, quand on recharge. Un résultat affiché correspond aux réglages du lancement, rappelés
+au-dessus des graphiques.
 
 ### Comment c'est construit
 

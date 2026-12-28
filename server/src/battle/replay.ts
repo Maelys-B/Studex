@@ -1,5 +1,5 @@
 import type { ReplayFighter, ReplayStep } from '../shared/simulator.js'
-import type { Action, BattleEvent, BattleState, PlayerIndex, PlayerSetup, PlayerState } from '../shared/type.js'
+import type { Action, BattleEvent, BattleState, PlayerIndex, PlayerSetup, PlayerState, PlayerView } from '../shared/type.js'
 import { applyAction, createBattle, getPlayerView } from './engine.js'
 import { createRandom } from './random.js'
 import type { ChooseAction } from './room.js'
@@ -16,11 +16,16 @@ function fighter(player: PlayerState): ReplayFighter {
         energy: player.energy,
         shield: player.shield,
         knockouts: player.knockouts,
+        totalHp: Object.values(player.cards).reduce((sum, card) => sum + card.hp, 0),
     }
 }
 
 function fighters(state: BattleState): [ReplayFighter, ReplayFighter] {
     return [fighter(state.players[0]), fighter(state.players[1])]
+}
+
+function spectatorView(state: BattleState): PlayerView {
+    return { ...getPlayerView(state, 0), legalActions: [] }
 }
 
 function describeAction(state: BattleState, player: PlayerIndex, action: Action): string {
@@ -56,11 +61,12 @@ export function replayBattle(
     setups: [PlayerSetup, PlayerSetup],
     choosers: [ChooseAction, ChooseAction],
     seed: number
-): { start: [ReplayFighter, ReplayFighter], steps: ReplayStep[], result: PlayerIndex | 'draw' } {
+): { start: [ReplayFighter, ReplayFighter], views: PlayerView[], steps: ReplayStep[], result: PlayerIndex | 'draw' } {
     const random = createRandom(seed)
     let state = createBattle(setups, 0)
     const start = fighters(state)
     const steps: ReplayStep[] = []
+    const views = [spectatorView(state)]
 
     while (state.result === null) {
         const player = state.current
@@ -71,8 +77,9 @@ export function replayBattle(
         state = outcome.state
 
         const effects = outcome.events.flatMap(event => describeEvent(state, event) ?? [])
-        steps.push({ turn, player, lines: [described, ...effects], fighters: fighters(state) })
+        steps.push({ turn, player, lines: [described, ...effects], events: outcome.events, fighters: fighters(state) })
+        views.push(spectatorView(state))
     }
 
-    return { start, steps, result: state.result }
+    return { start, views, steps, result: state.result }
 }

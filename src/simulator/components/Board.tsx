@@ -13,7 +13,7 @@ export default function Board({ title, fighter, playing, cards }: Props) {
   const active = find(fighter.active.name)
 
   return (
-    <div className={playing ? 'board board-playing' : 'board'}>
+    <div className={playing ? 'arena arena-playing' : 'arena'}>
       <h3>{title}</h3>
       <p>KO réussis : {fighter.knockouts} · Énergie : {fighter.energy} · Bouclier : {fighter.shield}</p>
       {active && <SimCard card={active} width={220} hp={fighter.active.hp} />}

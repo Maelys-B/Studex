@@ -62,6 +62,17 @@ test('le combat pas à pas se rejoue à l’identique avec la même graine', () 
     assert.deepEqual([...first.sides[0].deck].sort(), cards.slice(0, 5).map(card => card.name).sort())
 })
 
+test('le combat pas à pas fournit un état de plateau par action', () => {
+    const replay = runReplay(cards, { botA: 'veteran', botB: 'stratege', deckA: [], deckB: [], cardIds: request.cardIds, drafts: [], seed: 3 })
+    const final = replay.views[replay.views.length - 1]
+
+    assert.equal(replay.views.length, replay.steps.length + 1)
+    assert.ok(replay.views.every(view => view.legalActions.length === 0))
+    assert.equal(final.result, replay.result)
+    assert.equal(final.me.active.hp, replay.steps[replay.steps.length - 1].fighters[0].active.hp)
+    assert.ok(replay.steps.some(step => step.events.some(event => event.type === 'DAMAGE')))
+})
+
 test('les requêtes invalides sont refusées', () => {
     assert.throws(() => toSimulationRequest({ ...request, games: 3 }), HttpError)
     assert.throws(() => toSimulationRequest({ ...request, games: 100000 }), HttpError)

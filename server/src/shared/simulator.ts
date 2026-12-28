@@ -1,5 +1,5 @@
 import type { Talent } from './talent.js'
-import type { Ability, Rarity } from './type.js'
+import type { Ability, BattleEvent, PlayerView, Rarity } from './type.js'
 
 export type SimulatorBot = { id: string, name: string, mmr: number }
 
@@ -84,19 +84,22 @@ export type ReplayFighter = {
     bench: { name: string, hp: number, maxHp: number }[],
     energy: number,
     shield: number,
-    knockouts: number
+    knockouts: number,
+    totalHp: number
 }
 
 export type ReplayStep = {
     turn: number,
     player: 0 | 1,
     lines: string[],
+    events: BattleEvent[],
     fighters: [ReplayFighter, ReplayFighter]
 }
 
 export type Replay = {
     sides: [{ bot: string, talent: Talent, deck: string[] }, { bot: string, talent: Talent, deck: string[] }],
     start: [ReplayFighter, ReplayFighter],
+    views: PlayerView[],
     steps: ReplayStep[],
     result: 0 | 1 | 'draw'
 }

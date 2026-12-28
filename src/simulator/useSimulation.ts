@@ -6,6 +6,7 @@ const POLL_MS = 500
 
 export function useSimulation() {
   const [job, setJob] = useState<SimulationJob | null>(null)
+  const [request, setRequest] = useState<SimulationRequest | null>(null)
   const [error, setError] = useState('')
 
   const runningId = job?.status === 'running' ? job.id : null
@@ -17,10 +18,11 @@ export function useSimulation() {
     return () => window.removeEventListener('pagehide', stop)
   }, [runningId])
 
-  async function start(request: SimulationRequest) {
+  async function start(next: SimulationRequest) {
     setError('')
     try {
-      let current = await simulatorApi.start(request)
+      let current = await simulatorApi.start(next)
+      setRequest(next)
       setJob(current)
 
       while (current.status === 'running') {
@@ -45,5 +47,7 @@ export function useSimulation() {
     }
   }
 
-  return { job, error, running: job?.status === 'running', start, cancel }
+  return { job, request, error, running: job?.status === 'running', start, cancel }
 }
+
+export type Simulation = ReturnType<typeof useSimulation>

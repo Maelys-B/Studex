@@ -18,7 +18,7 @@ const STEP = 0.35
 
 export const effectKey = (player: PlayerIndex, cardId: number) => `${player}-${cardId}`
 
-export function buildEffects(events: BattleEvent[], you: PlayerIndex, seq: number): BoardEffects {
+export function buildEffects(events: BattleEvent[], you: PlayerIndex, seq: number, spectatedNames?: [string, string]): BoardEffects {
     const effects: BoardEffects = { cards: {}, hit: [], attacker: null, banner: null }
 
     const add = (player: PlayerIndex, cardId: number, effect: Omit<CardEffect, 'key'>) => {
@@ -41,7 +41,9 @@ export function buildEffects(events: BattleEvent[], you: PlayerIndex, seq: numbe
                 add(event.player, event.cardId, { kind: 'shield', text: `+${event.value} 🛡️`, delay })
                 break
             case 'KO':
-                effects.banner = event.player === you ? 'Ta carte est KO !' : 'Carte adverse KO !'
+                effects.banner = spectatedNames
+                    ? `${spectatedNames[event.player]} : carte KO !`
+                    : event.player === you ? 'Ta carte est KO !' : 'Carte adverse KO !'
                 break
         }
     })
