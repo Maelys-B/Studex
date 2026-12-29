@@ -2,7 +2,7 @@
 
 ## Ce que ça fait
 
-Le dossier `mobile/` contient l'application Studex pour téléphone, faite avec Expo (React Native) et TypeScript strict. Elle a trois onglets (Collection, Boosters, Amis) avec des écrans provisoires. L'adresse de l'API est configurée, mais aucun écran ne l'appelle encore (issue #52).
+Le dossier `mobile/` contient l'application Studex pour téléphone, faite avec Expo (React Native) et TypeScript strict. Elle a trois onglets (Collection, Boosters, Amis) avec des écrans provisoires. L'onglet Collection indique si le serveur est joignable.
 
 ## Lancer l'application
 
@@ -28,6 +28,10 @@ Le site passe par le proxy de Vite, qui n'existe pas sur téléphone : l'applica
 
 N'ouvrir l'API au Wi-Fi que sur un réseau de confiance : les autres appareils du réseau peuvent alors la joindre aussi. MySQL et Redis restent fermés. Une variable `EXPO_PUBLIC_` est lisible dans l'application publiée : ne jamais y mettre de secret.
 
+### État du serveur
+
+Au lancement, l'onglet Collection appelle `/api/health` (`src/services/healthApi.ts`) et affiche « Serveur joignable » ou « Serveur injoignable » avec un bouton « Réessayer » (`src/components/ServerStatus.tsx`). Sans réponse au bout de 5 secondes, le serveur est considéré comme injoignable. Cet affichage est provisoire : il laissera la place à la vraie collection (issue #54).
+
 ## Navigation
 
 La navigation utilise Expo Router : chaque fichier de `mobile/src/app/` est un écran, sauf les `_layout.tsx` qui servent de cadre.
@@ -40,7 +44,7 @@ La navigation utilise Expo Router : chaque fichier de `mobile/src/app/` est un �
 | `(tabs)/boosters.tsx` | Boosters |
 | `(tabs)/friends.tsx` | Amis |
 
-Le code qui n'est pas un écran reste hors de `app/` : `src/components/` et `src/theme.ts` (couleurs reprises du site). L'alias `@/` désigne `mobile/src/`.
+Le code qui n'est pas un écran reste hors de `app/` : `src/components/`, `src/services/` (appels à l'API) et `src/theme.ts` (couleurs reprises du site). L'alias `@/` désigne `mobile/src/`.
 
 ## Pourquoi c'est fait ainsi
 
