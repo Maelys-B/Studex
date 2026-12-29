@@ -143,9 +143,9 @@ aux mêmes règles que le joueur.
 | 800 | Bot Novice | Découverte | Aléatoire |
 | 1000 | Bot Apprenti | Facile | Tactique, avec 35 % de coups au hasard |
 | 1200 | Bot Stratège | Normal | Note chaque action possible et prend la meilleure |
-| 1400 | Bot Vétéran | Difficile | Tactique |
+| 1400 | Bot Vétéran | Difficile | Anticipe son tour et la riposte adverse |
 
-### Les deux stratégies
+### Les trois stratégies
 
 **Tactique** (`tacticalBot.ts`) suit un ordre de priorités fixe : achever la carte adverse si une
 attaque payable le permet (la moins chère d'abord) ; sinon, si la carte active ne survivrait pas
@@ -154,17 +154,29 @@ suffit, sinon passer sur une carte du banc qui survit ; sinon frapper le plus fo
 
 **Notée** (`expertBot.ts`) donne une note à chaque action légale et prend la meilleure. Elle tient
 compte de choses que la tactique ignore : le bouclier adverse (une attaque entièrement absorbée
-ne vaut rien), les dégâts gaspillés au-delà des PV de la cible, et l'énergie mise de côté pour
-une attaque payable au tour suivant.
+ne vaut rien), les dégâts gaspillés au-delà des PV de la cible, et l'énergie à mettre de côté pour
+une attaque pas encore payable.
 
-Le calcul de la menace est commun aux deux : l'adversaire gagne 1 énergie en début de tour, donc
+**Anticipation** (`veteranBot.ts`, le Vétéran) essaie chaque action avec le moteur du jeu, puis
+chaque réponse de l'adversaire, et garde l'action dont la pire réponse laisse la meilleure position
+(minimax avec élagage). La position est notée sur les KO, les PV et l'énergie
+(`VETERAN_SETTINGS`). Il ne reçoit que sa `PlayerView` : la réserve adverse, cachée, est remplacée
+par des cartes inventées à partir des cartes visibles.
+
+La profondeur est réglée à 2 tours (le sien et la riposte). Mesuré contre le Stratège : 73 % à 2
+tours (600 combats), 91 % à 3 tours, trop fort pour 200 points de MMR.
+
+Le calcul de la menace est commun aux deux premières : l'adversaire gagne 1 énergie en début de tour, donc
 la menace est la plus forte attaque de sa carte active payable avec `énergie + 1`. Son talent est
 connu (il est dans la vue), donc le bonus de `striker` est compté.
+
+La tactique et la notée économisent aussi leur énergie quand une attaque de la carte active n'est pas
+encore payable (voir « Économiser son énergie »).
 
 ### Pourquoi ces niveaux-là
 
 Les paliers viennent de **mesures**, pas d'une intuition. Un tournoi toutes rondes de 500 combats
-par paire (`battle/bots/`, script de simulation hors dépôt) donne le taux de victoire de la ligne
+par paire (`battle/bots/`, ancien script resté hors dépôt) donne le taux de victoire de la ligne
 contre la colonne :
 
 | | Novice | Apprenti | Stratège | Vétéran |
@@ -173,24 +185,59 @@ contre la colonne :
 | Stratège | 80,0 % | 61,4 % | — | 46,8 % |
 | Vétéran | 85,4 % | 68,0 % | 49,0 % | — |
 
-L'échelle est donc bien croissante. **Attention : c'est l'inverse de ce qu'on attendait.** La
-stratégie notée, plus élaborée, perd contre la tactique, plus simple. En regardant les décisions
-où elles divergent, une seule différence ressort : la tactique se défend là où la notée attaque.
-Dans un combat qui se gagne au premier à 3 KO, garder sa carte en vie vaut plus cher que gratter
-quelques dégâts. Les paliers suivent donc la force mesurée et non la sophistication du code : la
-tactique est en haut de l'échelle.
+Sur ces cartes inventées, la tactique, plus simple, battait la stratégie notée : elle se défendait là
+où la notée attaquait.
 
-Deux limites à garder en tête :
-
-- Les mesures utilisent un **jeu de cartes inventé** pour la simulation, car les statistiques des
-  vraies cartes de combat ne sont pas encore arrêtées (voir section 9 de `CLAUDE.md`). Tout ceci
-  est à refaire quand elles le seront (phase 9).
-- L'écart entre Stratège (1200) et Vétéran (1400) est très faible (49 %) alors que 200 points de
-  MMR devraient donner environ 76 %. Les deux niveaux du haut sont plus proches que leur MMR ne
-  le laisse croire.
+**Ce tableau ne vaut plus** : il a été mesuré sur un jeu de cartes inventé, et les bots ont changé
+depuis. La mesure actuelle est dans « Simulation bot contre bot » ci-dessous.
 
 Les poids de la stratégie notée sont réglables (`EXPERT_WEIGHTS`) justement pour pouvoir refaire
 ce réglage en phase 9 sans toucher à la logique.
+
+### Simulation bot contre bot
+
+```bash
+cd server && npm run simulate              # 4000 combats par paire, graine 1
+cd server && npm run simulate -- 10000 42  # nombre de combats (pair), graine
+```
+
+L'outil lit les cartes de combat approuvées **de la base** (la base Docker doit tourner ; hors
+Docker, `DB_HOST=127.0.0.1 DB_PORT=3308` et le mot de passe du `.env` de la racine). Des cartes
+ajoutées seulement dans ta base locale entrent donc dans la mesure : vérifie le nombre affiché.
+
+- `battle/simulation.ts` : logique pure, qui utilise le même moteur et les mêmes bots que le jeu,
+  sans salle ni minuteur.
+- `scripts/simulate-bots.ts` : lit les cartes, lance le tournoi, affiche le tableau.
+
+Chaque paire de bots s'affronte en **miroir** : un même tirage (decks, talents, cartes de départ)
+est joué deux fois en échangeant les bots, et chacun commence une fois. La chance du tirage pèse
+ainsi autant sur les deux. La même graine redonne exactement le même tableau. Le **score** compte
+une victoire pour 1 et un nul pour 0,5 ; c'est lui qu'on compare à l'attente Elo (~76 % pour 200
+points d'écart).
+
+Mesure sur les 10 cartes du seed (2026-12-27, 4000 combats par paire, graine 1), score de la ligne
+contre la colonne :
+
+| | Novice | Apprenti | Stratège |
+| --- | --- | --- | --- |
+| Apprenti | 82,8 % | | |
+| Stratège | 92,3 % | 71,4 % | |
+| Vétéran | 94,6 % | 84,3 % | 71,9 % |
+
+Les quatre paliers sont ordonnés. Attentes Elo : environ 76 % pour 200 points d'écart, 91 % pour
+400 et 97 % pour 600. La graine 99 donne les mêmes résultats à 2 points près. Le tournoi complet
+prend environ 5 minutes.
+
+Après le resserrement de la grille (mêmes réglages, 12 cartes), les paliers tiennent : Apprenti contre
+Novice 83,3 %, Stratège contre Apprenti 73,9 %, Vétéran contre Stratège 72,7 %.
+
+### Économiser son énergie
+
+La tactique et la notée ne dépensent plus en bouclier l'énergie qui servira à une attaque de la carte
+active pas encore payable (`savingForAttack` dans `botLogic.ts`). Exception : un bouclier qui sauve
+la carte active est toujours posé. Avant ce changement, les bots posaient un bouclier environ un
+tour sur deux au lieu d'économiser et n'atteignaient pas leurs grosses attaques : le Vétéran
+faisait alors 49,6 % contre le Novice.
 
 ### Étiquette « Bot »
 
@@ -254,5 +301,5 @@ L'alternative écartée était un message « prêt » envoyé par le client : el
 - **Rareté en combat** : le combat utilise `cards.rarity` et ignore la rareté de l'exemplaire
   possédé. La page `/deck` affiche, elle, le meilleur exemplaire possédé pour la bordure. À
   trancher avec l'équipe : la rareté doit-elle compter en combat ?
-- Phases suivantes non commencées : récompenses de combat et anti-abus (phase 8), simulations
-  d'équilibrage (phase 9). Le combat entre amis par invitation reste à faire.
+- Phase 8 non commencée (récompenses de combat et anti-abus). Phase 9 en cours : l'outil de
+  simulation existe, l'équilibrage reste à faire. Le combat entre amis par invitation reste à faire.

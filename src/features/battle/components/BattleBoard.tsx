@@ -24,7 +24,15 @@ type BattleBoardProps = {
     opponentConnected: boolean,
     onAction: (action: Action) => void,
     onForfeit: () => void,
-    events: BattleEvent[]
+    events: BattleEvent[],
+    spectator?: Spectator
+}
+
+export type Spectator = {
+    name: string,
+    status: string,
+    controls: ReactNode,
+    overlay?: ReactNode
 }
 
 type Place = 'my-active' | 'my-bench' | 'my-reserve' | 'opponent'
@@ -78,13 +86,19 @@ function Slot({ kind, children }: { kind: 'active' | 'bench', children?: ReactNo
 
 const benchSlots = (cards: BattleCard[]) => [0, 1].map(index => cards[index] ?? null)
 
-export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot, opponentCard, opponentConnected, onAction, onForfeit, events }: BattleBoardProps) {
+export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot, opponentCard, opponentConnected, onAction, onForfeit, events, spectator }: BattleBoardProps) {
     const [inspected, setInspected] = useState<{ id: number, place: Place } | null>(null)
     const [myCard, setMyCard] = useState<MyCard | null>(null)
     const [reporting, setReporting] = useState(false)
     const [forfeiting, setForfeiting] = useState(false)
     const { me, opponent, legalActions } = view
-    const effects = useMemo(() => buildEffects(events, view.you, seq), [events, view.you, seq])
+    const watching = spectator !== undefined
+    const myName = spectator?.name ?? 'Toi'
+    const spectatedName = spectator?.name
+    const effects = useMemo(
+        () => buildEffects(events, view.you, seq, spectatedName === undefined ? undefined : [spectatedName, opponentName]),
+        [events, view.you, seq, spectatedName, opponentName]
+    )
     const hitClass = seq % 2 === 0 ? 'fx-hit-a' : 'fx-hit-b'
     const opponentIndex: PlayerIndex = view.you === 0 ? 1 : 0
     const boardRef = useRef<HTMLDivElement>(null)
@@ -115,6 +129,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
     const card = inspected ? cardsByPlace[inspected.place].find(item => item.id === inspected.id) ?? null : null
 
     useEffect(() => {
+        if (watching) return
         let active = true
         fetchMyCard()
             .then(result => {
@@ -124,7 +139,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
         return () => {
             active = false
         }
-    }, [])
+    }, [watching])
 
     useEffect(() => {
         if (!inspected) return
@@ -148,9 +163,9 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
         ? 'Ta carte active est KO : choisis ta nouvelle carte active'
         : 'Choisis la carte de ta main qui monte sur le banc'
 
-    const status = choosing || benching
+    const status = spectator?.status ?? (choosing || benching
         ? 'Fais ton choix…'
-        : view.yourTurn ? 'À toi de jouer !' : `Tour de ${opponentName}...`
+        : view.yourTurn ? 'À toi de jouer !' : `Tour de ${opponentName}...`)
 
     const forfeit = () => setForfeiting(true)
 
@@ -166,7 +181,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
 
             <aside className="panel board__turn">
                 <p className="board__turn-count">Tour {view.turn} / {view.maxTurns}</p>
-                <TurnTimer key={`${seq}-${timeLeftMs}`} timeLeftMs={timeLeftMs} totalMs={TURN_MS} />
+                {!watching && <TurnTimer key={`${seq}-${timeLeftMs}`} timeLeftMs={timeLeftMs} totalMs={TURN_MS} />}
                 <p className="board__status" aria-live="polite">{status}</p>
                 {!opponentConnected && (
                     <p className="board__warning" role="status">
@@ -177,7 +192,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
 
             <div className="field">
                 <EnergyOrbs amount={opponent.energy} owner={opponentName} side="opponent" />
-                <EnergyOrbs amount={me.energy} owner="Toi" side="me" />
+                <EnergyOrbs amount={me.energy} owner={myName} side="me" />
 
                 <section className="field__half field__half--opponent" aria-label={`Terrain de ${opponentName}`}>
                     <div className="field__bench">
@@ -198,7 +213,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
                     {effects.banner && <p key={seq} className="fx-banner" role="status">{effects.banner}</p>}
                 </div>
 
-                <section className="field__half field__half--me" aria-label="Ton terrain">
+                <section className="field__half field__half--me" aria-label={watching ? `Terrain de ${myName}` : 'Ton terrain'}>
                     <div className="field__active">
                         <Slot kind="active">
                             <FighterCard card={me.active} size="active" {...myFlight(me.active.id)} shield={me.shield} effects={myFx(me.active.id)} fxClass={fxFor(view.you, me.active.id, 'fx-lunge-up', 'me')} onClick={() => open(me.active.id, 'my-active')} />
@@ -214,8 +229,8 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
                 </section>
             </div>
 
-            <div className="board__hand" aria-label="Ta main">
-                <PlayerPanel name="Toi" player={me} card={myCard} side="me" />
+            <div className="board__hand" aria-label={watching ? `Main de ${myName}` : 'Ta main'}>
+                <PlayerPanel name={myName} player={me} card={myCard} side="me" isBot={watching} />
 
                 {me.reserve.map(item => (
                     <FighterCard key={item.id} card={item} size="small" flight={effectKey(view.you, item.id)} effects={myFx(item.id)} onClick={() => open(item.id, 'my-reserve')} />
@@ -223,6 +238,7 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
             </div>
 
             <div className="board__buttons">
+                {spectator ? spectator.controls : <>
                 <button
                     type="button"
                     className="board__action board__action--primary"
@@ -234,7 +250,10 @@ export function BattleBoard({ view, seq, timeLeftMs, opponentName, opponentIsBot
                 <button type="button" className="board__action board__action--danger" onClick={forfeit}>
                     Abandonner
                 </button>
+                </>}
             </div>
+
+            {spectator?.overlay}
 
             {forfeiting && (
                 <ConfirmModal

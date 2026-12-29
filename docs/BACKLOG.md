@@ -3,10 +3,6 @@
 Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello n'en est que la vue graphique. Une ligne par point, précédée de la personne qui s'en charge (d'après la carte Trello indiquée) ou de « À attribuer ». Quand une personne commence un point, elle ajoute « (en cours) » après son nom et le détaille dans son `docs/CURRENT.local.md` ; le point disparaît d'ici quand il est fusionné.
 
 ## Équilibrage (phase 9)
-- **Anthonin** · Refaire le tournoi des bots sur les vraies cartes de combat : les paliers 800 à 1400 ont été mesurés sur un jeu inventé.
-- **Anthonin** · L'écart Stratège (1200) / Vétéran (1400) ne donne que 49 % de victoires au lieu de ~76 % : les deux paliers du haut sont trop proches.
-- **Anthonin** · Le script de simulation bot contre bot est resté hors dépôt : à reprendre comme vrai outil ; les poids sont déjà dans `EXPERT_WEIGHTS`.
-- **Anthonin** · Valider la grille d'équilibrage de `.claude/skills/carte/SKILL.md` (encore une proposition) avec les simulations.
 - **Anthonin** · Les combats contre un bot abandonnés par des scripts d'essai sont en base (`battles`) : les exclure des statistiques d'équilibrage.
 - **Anthonin** · Formule de puissance de deck non tranchée : le matchmaking apparie sur le seul MMR. À reprendre si des decks d'écart évident se croisent à MMR égal.
 
@@ -29,7 +25,6 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 ## Contenu
 - *À attribuer* · Carte 16 « Stack Overflow à la rescousse » : nom et image montrent un site réel, à renommer et redessiner (forum générique).
 - *À attribuer* · Essayer `/carte` sur un vrai thème et ajuster le bloc commun de direction artistique.
-- *À attribuer* · Validateur automatique de la grille d'équilibrage (logique pure + test), si l'outil passe dans l'application.
 
 ## Dette technique
 - *À attribuer* · Changer son mot de passe depuis le profil ne coupe pas les autres sessions : seule la réinitialisation augmente `users.token_version`.

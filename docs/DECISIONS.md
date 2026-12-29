@@ -35,6 +35,7 @@ Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute
 - 2026-12-19 · La formule de puissance de deck n'est pas tranchée : le matchmaking apparie sur le seul MMR. Ne pas figer une formule avant d'en connaître l'usage.
 - 2026-12-17 · Refonte complète de la mise en page du combat annulée ; seuls la place des profils et l'affichage de l'énergie sont gardés. Ne pas la relancer sans accord de l'équipe.
 - 2026-12-16 · Un seul deck par joueur. API minimale, pas de notion de deck actif.
+- 2026-12-27 · Grille d'équilibrage resserrée (légendaire 85 PV et 75 au coût 3, au lieu de 95 et 85), plutôt qu'une légendaire valant 2 KO : mesuré avec le simulateur, l'écart diminue aussi quand un deck n'a qu'une légendaire.
 - 2026-12-09 · Images de cartes générées par IA acceptées si un membre de l'équipe les valide, via une compétence et non une API payante. Budget nul.
 - 2026-12-07 · La carte étudiante utilise un avatar composé dans l'application, pas de photo. Raison non notée dans le journal.
 - 2026-12-07 · Pas de commentaires dans le code TypeScript, les explications vont dans `docs/`. Convention de l'équipe.

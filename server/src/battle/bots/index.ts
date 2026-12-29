@@ -3,6 +3,7 @@ import type { ChooseAction } from '../room.js'
 import { chooseExpertAction } from './expertBot.js'
 import { chooseRandomAction } from './randomBot.js'
 import { chooseTacticalAction } from './tacticalBot.js'
+import { chooseVeteranAction } from './veteranBot.js'
 
 export type BotProfile = {
     id: string,
@@ -20,7 +21,7 @@ const STRATEGIES: Record<string, ChooseAction> = {
     random: chooseRandomAction,
     apprenti: withMistakes(chooseTacticalAction, 0.35),
     stratege: chooseExpertAction,
-    veteran: chooseTacticalAction,
+    veteran: chooseVeteranAction,
 }
 
 const PROFILES: BotProfile[] = BOT_LEVELS.map((level, index) => ({

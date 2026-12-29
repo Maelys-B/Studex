@@ -34,17 +34,17 @@ Fiche : nom, description, PV, rareté, **exactement 2 capacités**. Chaque capac
 
 Description d'une capacité : `Inflige X dégâts. <phrase drôle>.` ou `Bloque X dégâts. <phrase drôle>.` avec X égal à la valeur.
 
-### Grille d'équilibrage (proposition A, à valider par l'équipe)
+### Grille d'équilibrage (resserrée le 2026-12-27)
 
-Tirée des 10 cartes de combat existantes (2 par rareté). La rareté monte les plafonds : une carte plus rare peut infliger ou bloquer plus. Les cartes existantes respectent toutes cette grille.
+La rareté monte les plafonds : une carte plus rare peut infliger ou bloquer plus, avec un écart volontairement faible. Les 12 cartes de combat du seed respectent cette grille. Après un changement, vérifier avec `cd server && npm run simulate:cards`. La même grille est écrite dans `server/src/battle/cardBalance.ts` : modifier les deux ensemble.
 
 | Rareté | PV (max) | Valeur max, coût 1 | Valeur max, coût 2 | Valeur max, coût 3 |
 | --- | --- | --- | --- | --- |
 | common | 75 | 25 | 45 | 65 |
-| uncommon | 80 | 30 | 50 | 70 |
-| rare | 85 | 30 | 55 | 75 |
-| epic | 90 | 30 | 55 | 80 |
-| legendary | 95 | 30 | 60 | 85 |
+| uncommon | 77 | 26 | 47 | 67 |
+| rare | 80 | 27 | 49 | 70 |
+| epic | 82 | 28 | 51 | 72 |
+| legendary | 85 | 30 | 53 | 75 |
 
 Planchers pour toutes les raretés : PV au moins 60, valeur au moins 20 pour un coût de 1, 40 pour un coût de 2 et 60 pour un coût de 3.
 

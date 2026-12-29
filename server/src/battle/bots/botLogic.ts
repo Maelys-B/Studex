@@ -34,6 +34,11 @@ export function affordableAbilities(view: PlayerView): AbilityOption[] {
     })
 }
 
+export function savingForAttack(view: PlayerView): boolean {
+    const { me } = view
+    return me.active.abilities.some(ability => ability.kind === 'attack' && ability.cost > me.energy)
+}
+
 export function incomingThreat(view: PlayerView): number {
     const { opponent } = view
     const energy = opponent.energy + 1

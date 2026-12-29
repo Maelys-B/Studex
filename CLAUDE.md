@@ -20,14 +20,16 @@ Fonctionnalités visées : ouverture de boosters, création de sa carte, collect
 | État partagé | Redis 8 avec le client `redis` (combats en cours, présence) |
 | Auth | JWT (`jsonwebtoken`), mots de passe `bcryptjs` |
 | Mails | `nodemailer`, Mailpit en local (http://localhost:8025) |
-| Dev | Docker Compose : `db`, `server`, `web`, `mailpit`, `redis` |
+| Dev | Docker Compose : `db`, `server`, `web`, `mailpit`, `redis`, `simulator`, `simulator-api` |
 
 Commandes :
 
 ```bash
-docker compose up --watch            # tout lancer (front 5173, API 3000, Mailpit 8025)
+docker compose up --watch            # tout lancer (front 5173, API 3000, Mailpit 8025, simulateur 5174)
 cd server && npm run dev             # API seule avec rechargement
 cd server && npm test                # tests listés dans le script test de server/package.json
+cd server && npm run simulate        # tournoi bot contre bot sur les cartes de la base
+cd server && npm run simulate:cards  # force des cartes et de la grille d'équilibrage
 cd server && npm run db:migrate -- --name ce_qui_change   # nouvelle migration Prisma
 cd server && npm run db:deploy       # appliquer les migrations
 cd server && npm run db:seed         # cartes du jeu ; db:seed:dev pour les comptes de test
@@ -53,6 +55,7 @@ Chaque requête traverse les couches dans cet ordre, chaque couche n'appelle que
 - `battle/` : moteur de combat pur (`engine.ts`), salles (`room.ts`, `roomManager.ts`), bots (`bots/`).
 - `realtime/` : serveur WebSocket, parsing et traitement des messages.
 - `shared/` : types, règles et protocole partagés avec le front via l'alias `@shared`. **Ne pas y mettre de code serveur** (Prisma, Node, secrets).
+- `simulator/` : API de l'outil d'équilibrage de l'équipe (service séparé, jamais en production), page dans `src/simulator/`. Voir `docs/documentation/simulateur.md`.
 - `generated/prisma/` est généré : ne jamais l'éditer à la main.
 
 ### Front (`src/features/<feature>/`)
@@ -100,7 +103,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - La rareté est portée **par exemplaire** (une carte peut exister en plusieurs raretés dans la collection).
 - Monnaie : les « coins ». Revente d'une carte : commune 1, peu commune 2, rare 6, épique 15, légendaire 60.
 - Cartes de combat conçues par l'équipe, qui peut se faire aider d'une IA pour le texte, les stats et les images (voir `.claude/skills/carte/SKILL.md`, commande `/carte`). Décision du 2026-12-09 : une IA propose, un membre de l'équipe relit et valide chaque carte (texte, stats, image) avant son entrée dans le jeu. Jamais d'images de memes existants, de logos ou de marques réelles, jamais de meme sur une personne précise sans son accord.
-- Équilibrage des cartes de combat (proposition à valider) : la rareté monte les plafonds de PV et de valeur des capacités, grille dans `.claude/skills/carte/SKILL.md`.
+- Équilibrage des cartes de combat (resserré le 2026-12-27) : la rareté monte les plafonds de PV et de valeur des capacités avec un écart faible, grille dans `.claude/skills/carte/SKILL.md`. Vérifier avec `npm run simulate:cards`.
 
 ### Carte étudiante et évolution
 
@@ -154,7 +157,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Combat entre amis par invitation | À faire |
 | Limitation de débit WebSocket + sanctions par compte | Fait (30 messages par 10 s et par connexion ; 1ʳᵉ infraction 30 s sans lancer de combat, 2ᵉ 1 min, 3ᵉ jusqu'à minuit, remise à zéro au bout de 7 jours ; pas de ban automatique ; la 3ᵉ est listée dans la section « Abus de messages WebSocket » de la page Modération) |
 | Récompenses de combat + plafond quotidien, autres anti-abus | À faire (phase 8) |
-| Simulations bot contre bot, équilibrage | À faire (phase 9) |
+| Simulations bot contre bot, équilibrage | Fait : `npm run simulate` et `simulate:cards`, simulateur web, paliers de bots ordonnés, grille resserrée |
 | Bêta fermée (comptes de test uniquement) | À faire (phase 10) |
 | Classements, boutique, ligues, raids, succès | À faire (V2/V3) |
 
@@ -167,7 +170,6 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 ## 9. Écarts connus entre docs et code (à trancher avec l'équipe)
 
 - **Talents** : existent dans le code, absents des règles figées. À documenter ou retirer.
-- **Force des bots mesurée sur des cartes inventées** : les paliers de bot (800 à 1400) viennent d'un tournoi de simulation utilisant un jeu de cartes fabriqué pour l'occasion, faute de statistiques arrêtées pour les vraies cartes de combat. À refaire en phase 9. L'écart entre les paliers 1200 et 1400 est aujourd'hui trop faible (49 % au lieu de ~76 %).
 - **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
 - **CORS ouvert** (`cors()`) et pas de limitation de débit sur l'API HTTP : à corriger avant toute ouverture publique. Les messages WebSocket sont limités (30 par 10 s et par connexion, coupure au triple) et les récidivistes sont sanctionnés par compte, voir `docs/documentation/limitation-debit-websocket.md`.
 - **Un seul serveur** : la file de matchmaking et les salles de combat sont en mémoire ; Redis garde seulement la liste des combats en cours (enregistrés en nul au redémarrage) et la présence, deux clés vidées au démarrage. Plusieurs serveurs demanderont la file dans Redis avec un verrou (infra 3). Voir `docs/documentation/redis.md`.
