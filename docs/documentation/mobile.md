@@ -2,7 +2,7 @@
 
 ## Ce que ça fait
 
-Le dossier `mobile/` contient l'application Studex pour téléphone, faite avec Expo (React Native) et TypeScript strict. Elle a trois onglets (Collection, Boosters, Amis) avec des écrans provisoires. L'adresse de l'API vient ensuite (issue #52).
+Le dossier `mobile/` contient l'application Studex pour téléphone, faite avec Expo (React Native) et TypeScript strict. Elle a trois onglets (Collection, Boosters, Amis) avec des écrans provisoires. L'adresse de l'API est configurée, mais aucun écran ne l'appelle encore (issue #52).
 
 ## Lancer l'application
 
@@ -15,6 +15,18 @@ npm start
 Puis `a` pour ouvrir l'émulateur Android, ou le QR code avec l'application Expo Go sur un téléphone.
 
 Vérifier les types : `npx tsc --noEmit`. Ajouter une dépendance : `npx expo install <paquet>`, qui choisit la version compatible avec Expo.
+
+## Joindre l'API depuis un téléphone
+
+Le site passe par le proxy de Vite, qui n'existe pas sur téléphone : l'application a besoin de l'adresse complète de l'API.
+
+1. Dans le `.env` à la racine, mettre `API_HOST=0.0.0.0`, puis relancer `docker compose up --watch`. Par défaut (`127.0.0.1`), seul le PC peut joindre l'API.
+2. Copier `mobile/.env.example` en `mobile/.env` et y mettre l'adresse IP du PC sur le Wi-Fi (`ipconfig`). L'émulateur Android utilise `http://10.0.2.2:3000`, sans changer `API_HOST`.
+3. Vérifier en ouvrant `http://<IP du PC>:3000/api/health` dans le navigateur du téléphone.
+
+`mobile/src/config.ts` lit cette adresse et la donne au reste de l'application (`API_URL`). Si elle manque, une erreur claire s'affiche.
+
+N'ouvrir l'API au Wi-Fi que sur un réseau de confiance : les autres appareils du réseau peuvent alors la joindre aussi. MySQL et Redis restent fermés. Une variable `EXPO_PUBLIC_` est lisible dans l'application publiée : ne jamais y mettre de secret.
 
 ## Navigation
 
