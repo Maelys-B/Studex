@@ -10,8 +10,8 @@ La navigation utilise Expo Router : chaque fichier de `mobile/src/app/` est un �
 | `login.tsx` | Connexion, visible seulement sans session |
 | `register.tsx` | Inscription, visible seulement sans session |
 | `(tabs)/_layout.tsx` | Barre d'onglets : noms, ordre, couleurs |
-| `(tabs)/index.tsx` | Collection, écran ouvert au lancement |
-| `(tabs)/boosters.tsx` | Boosters |
+| `(tabs)/index.tsx` | Boosters, écran ouvert au lancement comme sur le site |
+| `(tabs)/collection.tsx` | Collection : liste des cartes |
 | `(tabs)/friends.tsx` | Amis |
 | `(tabs)/profile.tsx` | Profil : pseudo, coins et déconnexion |
 

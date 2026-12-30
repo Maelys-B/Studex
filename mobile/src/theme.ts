@@ -24,3 +24,11 @@ export const fonts = {
     semiBold: 'Rubik_600SemiBold',
     bold: 'Rubik_700Bold',
 }
+
+export const rarityColors = {
+    common: '#c9ccd1',
+    uncommon: '#7fc79a',
+    rare: '#6ea8e8',
+    epic: '#a77be0',
+    legendary: '#f0a640',
+}

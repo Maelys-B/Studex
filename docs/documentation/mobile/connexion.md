@@ -14,6 +14,8 @@
 | Token refusé (401) : expiré ou mot de passe changé | Token effacé, retour à la connexion |
 | Serveur injoignable ou en erreur | Le joueur reste connecté, le profil propose « Réessayer » |
 
+Pendant l'utilisation, un écran appelle l'API à travers `withToken` (`SessionContext.tsx`) : il fournit le token et, si le serveur le refuse (401), efface la session et ramène à la connexion. `src/services/api.ts` contient le code commun à tous les appels (adresse, délai de 5 secondes, erreurs).
+
 ## L'inscription
 
 1. `register.tsx` envoie l'adresse d'école, le mot de passe et le pseudo à `POST /api/auth/register`, la même route que le site. Le serveur fait toutes les vérifications (école reconnue, règles du mot de passe, mots interdits) et l'écran affiche son message d'erreur.
@@ -41,5 +43,4 @@ Le choix de l'écran selon la session est un confort d'affichage. La vraie prote
 
 - « Mot de passe oublié » n'existe que sur le site.
 - Le lien de confirmation ouvre le site, pas l'application.
-- La session est vérifiée au lancement et par « Réessayer ». Les prochains appels à l'API (collection, boosters, amis) devront aussi ramener à la connexion sur une réponse 401.
 - Comme sur le site, la déconnexion efface le token du téléphone mais ne l'annule pas côté serveur : il expire au bout de 24 h.
