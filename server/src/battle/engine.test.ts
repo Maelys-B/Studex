@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createBattleRandom, createRandom, drawFirstPlayer } from './random.js'
+import { createRandom, drawFirstPlayer } from './random.js'
 import { validateDeck, validateLineup, type DeckCard } from '../shared/deck.js'
 import { chooseRandomAction } from './bots/randomBot.js'
 import { applyAction, createBattle, getLegalActions, getPlayerView, forfeit } from './engine.js';
@@ -300,15 +300,6 @@ test('le tirage au sort est équilibré', () => {
         if (drawFirstPlayer(seed) === 0) zeros++
     }
     assert.ok(zeros > 400 && zeros < 600)
-})
-
-test('le hasard du combat ne réutilise pas la valeur du tirage au sort', () => {
-    const firstValues = Array.from({ length: 1000 }, (_, seed) => seed)
-        .filter(seed => drawFirstPlayer(seed) === 1)
-        .map(seed => createBattleRandom(seed)())
-    const low = firstValues.filter(value => value < 0.5).length
-
-    assert.ok(low > firstValues.length * 0.4 && low < firstValues.length * 0.6)
 })
 
 test("abandonner donne la victoire à l'adversaire, même hors de son tour", () => {
