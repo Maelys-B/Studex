@@ -4,7 +4,7 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 
 ## Règles
 
-- Un fichier par sujet, en minuscules : `combat.md`, `boosters.md`, `securite.md`, `infra.md`.
+- Un fichier par sujet, en minuscules : `combat.md`, `boosters.md`, `securite.md`, `infra.md`. Les sujets de l'application mobile vont dans `mobile/`.
 - Avant de créer un fichier, vérifier qu'un document ne couvre pas déjà le sujet.
 - Mettre à jour le document dans la même PR que le code.
 - Écrire en français, sans donnée personnelle, clé ni mot de passe.
@@ -31,3 +31,9 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 - [mot-de-passe-oublie.md](mot-de-passe-oublie.md) — lien de réinitialisation par mail, sessions coupées après le changement, bouton pour afficher le mot de passe.
 - [redis.md](redis.md) — combats coupés par un redémarrage (nul, `normal_finish`), présence des amis.
 - [verification-email.md](verification-email.md) — inscription avec l'adresse d'école, lien de confirmation, liste des écoles importée de swot.
+
+### Application mobile
+
+- [mobile/installation.md](mobile/installation.md) — lancer l'application Expo, joindre l'API depuis un téléphone.
+- [mobile/navigation.md](mobile/navigation.md) — écrans, onglets et rôle des dossiers.
+- [mobile/connexion.md](mobile/connexion.md) — connexion, inscription, token rangé sur le téléphone, écrans réservés aux joueurs connectés.

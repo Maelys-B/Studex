@@ -15,7 +15,7 @@ Fonctionnalités visées : ouverture de boosters, création de sa carte, collect
 | Partie | Techno |
 | --- | --- |
 | Front (racine) | React 19, TypeScript, Vite, React Router 7, CSS par feature |
-| Mobile (`mobile/`) | Expo, React Native, TypeScript, `package.json` séparé (en cours, voir `docs/documentation/mobile.md`) |
+| Mobile (`mobile/`) | Expo, React Native, TypeScript, `package.json` séparé (en cours, voir `docs/documentation/mobile/`) |
 | Back (`server/`) | Node 22, Express 5, TypeScript, Prisma 7 (adaptateur MariaDB), MySQL 8.4 |
 | Temps réel | WebSocket avec `ws`, même port que l'API (3000), proxy Vite `/ws` |
 | État partagé | Redis 8 avec le client `redis` (combats en cours, présence) |
@@ -155,7 +155,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Sauvegarde des combats (résultat, graine, journal) | Fait (`battles`) |
 | Constitution du deck (5 cartes) | Fait (page `/deck`, `GET` et `PUT /api/deck`, deck revalidé à chaque combat) |
 | Matchmaking joueur contre joueur et MMR | Fait (recherche non bloquante, appariement sur le MMR, mise en place de 30 s, repli sur un bot après 25 s, nombre de joueurs en recherche affiché) |
-| Application mobile (Expo) | En cours (projet, navigation par onglets et liaison avec l'API en place ; connexion et écrans à faire) |
+| Application mobile (Expo) | En cours (projet, navigation par onglets, liaison avec l'API, inscription, connexion et déconnexion en place ; écrans du jeu à faire) |
 | Combat entre amis par invitation | À faire |
 | Limitation de débit WebSocket + sanctions par compte | Fait (30 messages par 10 s et par connexion ; 1ʳᵉ infraction 30 s sans lancer de combat, 2ᵉ 1 min, 3ᵉ jusqu'à minuit, remise à zéro au bout de 7 jours ; pas de ban automatique ; la 3ᵉ est listée dans la section « Abus de messages WebSocket » de la page Modération) |
 | Récompenses de combat + plafond quotidien, autres anti-abus | À faire (phase 8) |
