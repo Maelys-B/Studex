@@ -186,7 +186,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Carte « Stack Overflow à la rescousse »** (id 16) : son nom et son image montrent le logo d'un site réel, ce que la section 6 interdit (« aucun logo ou visuel protégé »). À renommer et à redessiner avec un forum générique.
 - **Comptes de test** : `server/Dockerfile` lance `db:seed:dev` à chaque démarrage, à retirer pour la production.
 - **WAMP** est encore décrit dans `server/README.md` ; la voie officielle est Docker.
-- Points de règles encore ouverts : formule de puissance de deck pour le matchmaking (toujours pas tranchée au 2026-12-19 : le matchmaking apparie sur le seul MMR), stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.
+- Points de règles encore ouverts : stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.
 
 ## 10. Suivi du travail
 
