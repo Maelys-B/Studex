@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, Text } from 'react-native'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 type MessageProps = {
     variant: 'info' | 'error'
@@ -25,6 +25,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         borderWidth: 1,
         borderRadius: 12,
+        fontFamily: fonts.body,
         lineHeight: 20,
     },
     info: {
@@ -36,6 +37,6 @@ const styles = StyleSheet.create({
         borderColor: colors.errorBorder,
         backgroundColor: colors.errorBackground,
         color: colors.errorText,
-        fontWeight: '700',
+        fontFamily: fonts.bold,
     },
 })

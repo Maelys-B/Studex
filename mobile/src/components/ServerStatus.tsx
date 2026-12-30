@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { isServerReachable } from '@/services/healthApi'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 type Status = 'loading' | 'online' | 'offline'
 
@@ -49,7 +49,12 @@ const styles = StyleSheet.create({
         padding: 24,
     },
     message: {
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        backgroundColor: colors.panel,
         color: colors.textMuted,
+        fontFamily: fonts.body,
         fontSize: 14,
     },
     button: {
@@ -61,7 +66,7 @@ const styles = StyleSheet.create({
     },
     buttonText: {
         color: colors.background,
+        fontFamily: fonts.semiBold,
         fontSize: 16,
-        fontWeight: '600',
     },
 })

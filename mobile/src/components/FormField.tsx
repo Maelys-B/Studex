@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import type { TextInputProps } from 'react-native'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 type FormFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
     label: string
@@ -42,8 +42,8 @@ const styles = StyleSheet.create({
     },
     label: {
         color: colors.cream,
+        fontFamily: fonts.bold,
         fontSize: 14,
-        fontWeight: '700',
     },
     box: {
         flexDirection: 'row',
@@ -56,9 +56,11 @@ const styles = StyleSheet.create({
     },
     input: {
         flex: 1,
+        minWidth: 0,
         minHeight: 48,
         paddingHorizontal: 14,
         color: colors.cream,
+        fontFamily: fonts.body,
         fontSize: 16,
     },
     toggle: {
@@ -68,7 +70,7 @@ const styles = StyleSheet.create({
     },
     toggleText: {
         color: colors.accent,
+        fontFamily: fonts.semiBold,
         fontSize: 14,
-        fontWeight: '600',
     },
 })

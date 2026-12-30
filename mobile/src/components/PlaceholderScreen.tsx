@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 type PlaceholderScreenProps = {
     message: string
@@ -21,7 +21,12 @@ const styles = StyleSheet.create({
         padding: 24,
     },
     message: {
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        backgroundColor: colors.panel,
         color: colors.text,
+        fontFamily: fonts.body,
         fontSize: 16,
         textAlign: 'center',
     },

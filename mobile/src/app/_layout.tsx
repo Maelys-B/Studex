@@ -1,4 +1,9 @@
 import { useEffect } from 'react'
+import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold'
+import { Rubik_400Regular } from '@expo-google-fonts/rubik/400Regular'
+import { Rubik_600SemiBold } from '@expo-google-fonts/rubik/600SemiBold'
+import { Rubik_700Bold } from '@expo-google-fonts/rubik/700Bold'
+import { useFonts } from 'expo-font'
 import { SplashScreen, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SessionProvider, useSession } from '@/context/SessionContext'
@@ -17,10 +22,19 @@ export default function RootLayout() {
 
 function RootNavigator() {
     const { isLoading, isLoggedIn } = useSession()
+    const [fontsLoaded, fontsError] = useFonts({
+        Baloo2_800ExtraBold,
+        Rubik_400Regular,
+        Rubik_600SemiBold,
+        Rubik_700Bold,
+    })
+    const isReady = !isLoading && (fontsLoaded || fontsError !== null)
 
     useEffect(() => {
-        if (!isLoading) SplashScreen.hide()
-    }, [isLoading])
+        if (isReady) SplashScreen.hide()
+    }, [isReady])
+
+    if (!isReady) return null
 
     return (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>

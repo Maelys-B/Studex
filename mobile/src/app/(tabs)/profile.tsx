@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native'
 import { Button } from '@/components/Button'
 import { Panel } from '@/components/Panel'
 import { useSession } from '@/context/SessionContext'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 export default function ProfileScreen() {
     const { user, signOut, refreshUser } = useSession()
@@ -60,15 +60,16 @@ const styles = StyleSheet.create({
     },
     username: {
         color: colors.cream,
+        fontFamily: fonts.bold,
         fontSize: 24,
-        fontWeight: '700',
     },
     coins: {
         color: colors.textMuted,
+        fontFamily: fonts.body,
         fontSize: 16,
     },
     error: {
         color: colors.errorText,
-        fontWeight: '700',
+        fontFamily: fonts.bold,
     },
 })

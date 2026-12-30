@@ -1,42 +1,59 @@
 import type { ReactNode } from 'react'
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native'
+import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { colors } from '@/theme'
+import booster from '../../assets/booster.webp'
+import { ScreenBackground } from '@/components/ScreenBackground'
+import { fonts } from '@/theme'
 
 export function AuthScreen({ children }: { children: ReactNode }) {
     const insets = useSafeAreaInsets()
 
     return (
-        <KeyboardAvoidingView style={styles.screen} behavior="padding">
-            <ScrollView
-                contentContainerStyle={[
-                    styles.content,
-                    { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
-                ]}
-                keyboardShouldPersistTaps="handled"
-            >
-                <Text style={styles.title}>Studex</Text>
-                {children}
-            </ScrollView>
-        </KeyboardAvoidingView>
+        <ScreenBackground>
+            <KeyboardAvoidingView style={styles.screen} behavior="padding">
+                <ScrollView
+                    contentContainerStyle={[
+                        styles.content,
+                        { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
+                    ]}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <View style={styles.brand}>
+                        <Text style={styles.title} accessibilityRole="header">Studex</Text>
+                        <Image source={booster} style={styles.booster} resizeMode="contain" accessible={false} />
+                    </View>
+                    {children}
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </ScreenBackground>
     )
 }
 
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor: colors.background,
     },
     content: {
         flexGrow: 1,
         justifyContent: 'center',
-        gap: 48,
-        paddingHorizontal: 20,
+        gap: 40,
+        paddingHorizontal: 16,
+    },
+    brand: {
+        alignItems: 'center',
+        gap: 8,
     },
     title: {
         color: '#fff',
-        fontSize: 56,
-        fontWeight: '800',
+        fontFamily: fonts.title,
+        fontSize: 52,
         textAlign: 'center',
+        textShadowColor: 'rgba(14, 23, 48, 0.6)',
+        textShadowOffset: { width: 0, height: 4 },
+        textShadowRadius: 18,
+    },
+    booster: {
+        width: 140,
+        height: 210,
     },
 })
