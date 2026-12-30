@@ -109,3 +109,9 @@ Une attaque de coût 1 moins forte a aussi été essayée :
 l'écart montait ou descendait selon la rareté et la valeur retirée.
 
 Limite restante : « attaque 3 + défense » reste le profil le plus faible.
+
+## « Tombé dans les pommes » : 80 PV (2026-12-30)
+
+La carte la plus faible était une rare, sous les communes. Ses capacités étant déjà au plafond, seuls
+ses PV pouvaient monter : de 70 à 80. Vétéran, 4000 combats, graines 1 et 2 : de 42,5 à 47,7 %. Elle
+reste sous la moyenne, ce qui est accepté.

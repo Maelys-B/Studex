@@ -72,7 +72,7 @@ WHERE NOT EXISTS (SELECT 1 FROM cards WHERE name = 'Tombé dans les pommes' AND 
 SET @id = (SELECT id FROM cards WHERE name = 'Tombé dans les pommes' AND type = 'battle');
 
 UPDATE cards
-SET description = 'Premier TP de prise de sang : tu as vu une goutte, puis plus rien. Tu te réveilles sur le carrelage, entouré de toute la promo.', image = 'battle_tombe_dans_les_pommes.webp', position_collection = @id, hp = 70
+SET description = 'Premier TP de prise de sang : tu as vu une goutte, puis plus rien. Tu te réveilles sur le carrelage, entouré de toute la promo.', image = 'battle_tombe_dans_les_pommes.webp', position_collection = @id, hp = 80
 WHERE id = @id;
 
 DELETE FROM card_attacks WHERE card_id = @id;
