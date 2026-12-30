@@ -1,5 +1,6 @@
 import { BOTS, botForMmr } from '../battle/bots/index.js'
 import type { BattleRecord } from '../battle/room.js'
+import { isNormalFinish } from './battleRecordLogic.js'
 import { randomDeck, toBattleCards, type Fighter } from '../battle/setup.js'
 import { BattleError } from '../errors/BattleError.js'
 import { cardRepository } from '../repositories/card.repository.js'
@@ -125,6 +126,7 @@ export const battleService = {
             bot_id: bot?.kind === 'bot' ? bot.id : null,
             result: RESULTS[record.result],
             ranked: record.ranked,
+            normal_finish: isNormalFinish(record.players, record.actions),
             seed: record.seed,
             turns: record.turns,
             log: { setups: [a.setup, b.setup], actions: record.actions },
