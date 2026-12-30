@@ -1,22 +1,26 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useRouter } from 'expo-router'
+import { AuthScreen } from '@/components/AuthScreen'
 import { Button } from '@/components/Button'
 import { FormField } from '@/components/FormField'
+import { Message } from '@/components/Message'
 import { Panel } from '@/components/Panel'
+import { ResendVerificationButton } from '@/components/ResendVerificationButton'
 import { useSession } from '@/context/SessionContext'
-import { colors } from '@/theme'
+import { AuthError } from '@/services/authApi'
 
 export default function LoginScreen() {
     const { signIn } = useSession()
-    const insets = useSafeAreaInsets()
+    const router = useRouter()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
+    const [notVerified, setNotVerified] = useState(false)
     const [sending, setSending] = useState(false)
 
     const handleSubmit = async () => {
         if (sending) return
+        setNotVerified(false)
         if (!email.trim() || !password) {
             setError('Email et mot de passe requis')
             return
@@ -27,74 +31,43 @@ export default function LoginScreen() {
             await signIn(email, password)
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Erreur inconnue')
+            setNotVerified(err instanceof AuthError && err.code === 'EMAIL_NOT_VERIFIED')
             setSending(false)
         }
     }
 
     return (
-        <KeyboardAvoidingView style={styles.screen} behavior="padding">
-            <ScrollView
-                contentContainerStyle={[
-                    styles.content,
-                    { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
-                ]}
-                keyboardShouldPersistTaps="handled"
-            >
-                <Text style={styles.title}>Studex</Text>
-                <Panel title="Connexion">
-                    <FormField
-                        label="Email"
-                        value={email}
-                        onChangeText={setEmail}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        autoComplete="email"
-                    />
-                    <FormField
-                        label="Mot de passe"
-                        isPassword
-                        value={password}
-                        onChangeText={setPassword}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        autoComplete="current-password"
-                        returnKeyType="go"
-                        onSubmitEditing={handleSubmit}
-                    />
-                    {error !== '' && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
-                    <Button label={sending ? 'Connexion…' : 'Se connecter'} onPress={handleSubmit} disabled={sending} />
-                </Panel>
-            </ScrollView>
-        </KeyboardAvoidingView>
+        <AuthScreen>
+            <Panel title="Connexion">
+                <FormField
+                    label="Email"
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="email"
+                />
+                <FormField
+                    label="Mot de passe"
+                    isPassword
+                    value={password}
+                    onChangeText={setPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="current-password"
+                    returnKeyType="go"
+                    onSubmitEditing={handleSubmit}
+                />
+                {error !== '' && <Message variant="error">{error}</Message>}
+                {notVerified && <ResendVerificationButton email={email} />}
+                <Button label={sending ? 'Connexion…' : 'Se connecter'} onPress={handleSubmit} disabled={sending} />
+                <Button
+                    label="Pas encore de compte ? S'inscrire"
+                    variant="link"
+                    onPress={() => router.push('/register')}
+                />
+            </Panel>
+        </AuthScreen>
     )
 }
-
-const styles = StyleSheet.create({
-    screen: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
-    content: {
-        flexGrow: 1,
-        justifyContent: 'center',
-        gap: 48,
-        paddingHorizontal: 20,
-    },
-    title: {
-        color: '#fff',
-        fontSize: 56,
-        fontWeight: '800',
-        textAlign: 'center',
-    },
-    error: {
-        paddingVertical: 8,
-        paddingHorizontal: 14,
-        borderWidth: 1,
-        borderColor: colors.errorBorder,
-        borderRadius: 12,
-        backgroundColor: colors.errorBackground,
-        color: colors.errorText,
-        fontWeight: '700',
-    },
-})

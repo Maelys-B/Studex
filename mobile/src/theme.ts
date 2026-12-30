@@ -10,6 +10,8 @@ export const colors = {
     panel: 'rgba(16, 26, 52, 0.82)',
     panelBorder: 'rgba(255, 190, 150, 0.5)',
     inputBorder: 'rgba(255, 190, 150, 0.4)',
+    infoBackground: 'rgba(14, 23, 48, 0.55)',
+    infoBorder: 'rgba(253, 244, 238, 0.35)',
     errorText: '#ffc2cf',
     errorBackground: 'rgba(70, 10, 40, 0.7)',
     errorBorder: 'rgba(255, 143, 163, 0.6)',

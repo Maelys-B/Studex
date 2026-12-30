@@ -29,6 +29,7 @@ function RootNavigator() {
             </Stack.Protected>
             <Stack.Protected guard={!isLoggedIn}>
                 <Stack.Screen name="login" />
+                <Stack.Screen name="register" />
             </Stack.Protected>
         </Stack>
     )

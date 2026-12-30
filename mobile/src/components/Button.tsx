@@ -4,7 +4,7 @@ import { colors } from '@/theme'
 type ButtonProps = {
     label: string
     onPress: () => void
-    variant?: 'primary' | 'secondary'
+    variant?: 'primary' | 'secondary' | 'link'
     disabled?: boolean
 }
 
@@ -16,7 +16,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
             disabled={disabled}
             accessibilityRole="button"
         >
-            <Text style={[styles.label, variant === 'secondary' && styles.secondaryLabel]}>{label}</Text>
+            <Text style={[styles.label, variant !== 'primary' && styles.lightLabel, variant === 'link' && styles.linkLabel]}>{label}</Text>
         </Pressable>
     )
 }
@@ -39,6 +39,9 @@ const styles = StyleSheet.create({
         borderColor: colors.panelBorder,
         backgroundColor: 'transparent',
     },
+    link: {
+        minHeight: 44,
+    },
     dimmed: {
         opacity: 0.6,
     },
@@ -47,7 +50,14 @@ const styles = StyleSheet.create({
         fontSize: 17,
         fontWeight: '700',
     },
-    secondaryLabel: {
+    lightLabel: {
         color: colors.cream,
+    },
+    linkLabel: {
+        fontSize: 15,
+        fontWeight: '600',
+        textAlign: 'center',
+        textDecorationLine: 'underline',
+        textDecorationColor: colors.accent,
     },
 })

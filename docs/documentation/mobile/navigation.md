@@ -8,6 +8,7 @@ La navigation utilise Expo Router : chaque fichier de `mobile/src/app/` est un Ã
 | --- | --- |
 | `_layout.tsx` | Cadre de toute l'application : choisit entre la connexion et les onglets |
 | `login.tsx` | Connexion, visible seulement sans session |
+| `register.tsx` | Inscription, visible seulement sans session |
 | `(tabs)/_layout.tsx` | Barre d'onglets : noms, ordre, couleurs |
 | `(tabs)/index.tsx` | Collection, Ã©cran ouvert au lancement |
 | `(tabs)/boosters.tsx` | Boosters |
