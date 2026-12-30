@@ -250,6 +250,5 @@ alors que le serveur, lui, garde la salle ouverte et attend sa reconnexion.
   (`redis.md`).
 - **Combat entre amis par invitation** : pas commencé. Il passera par le même `PendingMatches`
   avec `ranked = false`.
-- **Les paliers de bot restent mal calibrés** (écart Stratège / Vétéran trop faible, voir
-  `combat.md`) : le repli vise le MMR du joueur, mais la force réelle du palier n'est pas garantie
-  tant que l'équilibrage de la phase 9 n'est pas fait.
+- **Le MMR des bots est approximatif** : les paliers sont dans l'ordre, mais les écarts mesurés ne
+  suivent pas exactement l'attente Elo (voir `combat.md`). Accepté le 2026-12-30.

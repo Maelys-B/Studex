@@ -231,6 +231,13 @@ prend environ 5 minutes.
 Après le resserrement de la grille (mêmes réglages, 12 cartes), les paliers tiennent : Apprenti contre
 Novice 83,3 %, Stratège contre Apprenti 73,9 %, Vétéran contre Stratège 72,7 %.
 
+Mesure du 2026-12-30, après les changements de PV (mêmes réglages, marge d'environ ±1,5 point) :
+Apprenti contre Novice 83,9 %, Stratège contre Apprenti 74,0 %, Vétéran contre Stratège 73,1 %.
+
+**Écart accepté** : le Vétéran reste environ 3 points sous les 76 % attendus. Un combat contre un bot
+ne change pas le MMR, qui sert seulement à choisir le bot proposé, et les quatre paliers sont dans
+l'ordre. Régler le Vétéran, qui sert aussi à mesurer les cartes, obligerait à refaire ces mesures.
+
 ### Économiser son énergie
 
 La tactique et la notée ne dépensent plus en bouclier l'énergie qui servira à une attaque de la carte
