@@ -37,3 +37,4 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 - [mobile/installation.md](mobile/installation.md) — lancer l'application Expo, joindre l'API depuis un téléphone.
 - [mobile/navigation.md](mobile/navigation.md) — écrans, onglets et rôle des dossiers.
 - [mobile/connexion.md](mobile/connexion.md) — connexion, inscription, token rangé sur le téléphone, écrans réservés aux joueurs connectés.
+- [mobile/style.md](mobile/style.md) — couleurs et polices communes.

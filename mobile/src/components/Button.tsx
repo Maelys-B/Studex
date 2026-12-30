@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 type ButtonProps = {
     label: string
@@ -23,6 +23,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
 
 const styles = StyleSheet.create({
     button: {
+        alignSelf: 'stretch',
         minHeight: 52,
         alignItems: 'center',
         justifyContent: 'center',
@@ -33,6 +34,7 @@ const styles = StyleSheet.create({
         borderWidth: 3,
         borderColor: colors.cream,
         backgroundColor: colors.accent,
+        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
     },
     secondary: {
         borderWidth: 1,
@@ -41,22 +43,23 @@ const styles = StyleSheet.create({
     },
     link: {
         minHeight: 44,
+        paddingHorizontal: 0,
     },
     dimmed: {
         opacity: 0.6,
     },
     label: {
         color: colors.background,
+        fontFamily: fonts.bold,
         fontSize: 17,
-        fontWeight: '700',
+        textAlign: 'center',
     },
     lightLabel: {
         color: colors.cream,
     },
     linkLabel: {
-        fontSize: 15,
-        fontWeight: '600',
-        textAlign: 'center',
+        fontFamily: fonts.semiBold,
+        fontSize: 14,
         textDecorationLine: 'underline',
         textDecorationColor: colors.accent,
     },

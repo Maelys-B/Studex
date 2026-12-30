@@ -9,10 +9,18 @@ export const colors = {
     navy: '#233764',
     panel: 'rgba(16, 26, 52, 0.82)',
     panelBorder: 'rgba(255, 190, 150, 0.5)',
+    panelInnerBorder: 'rgba(255, 190, 150, 0.25)',
     inputBorder: 'rgba(255, 190, 150, 0.4)',
     infoBackground: 'rgba(14, 23, 48, 0.55)',
     infoBorder: 'rgba(253, 244, 238, 0.35)',
     errorText: '#ffc2cf',
     errorBackground: 'rgba(70, 10, 40, 0.7)',
     errorBorder: 'rgba(255, 143, 163, 0.6)',
+}
+
+export const fonts = {
+    title: 'Baloo2_800ExtraBold',
+    body: 'Rubik_400Regular',
+    semiBold: 'Rubik_600SemiBold',
+    bold: 'Rubik_700Bold',
 }

@@ -17,6 +17,9 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 
 ## Sécurité et RGPD
 - **Maëlys** · Secours de la vérification étudiant : carte étudiante vérifiée à la main, image supprimée dès la validation (règle 9, Trello #46).
+- **Maëlys** · École absente de swot : l'inscription est refusée. Choisir entre un formulaire de demande d'ajout et une gestion des domaines par les admins.
+- **Maëlys** · Rejouer l'import de swot annule un blocage levé à la main et garde les domaines retirés de swot : à revoir quand les admins géreront la liste.
+- **Maëlys** · Aucun message « adresse confirmée » après le clic sur le lien de confirmation.
 - **Maëlys** · Masquage des contenus très signalés et pondération selon l'ancienneté du compte (règle 7, Trello #42) ; écran de modération des signalements absent.
 - **Anthonin** · CORS ouvert (`cors()` dans `server/src/index.ts`) : à restreindre avant toute ouverture publique (Trello #53).
 - **Anthonin** · Suppression de compte absente, et impossible en base : `cards.created_by` est en `ON DELETE NO ACTION` (règle 10, Trello #45).
@@ -54,7 +57,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 ## V3 (à faire plus tard)
 - **Maëlys** · Ligues par établissement et par promo, écran de ligue, rôles par vote (Trello #5, #11, #16).
 - **Maëlys** · Boutique et paiement, abonnement Campus+ (Trello #32, #35).
-- **Maëlys** · Statut Diplômé et revérification annuelle de l'e-mail d'école (Trello #41).
+- **Maëlys** · Statut Diplômé et revérification annuelle de l'e-mail d'école, avec le changement d'adresse pour une nouvelle école (Trello #41).
 - **Anthonin** · Chat de ligue, avec filtre, signalement et modération (règle 1, Trello #20).
 - **Anthonin** · Raids 10 contre 10 et leur panneau, classements de ligue par saison (Trello #23, #26, #29).
 - **Anthonin** · Personnalisation de la carte : cadres, fonds (Trello #38).

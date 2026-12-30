@@ -1,18 +1,21 @@
 import { Tabs } from 'expo-router'
-import { colors } from '@/theme'
+import { ScreenBackground } from '@/components/ScreenBackground'
+import { colors, fonts } from '@/theme'
 
 export default function TabsLayout() {
     return (
         <Tabs
+            screenLayout={({ children }) => <ScreenBackground>{children}</ScreenBackground>}
             screenOptions={{
                 headerStyle: { backgroundColor: colors.surface },
                 headerTintColor: colors.text,
-                sceneStyle: { backgroundColor: colors.background },
+                headerTitleStyle: { fontFamily: fonts.bold },
+                sceneStyle: { backgroundColor: 'transparent' },
                 tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
                 tabBarActiveTintColor: colors.accent,
                 tabBarInactiveTintColor: colors.textMuted,
                 tabBarIconStyle: { display: 'none' },
-                tabBarLabelStyle: { fontSize: 14 },
+                tabBarLabelStyle: { fontFamily: fonts.semiBold, fontSize: 12 },
                 tabBarLabelPosition: 'beside-icon',
             }}
         >

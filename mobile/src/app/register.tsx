@@ -8,7 +8,7 @@ import { Message } from '@/components/Message'
 import { Panel } from '@/components/Panel'
 import { ResendVerificationButton } from '@/components/ResendVerificationButton'
 import { register } from '@/services/authApi'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 export default function RegisterScreen() {
     const router = useRouter()
@@ -96,10 +96,11 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
     strong: {
-        fontWeight: '700',
+        fontFamily: fonts.bold,
     },
     hint: {
         color: colors.cream,
+        fontFamily: fonts.body,
         fontSize: 14,
         lineHeight: 20,
         opacity: 0.85,
