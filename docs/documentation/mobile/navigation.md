@@ -12,5 +12,6 @@ La navigation utilise Expo Router : chaque fichier de `mobile/src/app/` est un �
 | `(tabs)/index.tsx` | Collection, écran ouvert au lancement |
 | `(tabs)/boosters.tsx` | Boosters |
 | `(tabs)/friends.tsx` | Amis |
+| `(tabs)/profile.tsx` | Profil : pseudo, coins et déconnexion |
 
 Le code qui n'est pas un écran reste hors de `app/` : `src/components/`, `src/services/` (appels à l'API), `src/context/` (état partagé par toute l'application) et `src/theme.ts` (couleurs reprises du site). L'alias `@/` désigne `mobile/src/`.
