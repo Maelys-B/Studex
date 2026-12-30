@@ -30,7 +30,7 @@ ON DUPLICATE KEY UPDATE description = VALUES(description), image = VALUES(image)
 
 UPDATE cards SET hp = CASE id
     WHEN 11 THEN 70 WHEN 12 THEN 60
-    WHEN 13 THEN 75 WHEN 14 THEN 77
+    WHEN 13 THEN 71 WHEN 14 THEN 77
     WHEN 15 THEN 65 WHEN 16 THEN 80
     WHEN 17 THEN 70 WHEN 18 THEN 82
     WHEN 19 THEN 70 WHEN 20 THEN 85
@@ -72,7 +72,7 @@ WHERE NOT EXISTS (SELECT 1 FROM cards WHERE name = 'Tombé dans les pommes' AND 
 SET @id = (SELECT id FROM cards WHERE name = 'Tombé dans les pommes' AND type = 'battle');
 
 UPDATE cards
-SET description = 'Premier TP de prise de sang : tu as vu une goutte, puis plus rien. Tu te réveilles sur le carrelage, entouré de toute la promo.', image = 'battle_tombe_dans_les_pommes.webp', position_collection = @id, hp = 70
+SET description = 'Premier TP de prise de sang : tu as vu une goutte, puis plus rien. Tu te réveilles sur le carrelage, entouré de toute la promo.', image = 'battle_tombe_dans_les_pommes.webp', position_collection = @id, hp = 80
 WHERE id = @id;
 
 DELETE FROM card_attacks WHERE card_id = @id;
