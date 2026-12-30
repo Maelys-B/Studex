@@ -1,4 +1,4 @@
-# Application mobile
+# Installation de l'application mobile
 
 ## Ce que ça fait
 
@@ -31,20 +31,6 @@ N'ouvrir l'API au Wi-Fi que sur un réseau de confiance : les autres appareils d
 ### État du serveur
 
 Au lancement, l'onglet Collection appelle `/api/health` (`src/services/healthApi.ts`) et affiche « Serveur joignable » ou « Serveur injoignable » avec un bouton « Réessayer » (`src/components/ServerStatus.tsx`). Sans réponse au bout de 5 secondes, le serveur est considéré comme injoignable. Cet affichage est provisoire : il laissera la place à la vraie collection (issue #54).
-
-## Navigation
-
-La navigation utilise Expo Router : chaque fichier de `mobile/src/app/` est un écran, sauf les `_layout.tsx` qui servent de cadre.
-
-| Fichier (dans `mobile/src/app/`) | Rôle |
-| --- | --- |
-| `_layout.tsx` | Cadre de toute l'application |
-| `(tabs)/_layout.tsx` | Barre d'onglets : noms, ordre, couleurs |
-| `(tabs)/index.tsx` | Collection, écran ouvert au lancement |
-| `(tabs)/boosters.tsx` | Boosters |
-| `(tabs)/friends.tsx` | Amis |
-
-Le code qui n'est pas un écran reste hors de `app/` : `src/components/`, `src/services/` (appels à l'API) et `src/theme.ts` (couleurs reprises du site). L'alias `@/` désigne `mobile/src/`.
 
 ## Pourquoi c'est fait ainsi
 
