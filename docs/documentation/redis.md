@@ -17,7 +17,7 @@ Redis est une base de données en mémoire, lancée par `docker compose` à côt
 
 Un nul ne change pas le MMR. Il ne comptera pas non plus dans le plafond quotidien de combats récompensés (phase 8, qui filtrera `normal_finish = true`).
 
-Un joueur qui se déconnecte seul garde la règle habituelle : 60 s pour revenir, sinon forfait. Un forfait est une fin normale (`normal_finish = true`).
+Un joueur qui se déconnecte seul garde la règle habituelle : 60 s pour revenir, sinon forfait. Un forfait entre deux joueurs est une fin normale (`normal_finish = true`). Un forfait contre un bot, abandon ou déconnexion, est enregistré avec `normal_finish = false` : il ne doit pas compter dans les statistiques (`battleRecordLogic.ts`).
 
 ### Présence
 
