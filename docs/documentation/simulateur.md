@@ -75,3 +75,37 @@ Bot Vétéran, 2000 combats par mesure, graine 1, les 12 cartes de combat du see
 
 Les paquets au plafond sont un cas extrême : les cartes réelles sont plus proches les unes des
 autres.
+
+## PV des cartes à deux attaques : mesure du 2026-12-30
+
+À PV égaux, les profils A1 + A2 et A1 + A3 étaient en tête. Le plafond de PV de toutes les cartes à
+deux attaques, A2 + A3 comprise, est abaissé de 6
+(`DOUBLE_ATTACK_HP_PENALTY` dans `server/src/battle/cardBalance.ts`). Au plafond rare, 2000 combats,
+graine 1 :
+
+| | Avant | Après |
+| --- | --- | --- |
+| Écart entre le meilleur et le pire profil, Vétéran | 19,1 points | 14,3 points |
+| Écart, Stratège | 16,9 points | 13,8 points |
+| A1 + A2, Vétéran | 58,5 % | 54,7 % |
+| A3 + D1, Vétéran | 39,4 % | 40,4 % |
+
+Entre paquets au plafond (Vétéran), l'avantage de la rareté reste, parfois un peu plus marqué :
+
+| | Commune | Peu commune | Rare | Épique |
+| --- | --- | --- | --- | --- |
+| Peu commune | 64,7 % | | | |
+| Rare | 78,8 % | 67,9 % | | |
+| Épique | 82,0 % | 76,9 % | 59,7 % | |
+| Légendaire | 89,8 % | 83,8 % | 74,6 % | 64,9 % |
+
+Sur les 12 cartes du seed (Vétéran, 4000 combats, graines 1 et 2), seule « Le Wi-Fi de l'école »
+change nettement : elle passe de 75 à 71 PV et de 53,8 à 51,3 %. Les scores vont de 42,5 à 55,6 %,
+contre 42,4 à 55,8 % avant : la règle encadre surtout les cartes à venir.
+
+Effet de bord : avec Stratège, A2 + A3 descend de 49,0 à 46,6 % en rare.
+
+Une attaque de coût 1 moins forte a aussi été essayée :
+l'écart montait ou descendait selon la rareté et la valeur retirée.
+
+Limite restante : « attaque 3 + défense » reste le profil le plus faible.
