@@ -292,10 +292,8 @@ L'alternative écartée était un message « prêt » envoyé par le client : el
 
 ## Points ouverts
 
-- **Puissance du deck : non calculée.** Le matchmaking de la phase 7 apparie sur le seul MMR, la
-  formule n'a donc pas été tranchée. Trois pistes étudiées : somme des PV + somme des valeurs de
-  capacités ; pondération par l'efficacité (valeur / coût) ; points de rareté. Tant que la formule
-  n'est pas fixée, aucun champ n'est stocké. Voir [matchmaking.md](matchmaking.md).
+- **Puissance du deck : non calculée, par choix** (2026-12-30). Le matchmaking apparie sur le seul
+  MMR et aucun champ n'est stocké. Voir [matchmaking.md](matchmaking.md).
 - **Le champ `name` du deck ne sert à rien** tant qu'il n'y a qu'un deck. Il est conservé avec
   la valeur par défaut `Mon deck` pour éviter une migration quand les decks multiples arriveront.
 - **Une carte revendue reste dans le deck** jusqu'au prochain enregistrement. Le combat est bien

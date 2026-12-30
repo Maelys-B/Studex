@@ -35,6 +35,7 @@ Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute
 - 2026-12-19 · La formule de puissance de deck n'est pas tranchée : le matchmaking apparie sur le seul MMR. Ne pas figer une formule avant d'en connaître l'usage.
 - 2026-12-17 · Refonte complète de la mise en page du combat annulée ; seuls la place des profils et l'affichage de l'énergie sont gardés. Ne pas la relancer sans accord de l'équipe.
 - 2026-12-16 · Un seul deck par joueur. API minimale, pas de notion de deck actif.
+- 2026-12-30 · Le matchmaking garde le seul MMR, sans puissance de deck : il y aura peu de joueurs à la bêta et le MMR monte avec un deck fort. À revoir si les débutants se plaignent (protection sur les 20 premiers combats classés).
 - 2026-12-30 · Un abandon contre un bot est enregistré avec `normal_finish = false`, hors statistiques, plutôt que de ne pas l'enregistrer : le journal reste disponible.
 - 2026-12-30 · Écart de force Stratège / Vétéran accepté (73 % mesurés pour 76 % attendus), plutôt qu'un réglage du Vétéran : les combats contre un bot ne changent pas le MMR.
 - 2026-12-30 · Une carte à deux attaques a 6 PV de moins au maximum, plutôt qu'une attaque de coût 1 affaiblie (résultats irréguliers au simulateur) ou qu'un écart laissé tel quel.
