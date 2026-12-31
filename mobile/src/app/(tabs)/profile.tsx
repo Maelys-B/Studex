@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ScrollView, StyleSheet, Text } from 'react-native'
+import { MyCardPanel } from '@/components/profile/MyCardPanel'
 import { Button } from '@/components/ui/Button'
 import { Panel } from '@/components/ui/Panel'
 import { useSession } from '@/context/SessionContext'
@@ -24,15 +25,13 @@ export default function ProfileScreen() {
 
     return (
         <ScrollView contentContainerStyle={styles.content}>
-            <Panel title="Profil">
+            <MyCardPanel />
+            <Panel title="Mon compte">
                 {user ? (
-                    <>
-                        <Text style={styles.username}>{user.username}</Text>
-                        <Text style={styles.coins}>{user.coins} coins</Text>
-                    </>
+                    <Text style={styles.username}>{user.username}</Text>
                 ) : (
                     <>
-                        <Text style={styles.coins}>Profil indisponible pour le moment.</Text>
+                        <Text style={styles.unavailable}>Profil indisponible pour le moment.</Text>
                         <Button
                             label="Réessayer"
                             onPress={() => run(refreshUser, 'Impossible de joindre le serveur')}
@@ -54,6 +53,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
     content: {
+        gap: 40,
         paddingTop: 40,
         paddingHorizontal: 20,
         paddingBottom: 24,
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
         fontFamily: fonts.bold,
         fontSize: 24,
     },
-    coins: {
+    unavailable: {
         color: colors.textMuted,
         fontFamily: fonts.body,
         fontSize: 16,

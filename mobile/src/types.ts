@@ -34,6 +34,15 @@ export type Card = {
     rarity: Rarity
 }
 
+export type CardStatus = 'pending' | 'approved' | 'rejected'
+
+export type Talent = 'striker' | 'guardian' | 'energizer'
+
+export type MyCard = Card & {
+    status: CardStatus
+    talent: Talent | null
+}
+
 export type OwnedCard = Card & {
     quantity: number
     obtained_at: string

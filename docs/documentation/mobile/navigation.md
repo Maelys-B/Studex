@@ -13,7 +13,7 @@ La navigation utilise Expo Router : chaque fichier de `mobile/src/app/` est un �
 | `(tabs)/index.tsx` | Boosters, écran ouvert au lancement comme sur le site |
 | `(tabs)/collection.tsx` | Collection : grille des cartes |
 | `(tabs)/friends.tsx` | Amis |
-| `(tabs)/profile.tsx` | Profil : pseudo, coins et déconnexion |
+| `(tabs)/profile.tsx` | Profil : sa carte et son statut, pseudo et déconnexion |
 
 Le code qui n'est pas un écran reste hors de `app/` : `src/components/`, `src/services/` (appels à l'API), `src/context/` (état partagé par toute l'application) et `src/theme.ts` (couleurs reprises du site). L'alias `@/` désigne `mobile/src/`.
 
@@ -25,5 +25,6 @@ Les composants sont rangés par sujet dans `src/components/` :
 | `cards/` | Dessiner une carte, en petit ou en grand |
 | `collection/` | Seulement l'onglet Collection |
 | `auth/` | Connexion et inscription |
+| `profile/` | Seulement l'onglet Profil |
 
 Un composant qui ne sert qu'à un sujet va dans le dossier de ce sujet ; s'il sert partout, il va dans `ui/`.
