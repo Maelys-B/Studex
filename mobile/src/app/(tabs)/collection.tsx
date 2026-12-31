@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { ActivityIndicator, FlatList, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { Button } from '@/components/Button'
+import { CardDetail } from '@/components/CardDetail'
 import { CollectionItem } from '@/components/CollectionItem'
 import { Message } from '@/components/Message'
 import { useSession } from '@/context/SessionContext'
@@ -18,6 +19,7 @@ export default function CollectionScreen() {
     const { width } = useWindowDimensions()
     const cardWidth = Math.floor((width - 2 * PADDING - (COLUMNS - 1) * GAP) / COLUMNS)
     const [cards, setCards] = useState<OwnedCard[] | null>(null)
+    const [selectedCard, setSelectedCard] = useState<OwnedCard | null>(null)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
@@ -46,25 +48,28 @@ export default function CollectionScreen() {
     }
 
     return (
-        <FlatList
-            data={cards ?? []}
-            numColumns={COLUMNS}
-            columnWrapperStyle={styles.row}
-            keyExtractor={card => `${card.id}-${card.rarity}`}
-            renderItem={({ item }) => <CollectionItem card={item} width={cardWidth} />}
-            contentContainerStyle={styles.list}
-            refreshing={loading && cards !== null}
-            onRefresh={load}
-            ListHeaderComponent={error ? (
-                <View style={styles.error}>
-                    <Message variant="error">{error}</Message>
-                    <Button label={loading ? 'Chargement…' : 'Réessayer'} onPress={load} disabled={loading} />
-                </View>
-            ) : undefined}
-            ListEmptyComponent={error ? undefined : (
-                <Message variant="info">Ta collection est vide. Ouvre un booster pour gagner tes premières cartes.</Message>
-            )}
-        />
+        <>
+            <FlatList
+                data={cards ?? []}
+                numColumns={COLUMNS}
+                columnWrapperStyle={styles.row}
+                keyExtractor={card => `${card.id}-${card.rarity}`}
+                renderItem={({ item }) => <CollectionItem card={item} width={cardWidth} onPress={() => setSelectedCard(item)} />}
+                contentContainerStyle={styles.list}
+                refreshing={loading && cards !== null}
+                onRefresh={load}
+                ListHeaderComponent={error ? (
+                    <View style={styles.error}>
+                        <Message variant="error">{error}</Message>
+                        <Button label={loading ? 'Chargement…' : 'Réessayer'} onPress={load} disabled={loading} />
+                    </View>
+                ) : undefined}
+                ListEmptyComponent={error ? undefined : (
+                    <Message variant="info">Ta collection est vide. Ouvre un booster pour gagner tes premières cartes.</Message>
+                )}
+            />
+            {selectedCard && <CardDetail card={selectedCard} onClose={() => setSelectedCard(null)} />}
+        </>
     )
 }
 

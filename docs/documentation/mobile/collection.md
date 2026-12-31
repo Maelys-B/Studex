@@ -19,15 +19,21 @@ La liste se recharge à chaque retour sur l'onglet, et en la tirant vers le bas.
 | Fichier (dans `mobile/src/`) | Rôle |
 | --- | --- |
 | `components/CollectionItem.tsx` | Une case de la grille : la carte et sa quantité |
+| `components/CardDetail.tsx` | La carte ouverte en grand, sa rareté et le nombre d'exemplaires |
 | `components/CardView.tsx` | Les trois modèles de carte : collection, combat, étudiant |
 | `components/AvatarView.tsx` | L'avatar d'une carte étudiante, fait d'images superposées |
 | `services/cardImages.ts` | Trouve une image à partir du nom donné par l'API |
+| `labels.ts` | Les noms français des raretés |
 
-Les tailles d'une carte sont calculées à partir de sa largeur : le même composant servira en petit dans la grille et en grand dans le détail. Comme sur le site, la description et les attaques n'apparaissent pas dans la grille.
+Les tailles d'une carte sont calculées à partir de sa largeur : le même composant sert en petit dans la grille et en grand dans le détail. Comme sur le site, la description et les attaques n'apparaissent pas dans la grille.
 
 La quantité s'affiche à partir de 2 exemplaires, comme sur le site. Elle dépasse du coin en haut à droite pour ne cacher ni les PV d'une carte de combat, ni le numéro d'une carte de collection.
 
 Sur une carte étudiante, le nom et le slogan sont en blanc dans un bandeau en bas de la carte. Son fond est le bas du dessin rendu flou (`blurRadius`), sous un voile sombre : ils restent lisibles quels que soient la couleur et l'avatar choisis par le joueur. Au-delà de deux lignes, le slogan est coupé par « … » dans la grille. Le site, lui, les écrit en blanc en haut de la carte.
+
+## Le détail d'une carte
+
+Toucher une carte l'ouvre en grand par-dessus la grille, avec sa rareté et le nombre d'exemplaires en dessous. En grand (`large` dans `CardView`), les trois types reprennent le modèle complet du site : description dans la carte de collection, attaques dans la carte de combat (coût en cafés, dégâts ou bouclier), nom et slogan entier en haut de la carte étudiante, sans le bandeau flou de la grille. Aucun appel au serveur : la liste contient déjà tout. On ferme avec la croix ou le bouton retour d'Android (`onRequestClose` de `Modal`).
 
 ## Les images
 
@@ -42,7 +48,8 @@ Les images sont incluses dans l'application au moment où elle est construite. U
 
 ## Points ouverts
 
-- Détail et signalement d'une carte : étape suivante de l'issue #54.
+- Recherche et filtres : étape suivante de l'issue #54.
+- Signaler une carte : absent de l'application, seulement sur le site. La règle 7 de `CLAUDE.md` demande un signalement partout où un joueur voit le contenu d'un autre : à ajouter avant une ouverture à de vrais joueurs.
 - La couleur de peau de l'avatar utilise `mixBlendMode`, à vérifier sur les vieux téléphones Android : s'il n'est pas géré, les traits du corps disparaissent.
 - La construction de l'application hors d'Expo Go (EAS) devra inclure le dossier du site, pas seulement `mobile/`.
 - Vendre et faire évoluer une carte : seulement sur le site.

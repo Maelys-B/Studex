@@ -2,20 +2,22 @@ import { Image, StyleSheet, Text, View } from 'react-native'
 import { AvatarView } from '@/components/AvatarView'
 import { getCardImage } from '@/services/cardImages'
 import { fonts, rarityColors } from '@/theme'
-import type { Card } from '@/types'
+import type { Attack, Card } from '@/types'
 
 type CardViewProps = {
     card: Card
     width: number
+    large?: boolean
 }
 
-export function CardView({ card, width }: CardViewProps) {
-    if (card.type === 'collection') return <CollectionCard card={card} width={width} />
-    if (card.type === 'battle') return <BattleCard card={card} width={width} />
+export function CardView({ card, width, large = false }: CardViewProps) {
+    if (card.type === 'collection') return <CollectionCard card={card} width={width} large={large} />
+    if (card.type === 'battle') return <BattleCard card={card} width={width} large={large} />
+    if (large) return <LargeStudentCard card={card} width={width} />
     return <StudentCard card={card} width={width} />
 }
 
-function CollectionCard({ card, width }: CardViewProps) {
+function CollectionCard({ card, width, large }: CardViewProps) {
     return (
         <View
             style={[styles.card, {
@@ -31,18 +33,23 @@ function CollectionCard({ card, width }: CardViewProps) {
             <View style={[styles.ribbon, { marginTop: -width * 0.08, borderRadius: width * 0.07 }]}>
                 <Text style={[styles.ribbonText, { fontSize: width * 0.1 }]}>{card.name}</Text>
             </View>
-            <View style={[styles.numberBox, { borderRadius: width * 0.04 }]}>
-                <View style={styles.line} />
-                <Text style={[styles.number, { fontSize: width * 0.075 }]}>{card.position_collection}</Text>
-                <View style={styles.line} />
+            <View style={[styles.textBox, large && { paddingVertical: width * 0.03 }, { borderRadius: width * 0.04 }]}>
+                {large && card.description ? (
+                    <Text style={[styles.description, { fontSize: width * 0.042, lineHeight: width * 0.055, marginBottom: width * 0.02 }]}>{card.description}</Text>
+                ) : null}
+                <View style={styles.numberRow}>
+                    <View style={styles.line} />
+                    <Text style={[styles.number, { fontSize: width * (large ? 0.06 : 0.075) }]}>{card.position_collection}</Text>
+                    <View style={styles.line} />
+                </View>
             </View>
         </View>
     )
 }
 
-function BattleCard({ card, width }: CardViewProps) {
+function BattleCard({ card, width, large }: CardViewProps) {
     const frame = rarityColors[card.rarity]
-    const label = [styles.battleLabel, { borderColor: frame, fontSize: width * 0.07 }]
+    const label = [styles.battleLabel, { borderColor: frame, fontSize: width * (large ? 0.05 : 0.07) }]
 
     return (
         <View
@@ -59,6 +66,44 @@ function BattleCard({ card, width }: CardViewProps) {
                 <Text style={[label, styles.battleNumber]}>N° {String(card.position_collection).padStart(3, '0')}</Text>
                 <Text style={[label, styles.battleHp]}>PV {card.hp}</Text>
             </View>
+            {large && card.attacks?.map(attack => <AttackRow key={attack.name} attack={attack} frame={frame} width={width} />)}
+        </View>
+    )
+}
+
+function AttackRow({ attack, frame, width }: { attack: Attack, frame: string, width: number }) {
+    const isDefense = attack.kind === 'defense'
+
+    return (
+        <View
+            style={[styles.attack, {
+                marginTop: width * 0.02,
+                paddingVertical: width * 0.025,
+                paddingHorizontal: width * 0.035,
+                gap: width * 0.03,
+                borderColor: frame,
+                borderRadius: width * 0.03,
+            }]}
+        >
+            <Text
+                style={{ maxWidth: width * 0.17, fontSize: width * 0.05, lineHeight: width * 0.065 }}
+                accessibilityLabel={`Coût : ${attack.cost} énergie`}
+            >
+                {'☕'.repeat(attack.cost)}
+            </Text>
+            <View style={styles.attackText}>
+                <Text style={[styles.attackName, { fontSize: width * 0.075, lineHeight: width * 0.085 }]}>{attack.name}</Text>
+                {attack.description ? (
+                    <Text style={[styles.attackDescription, { fontSize: width * 0.04, lineHeight: width * 0.05 }]}>{attack.description}</Text>
+                ) : null}
+            </View>
+            <Text
+                style={[styles.attackName, { fontSize: width * 0.12, lineHeight: width * 0.14 }]}
+                accessibilityLabel={`${isDefense ? 'Bouclier' : 'Dégâts'} ${attack.damage}`}
+            >
+                {isDefense && <Text style={{ fontSize: width * 0.065 }}>🛡️</Text>}
+                {attack.damage}
+            </Text>
         </View>
     )
 }
@@ -101,6 +146,34 @@ function StudentCard({ card, width }: CardViewProps) {
     )
 }
 
+function LargeStudentCard({ card, width }: CardViewProps) {
+    const titleSize = width * Math.min(0.17, 0.88 / (card.name.length * 0.72))
+    const border = width * 0.025
+    const artWidth = width * (card.avatar ? 1.25 : 0.85)
+    const artHeight = width * (card.avatar ? 1.25 : 1.275)
+
+    return (
+        <View
+            style={[styles.card, {
+                width,
+                padding: width * 0.05,
+                borderWidth: border,
+                borderRadius: width * 0.05,
+                borderColor: rarityColors[card.rarity],
+                backgroundColor: card.color ?? undefined,
+            }]}
+        >
+            <View style={[styles.studentArt, { width: artWidth, height: artHeight, left: (width - artWidth) / 2 - border, bottom: 0 }]}>
+                <StudentArt card={card} />
+            </View>
+            <Text style={[styles.largeName, { fontSize: titleSize, lineHeight: titleSize * 1.15 }]} numberOfLines={1}>{card.name}</Text>
+            {card.subtitle ? (
+                <Text style={[styles.largeSubtitle, { fontSize: width * 0.06, lineHeight: width * 0.075 }]}>{card.subtitle}</Text>
+            ) : null}
+        </View>
+    )
+}
+
 function StudentArt({ card, blurRadius }: { card: Card, blurRadius?: number }) {
     if (card.avatar) return <AvatarView avatar={card.avatar} blurRadius={blurRadius} />
     return <Image source={getCardImage(card.image)} style={styles.artImage} resizeMode="contain" blurRadius={blurRadius} />
@@ -133,13 +206,20 @@ const styles = StyleSheet.create({
         fontFamily: fonts.handwritten,
         textAlign: 'center',
     },
-    numberBox: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
+    textBox: {
         paddingVertical: 4,
         paddingHorizontal: 8,
         backgroundColor: '#f3f3f3',
+    },
+    description: {
+        color: '#444',
+        fontFamily: fonts.semiBold,
+        textAlign: 'center',
+    },
+    numberRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
     },
     number: {
         color: '#333',
@@ -177,6 +257,23 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 4,
         borderBottomLeftRadius: 6,
     },
+    attack: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        backgroundColor: 'rgba(10, 5, 25, 0.75)',
+    },
+    attackText: {
+        flex: 1,
+    },
+    attackName: {
+        color: '#fff',
+        fontFamily: fonts.handwritten,
+    },
+    attackDescription: {
+        color: 'rgba(255, 255, 255, 0.85)',
+        fontFamily: fonts.semiBold,
+    },
     student: {
         justifyContent: 'flex-end',
     },
@@ -188,6 +285,15 @@ const styles = StyleSheet.create({
     },
     studentVeil: {
         backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    },
+    largeName: {
+        color: '#fff',
+        fontFamily: fonts.black,
+        textTransform: 'uppercase',
+    },
+    largeSubtitle: {
+        color: '#fff',
+        fontFamily: fonts.semiBold,
     },
     studentName: {
         color: '#fff',

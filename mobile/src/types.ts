@@ -11,13 +11,23 @@ export type Avatar = {
     outfit: number
 }
 
+export type Attack = {
+    name: string
+    kind: 'attack' | 'defense'
+    cost: number
+    damage: number
+    description: string | null
+}
+
 export type Card = {
     id: number
     name: string
     position_collection: number
     subtitle: string | null
+    description: string | null
     image: string | null
     hp: number | null
+    attacks?: Attack[]
     color: string | null
     avatar: Avatar | null
     type: CardKind
