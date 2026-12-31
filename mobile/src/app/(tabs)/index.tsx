@@ -1,18 +1,5 @@
-import { StyleSheet, View } from 'react-native'
-import { PlaceholderScreen } from '@/components/PlaceholderScreen'
-import { ServerStatus } from '@/components/ServerStatus'
+import { PlaceholderScreen } from '@/components/ui/PlaceholderScreen'
 
-export default function CollectionScreen() {
-    return (
-        <View style={styles.container}>
-            <PlaceholderScreen message="Ta collection arrive bientôt." />
-            <ServerStatus />
-        </View>
-    )
+export default function BoostersScreen() {
+    return <PlaceholderScreen message="Tes boosters arrivent bientôt." />
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-})

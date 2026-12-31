@@ -1,6 +1,7 @@
-import { createContext, use, useEffect, useState } from 'react'
+import { createContext, use, useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { fetchProfile, login, SessionExpiredError } from '@/services/authApi'
+import { SessionExpiredError } from '@/services/api'
+import { fetchProfile, login } from '@/services/authApi'
 import type { User } from '@/services/authApi'
 import { deleteToken, readToken, saveToken } from '@/services/tokenStorage'
 
@@ -11,6 +12,7 @@ type Session = {
     signIn: (email: string, password: string) => Promise<void>
     signOut: () => Promise<void>
     refreshUser: () => Promise<void>
+    withToken: <T>(action: (token: string) => Promise<T>) => Promise<T>
 }
 
 const SessionContext = createContext<Session | null>(null)
@@ -20,15 +22,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const [token, setToken] = useState<string | null>(null)
     const [user, setUser] = useState<User | null>(null)
 
+    const endSession = async () => {
+        setToken(null)
+        setUser(null)
+        await deleteToken()
+    }
+
     const checkToken = async (currentToken: string) => {
         try {
             setUser(await fetchProfile(currentToken))
             setToken(currentToken)
         } catch (err) {
             if (err instanceof SessionExpiredError) {
-                setToken(null)
-                setUser(null)
-                await deleteToken()
+                await endSession()
                 return
             }
             setToken(currentToken)
@@ -60,8 +66,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (token) await checkToken(token)
     }
 
+    const withToken = useCallback(async <T,>(action: (token: string) => Promise<T>): Promise<T> => {
+        if (!token) throw new SessionExpiredError('Session expirée')
+        try {
+            return await action(token)
+        } catch (err) {
+            if (err instanceof SessionExpiredError) await endSession()
+            throw err
+        }
+    }, [token])
+
     return (
-        <SessionContext value={{ isLoading, isLoggedIn: token !== null, user, signIn, signOut, refreshUser }}>
+        <SessionContext value={{ isLoading, isLoggedIn: token !== null, user, signIn, signOut, refreshUser, withToken }}>
             {children}
         </SessionContext>
     )

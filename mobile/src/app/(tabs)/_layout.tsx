@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router'
-import { ScreenBackground } from '@/components/ScreenBackground'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { colors, fonts } from '@/theme'
 
 export default function TabsLayout() {
@@ -19,8 +19,8 @@ export default function TabsLayout() {
                 tabBarLabelPosition: 'beside-icon',
             }}
         >
-            <Tabs.Screen name="index" options={{ title: 'Collection' }} />
-            <Tabs.Screen name="boosters" options={{ title: 'Boosters' }} />
+            <Tabs.Screen name="index" options={{ title: 'Boosters' }} />
+            <Tabs.Screen name="collection" options={{ title: 'Collection' }} />
             <Tabs.Screen name="friends" options={{ title: 'Amis' }} />
             <Tabs.Screen name="profile" options={{ title: 'Profil' }} />
         </Tabs>

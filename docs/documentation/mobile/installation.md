@@ -2,7 +2,7 @@
 
 ## Ce que ça fait
 
-Le dossier `mobile/` contient l'application Studex pour téléphone, faite avec Expo (React Native) et TypeScript strict. Elle a quatre onglets : Collection, Boosters et Amis (écrans provisoires), et Profil. L'onglet Collection indique si le serveur est joignable.
+Le dossier `mobile/` contient l'application Studex pour téléphone, faite avec Expo (React Native) et TypeScript strict. Elle a quatre onglets : Boosters et Amis (écrans provisoires), Collection et Profil.
 
 ## Lancer l'application
 
@@ -30,7 +30,7 @@ N'ouvrir l'API au Wi-Fi que sur un réseau de confiance : les autres appareils d
 
 ### État du serveur
 
-Au lancement, l'onglet Collection appelle `/api/health` (`src/services/healthApi.ts`) et affiche « Serveur joignable » ou « Serveur injoignable » avec un bouton « Réessayer » (`src/components/ServerStatus.tsx`). Sans réponse au bout de 5 secondes, le serveur est considéré comme injoignable. Cet affichage est provisoire : il laissera la place à la vraie collection (issue #54).
+Si le téléphone ne joint pas le serveur, la connexion et les onglets affichent « Impossible de joindre le serveur » au bout de 5 secondes au plus. Pour vérifier la liaison seule, ouvrir `/api/health` à l'adresse de l'API dans le navigateur du téléphone.
 
 ## Pourquoi c'est fait ainsi
 

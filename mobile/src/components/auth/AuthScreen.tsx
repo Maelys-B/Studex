@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import booster from '../../assets/booster.webp'
-import { ScreenBackground } from '@/components/ScreenBackground'
+import booster from '../../../assets/booster.webp'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { fonts } from '@/theme'
 
 export function AuthScreen({ children }: { children: ReactNode }) {

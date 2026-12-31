@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Button } from '@/components/Button'
-import { Message } from '@/components/Message'
+import { Button } from '@/components/ui/Button'
+import { Message } from '@/components/ui/Message'
 import { resendVerification } from '@/services/authApi'
 
 export function ResendVerificationButton({ email }: { email: string }) {

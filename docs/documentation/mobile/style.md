@@ -10,6 +10,8 @@
 | `body` | Rubik, normal | Texte courant, champs |
 | `semiBold` | Rubik, demi-gras | Liens, onglets |
 | `bold` | Rubik, gras | Boutons, titres de panneaux, erreurs |
+| `black` | Rubik, très gras | Nom sur une carte étudiante |
+| `handwritten` | Caveat Brush | Nom sur une carte de collection |
 
 `app/_layout.tsx` charge ces polices au lancement avec `useFonts`. Aucun écran n'est construit avant qu'elles soient prêtes et que la session soit vérifiée : sinon, le téléphone risque de mesurer un texte avec une police et de le dessiner avec une autre, ce qui coupe des lettres. Si le chargement échoue, l'application s'ouvre quand même avec la police du téléphone.
 
@@ -17,9 +19,9 @@
 
 | Fichier (dans `mobile/src/components/`) | Ce qu'il reprend |
 | --- | --- |
-| `ScreenBackground.tsx` | Fond à vagues, derrière la connexion, l'inscription et tous les onglets |
-| `AuthScreen.tsx` | Titre « Studex » avec son ombre et image du booster |
-| `Panel.tsx` | Panneau à double cadre, avec son ombre |
+| `ui/ScreenBackground.tsx` | Fond à vagues, derrière la connexion, l'inscription et tous les onglets |
+| `auth/AuthScreen.tsx` | Titre « Studex » avec son ombre et image du booster |
+| `ui/Panel.tsx` | Panneau à double cadre, avec son ombre |
 
 Les images sont des copies dans `mobile/assets/`. `background.webp` contient déjà l'assombrissement que le site ajoute en CSS, car tous les téléphones ne gèrent pas les filtres. Si le site change une de ces images, il faut refaire la copie.
 
