@@ -8,11 +8,24 @@ L'onglet Collection (`app/(tabs)/collection.tsx`) affiche les cartes du joueur, 
 | --- | --- |
 | Premier chargement | Roue de chargement |
 | Aucune carte | Message qui invite à ouvrir un booster |
+| Aucun résultat avec les filtres | Message et « Effacer les filtres » |
 | Serveur injoignable ou en erreur | Message et « Réessayer » ; les cartes déjà chargées restent visibles |
 | Pas de carte étudiante, ou carte refusée (403) | Message qui invite à la créer ou à la modifier sur le site |
 | Token refusé (401) | Retour à la connexion |
 
 La liste se recharge à chaque retour sur l'onglet, et en la tirant vers le bas.
+
+## Recherche, filtres et tri
+
+Au-dessus de la grille : recherche par nom (sans tenir compte des accents ni des majuscules), filtre par type, filtre par rareté, et tri (plus récentes, plus anciennes, rareté, quantité). Les filtres s'additionnent. Les raretés sont des lettres (C, PC, R, É, L) ; toucher une seconde fois la rareté choisie l'enlève. Le site n'a que le type et le tri.
+
+| Fichier (dans `mobile/src/`) | Rôle |
+| --- | --- |
+| `services/collectionFilters.ts` | Calcule les cartes à afficher, sans rien dessiner |
+| `components/CollectionFilterBar.tsx` | La recherche, les deux menus (type et tri) et les boutons de rareté |
+| `components/SelectMenu.tsx` | Un menu qui s'ouvre pour choisir une seule valeur |
+
+Tout se fait dans l'application, sans appel au serveur : la liste complète est déjà chargée. Les choix sont gardés en changeant d'onglet, mais pas à la fermeture de l'application.
 
 ## Les cartes
 
@@ -27,7 +40,7 @@ La liste se recharge à chaque retour sur l'onglet, et en la tirant vers le bas.
 
 Les tailles d'une carte sont calculées à partir de sa largeur : le même composant sert en petit dans la grille et en grand dans le détail. Comme sur le site, la description et les attaques n'apparaissent pas dans la grille.
 
-La quantité s'affiche à partir de 2 exemplaires, comme sur le site. Elle dépasse du coin en haut à droite pour ne cacher ni les PV d'une carte de combat, ni le numéro d'une carte de collection.
+La quantité s'affiche à partir de 2 exemplaires, comme sur le site. Elle est posée en haut à droite de la carte, et sous les PV pour une carte de combat.
 
 Sur une carte étudiante, le nom et le slogan sont en blanc dans un bandeau en bas de la carte. Son fond est le bas du dessin rendu flou (`blurRadius`), sous un voile sombre : ils restent lisibles quels que soient la couleur et l'avatar choisis par le joueur. Au-delà de deux lignes, le slogan est coupé par « … » dans la grille. Le site, lui, les écrit en blanc en haut de la carte.
 
@@ -48,7 +61,6 @@ Les images sont incluses dans l'application au moment où elle est construite. U
 
 ## Points ouverts
 
-- Recherche et filtres : étape suivante de l'issue #54.
 - Signaler une carte : absent de l'application, seulement sur le site. La règle 7 de `CLAUDE.md` demande un signalement partout où un joueur voit le contenu d'un autre : à ajouter avant une ouverture à de vrais joueurs.
 - La couleur de peau de l'avatar utilise `mixBlendMode`, à vérifier sur les vieux téléphones Android : s'il n'est pas géré, les traits du corps disparaissent.
 - La construction de l'application hors d'Expo Go (EAS) devra inclure le dossier du site, pas seulement `mobile/`.

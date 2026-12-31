@@ -19,7 +19,7 @@ export function CollectionItem({ card, width, onPress }: CollectionItemProps) {
             accessibilityLabel={`${card.name}, ${RARITY_LABELS[card.rarity]}, quantité : ${card.quantity}`}
         >
             <CardView card={card} width={width} />
-            {card.quantity > 1 && <Text style={styles.quantity}>×{card.quantity}</Text>}
+            {card.quantity > 1 && <Text style={[styles.quantity, { top: width * (card.type === 'battle' ? 0.22 : 0.06) }]}>×{card.quantity}</Text>}
         </Pressable>
     )
 }
@@ -30,8 +30,7 @@ const styles = StyleSheet.create({
     },
     quantity: {
         position: 'absolute',
-        top: -10,
-        right: -6,
+        right: 10,
         paddingVertical: 2,
         paddingHorizontal: 10,
         borderRadius: 999,

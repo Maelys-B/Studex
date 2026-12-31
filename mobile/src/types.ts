@@ -36,4 +36,5 @@ export type Card = {
 
 export type OwnedCard = Card & {
     quantity: number
+    obtained_at: string
 }
