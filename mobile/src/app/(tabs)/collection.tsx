@@ -1,16 +1,22 @@
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, FlatList, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { Button } from '@/components/Button'
-import { CardRow } from '@/components/CardRow'
+import { CollectionItem } from '@/components/CollectionItem'
 import { Message } from '@/components/Message'
 import { useSession } from '@/context/SessionContext'
 import { fetchCollection } from '@/services/collectionApi'
 import { colors } from '@/theme'
 import type { OwnedCard } from '@/types'
 
+const COLUMNS = 2
+const PADDING = 16
+const GAP = 12
+
 export default function CollectionScreen() {
     const { withToken } = useSession()
+    const { width } = useWindowDimensions()
+    const cardWidth = Math.floor((width - 2 * PADDING - (COLUMNS - 1) * GAP) / COLUMNS)
     const [cards, setCards] = useState<OwnedCard[] | null>(null)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
@@ -42,8 +48,10 @@ export default function CollectionScreen() {
     return (
         <FlatList
             data={cards ?? []}
+            numColumns={COLUMNS}
+            columnWrapperStyle={styles.row}
             keyExtractor={card => `${card.id}-${card.rarity}`}
-            renderItem={({ item }) => <CardRow card={item} />}
+            renderItem={({ item }) => <CollectionItem card={item} width={cardWidth} />}
             contentContainerStyle={styles.list}
             refreshing={loading && cards !== null}
             onRefresh={load}
@@ -67,8 +75,11 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     list: {
-        gap: 10,
-        padding: 16,
+        gap: GAP,
+        padding: PADDING,
+    },
+    row: {
+        gap: GAP,
     },
     error: {
         gap: 12,

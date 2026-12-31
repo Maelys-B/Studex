@@ -23,6 +23,8 @@ export const fonts = {
     body: 'Rubik_400Regular',
     semiBold: 'Rubik_600SemiBold',
     bold: 'Rubik_700Bold',
+    black: 'Rubik_900Black',
+    handwritten: 'CaveatBrush_400Regular',
 }
 
 export const rarityColors = {

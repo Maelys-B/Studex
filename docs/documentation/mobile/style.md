@@ -10,6 +10,8 @@
 | `body` | Rubik, normal | Texte courant, champs |
 | `semiBold` | Rubik, demi-gras | Liens, onglets |
 | `bold` | Rubik, gras | Boutons, titres de panneaux, erreurs |
+| `black` | Rubik, très gras | Nom sur une carte étudiante |
+| `handwritten` | Caveat Brush | Nom sur une carte de collection |
 
 `app/_layout.tsx` charge ces polices au lancement avec `useFonts`. Aucun écran n'est construit avant qu'elles soient prêtes et que la session soit vérifiée : sinon, le téléphone risque de mesurer un texte avec une police et de le dessiner avec une autre, ce qui coupe des lettres. Si le chargement échoue, l'application s'ouvre quand même avec la police du téléphone.
 

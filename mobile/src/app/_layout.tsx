@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold'
+import { CaveatBrush_400Regular } from '@expo-google-fonts/caveat-brush/400Regular'
 import { Rubik_400Regular } from '@expo-google-fonts/rubik/400Regular'
 import { Rubik_600SemiBold } from '@expo-google-fonts/rubik/600SemiBold'
 import { Rubik_700Bold } from '@expo-google-fonts/rubik/700Bold'
+import { Rubik_900Black } from '@expo-google-fonts/rubik/900Black'
 import { useFonts } from 'expo-font'
 import { SplashScreen, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -27,6 +29,8 @@ function RootNavigator() {
         Rubik_400Regular,
         Rubik_600SemiBold,
         Rubik_700Bold,
+        Rubik_900Black,
+        CaveatBrush_400Regular,
     })
     const isReady = !isLoading && (fontsLoaded || fontsError !== null)
 
