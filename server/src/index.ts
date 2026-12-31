@@ -28,10 +28,11 @@ import { battleService } from './services/battle.service.js'
 import { presenceService } from './services/presence.service.js'
 import { abuseService } from './services/abuse.service.js'
 import type { ServerMessage } from './shared/protocol.js'
+import { parseAllowedOrigins } from './lib/allowedOrigins.js'
 
 const app = express()
 
-app.use(cors())          
+app.use(cors({ origin: parseAllowedOrigins(process.env.APP_URL, process.env.CORS_ORIGINS) }))     
 app.use(express.json())  
 
 app.get('/api/health', (_req, res) => {

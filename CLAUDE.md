@@ -92,7 +92,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 9. **Vérification étudiant** par e-mail d'école (pas de pièce d'identité stockée ; si carte étudiante vérifiée à la main, l'image est supprimée dès la validation).
 10. **RGPD** : pas de case de consentement, le joueur choisit lui-même ce qui figure sur sa carte ; l'écran de création indique clairement que la carte sera visible des autres joueurs. Suppression de compte complète (la carte disparaît ou est anonymisée chez tous), hébergement en Europe, durée de conservation des logs et journaux de combat à fixer.
 11. **Anti-abus** : limitation de débit sur l'API et les messages WebSocket, plafond quotidien de combats récompensés, un seul combat à la fois, pas de rematch en boucle.
-12. Requêtes SQL : uniquement via Prisma (pas de SQL construit à la main avec des entrées utilisateur). CORS strict en production (aujourd'hui `cors()` est ouvert, voir section 9). Les requêtes brutes ne sont permises qu'avec `$queryRaw` en gabarit étiqueté, qui paramètre les valeurs.
+12. Requêtes SQL : uniquement via Prisma (pas de SQL construit à la main avec des entrées utilisateur). CORS strict : seules les adresses de `APP_URL` et `CORS_ORIGINS` sont autorisées (voir `docs/documentation/cors.md`). Les requêtes brutes ne sont permises qu'avec `$queryRaw` en gabarit étiqueté, qui paramètre les valeurs.
 
 ## 6. Règles du jeu (état figé)
 
@@ -157,6 +157,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Matchmaking joueur contre joueur et MMR | Fait (recherche non bloquante, appariement sur le MMR, mise en place de 30 s, repli sur un bot après 25 s, nombre de joueurs en recherche affiché) |
 | Application mobile (Expo) | En cours (inscription, connexion, déconnexion et collection avec recherche, filtres et carte en grand en place ; profil et création de la carte, boosters et amis à faire ; signalement absent, seulement sur le site) |
 | Combat entre amis par invitation | À faire |
+| CORS limité aux adresses autorisées | Fait (`APP_URL` et `CORS_ORIGINS` dans `server/.env`) |
 | Limitation de débit WebSocket + sanctions par compte | Fait (30 messages par 10 s et par connexion ; 1ʳᵉ infraction 30 s sans lancer de combat, 2ᵉ 1 min, 3ᵉ jusqu'à minuit, remise à zéro au bout de 7 jours ; pas de ban automatique ; la 3ᵉ est listée dans la section « Abus de messages WebSocket » de la page Modération) |
 | Récompenses de combat + plafond quotidien, autres anti-abus | À faire (phase 8) |
 | Simulations bot contre bot, équilibrage | Fait : `npm run simulate` et `simulate:cards`, simulateur web, paliers de bots ordonnés, grille resserrée |
@@ -173,7 +174,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 
 - **Talents** : existent dans le code, absents des règles figées. À documenter ou retirer.
 - **Back** : la question « Node/TypeScript ou Python » est tranchée de fait (Node/TypeScript, moteur partagé avec le front via `@shared`).
-- **CORS ouvert** (`cors()`) et pas de limitation de débit sur l'API HTTP : à corriger avant toute ouverture publique. Les messages WebSocket sont limités (30 par 10 s et par connexion, coupure au triple) et les récidivistes sont sanctionnés par compte, voir `docs/documentation/limitation-debit-websocket.md`.
+- **Pas de limitation de débit sur l'API HTTP** : à corriger avant toute ouverture publique. Les messages WebSocket sont limités (30 par 10 s et par connexion, coupure au triple) et les récidivistes sont sanctionnés par compte, voir `docs/documentation/limitation-debit-websocket.md`.
 - **Un seul serveur** : la file de matchmaking et les salles de combat sont en mémoire ; Redis garde seulement la liste des combats en cours (enregistrés en nul au redémarrage) et la présence, deux clés vidées au démarrage. Plusieurs serveurs demanderont la file dans Redis avec un verrou (infra 3). Voir `docs/documentation/redis.md`.
 - **Blocage de joueur** : fait depuis la page Amis, pas encore depuis l'écran de résultat d'un combat (règle 7 : partout où un joueur en voit un autre). Voir `docs/documentation/blocage.md`. Voir `docs/documentation/blocage.md`.
 - **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).
