@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-native'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { CardView } from '@/components/cards/CardView'
 import { Button } from '@/components/ui/Button'
 import { Message } from '@/components/ui/Message'
@@ -13,11 +13,12 @@ import type { CardStatus, MyCard } from '@/types'
 const STATUS_MESSAGES: Record<CardStatus, string> = {
     pending: 'En attente : un administrateur doit valider ta carte.',
     approved: 'Validée : ta carte est dans le jeu.',
-    rejected: 'Refusée : modifie ta carte sur le site pour la renvoyer.',
+    rejected: 'Refusée : modifie ta carte pour la renvoyer.',
 }
 
 export function MyCardPanel() {
     const { withToken } = useSession()
+    const router = useRouter()
     const { width } = useWindowDimensions()
     const [card, setCard] = useState<MyCard | null>(null)
     const [loaded, setLoaded] = useState(false)
@@ -57,7 +58,10 @@ export function MyCardPanel() {
                 </>
             )}
             {loaded && !card && (
-                <Message variant="info">Tu n'as pas encore de carte. Crée-la sur le site pour ouvrir des boosters et ajouter des amis.</Message>
+                <Message variant="info">Tu n'as pas encore de carte. Crée-la pour ouvrir des boosters et ajouter des amis.</Message>
+            )}
+            {loaded && (
+                <Button label={card ? 'Modifier ma carte' : 'Créer ma carte'} onPress={() => router.push('/edit-card')} />
             )}
         </Panel>
     )

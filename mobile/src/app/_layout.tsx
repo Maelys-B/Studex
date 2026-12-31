@@ -9,7 +9,7 @@ import { useFonts } from 'expo-font'
 import { SplashScreen, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SessionProvider, useSession } from '@/context/SessionContext'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 SplashScreen.preventAutoHideAsync()
 
@@ -44,6 +44,17 @@ function RootNavigator() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
             <Stack.Protected guard={isLoggedIn}>
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                    name="edit-card"
+                    options={{
+                        title: 'Composer ma carte',
+                        headerShown: true,
+                        headerBackButtonDisplayMode: 'minimal',
+                        headerStyle: { backgroundColor: colors.surface },
+                        headerTintColor: colors.text,
+                        headerTitleStyle: { fontFamily: fonts.bold },
+                    }}
+                />
             </Stack.Protected>
             <Stack.Protected guard={!isLoggedIn}>
                 <Stack.Screen name="login" />

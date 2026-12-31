@@ -18,3 +18,6 @@ const avatarImages = indexByName(avatarParts)
 export const getCardImage = (fileName: string | null) => fileName ? cardImages.get(fileName) : undefined
 
 export const getAvatarImage = (partName: string) => avatarImages.get(`${partName}.webp`)
+
+export const countAvatarImages = (prefix: string) =>
+    [...avatarImages.keys()].filter(name => name.startsWith(`${prefix}_`)).length
