@@ -22,6 +22,9 @@ model User {
   // Augmenté à chaque réinitialisation du mot de passe : les tokens de connexion signés avec
   // une ancienne valeur sont refusés, ce qui déconnecte toutes les sessions ouvertes.
   token_version  Int       @default(0)
+  // Date de la demande de suppression du compte, vide pour un compte normal (CLAUDE.md, règle 10).
+  // Le compte est effacé à la fin du délai, sauf si le joueur se reconnecte avant.
+  deletion_requested_at DateTime? @db.Timestamp(0)
 
   card                   Card?
   collection             UserCard[]
