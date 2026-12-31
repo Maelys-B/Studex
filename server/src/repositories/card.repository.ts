@@ -42,7 +42,10 @@ export const cardRepository = {
     },
 
     findApprovedWithAttacks(db: Db) {
-        return db.card.findMany({ where: { status: 'approved' }, include: { attacks: orderedAttacks } })
+        return db.card.findMany({
+            where: { status: 'approved', OR: [{ created_by: null }, { creator: { deletion_requested_at: null } }] },
+            include: { attacks: orderedAttacks },
+        })
     },
 
     findByCreator(userId: number) {
@@ -50,6 +53,14 @@ export const cardRepository = {
             where: { created_by: userId },
             select: { id: true, name: true, subtitle: true, color: true, avatar: true, rarity: true, type: true, status: true, talent: true },
         })
+    },
+
+    findIdByCreator(db: Db, userId: number) {
+        return db.card.findUnique({ where: { created_by: userId }, select: { id: true } })
+    },
+
+    delete(db: Db, id: number) {
+        return db.card.delete({ where: { id }, select: { id: true } })
     },
 
     findStatusByCreator(userId: number) {
