@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ImageBackground, StyleSheet } from 'react-native'
-import background from '../../assets/background.webp'
+import background from '../../../assets/background.webp'
 import { colors } from '@/theme'
 
 export function ScreenBackground({ children }: { children: ReactNode }) {

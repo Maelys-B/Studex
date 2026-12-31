@@ -22,8 +22,8 @@ Au-dessus de la grille : recherche par nom (sans tenir compte des accents ni des
 | Fichier (dans `mobile/src/`) | Rôle |
 | --- | --- |
 | `services/collectionFilters.ts` | Calcule les cartes à afficher, sans rien dessiner |
-| `components/CollectionFilterBar.tsx` | La recherche, les deux menus (type et tri) et les boutons de rareté |
-| `components/SelectMenu.tsx` | Un menu qui s'ouvre pour choisir une seule valeur |
+| `components/collection/CollectionFilterBar.tsx` | La recherche, les deux menus (type et tri) et les boutons de rareté |
+| `components/ui/SelectMenu.tsx` | Un menu qui s'ouvre pour choisir une seule valeur |
 
 Tout se fait dans l'application, sans appel au serveur : la liste complète est déjà chargée. Les choix sont gardés en changeant d'onglet, mais pas à la fermeture de l'application.
 
@@ -31,10 +31,12 @@ Tout se fait dans l'application, sans appel au serveur : la liste complète est 
 
 | Fichier (dans `mobile/src/`) | Rôle |
 | --- | --- |
-| `components/CollectionItem.tsx` | Une case de la grille : la carte et sa quantité |
-| `components/CardDetail.tsx` | La carte ouverte en grand, sa rareté et le nombre d'exemplaires |
-| `components/CardView.tsx` | Les trois modèles de carte : collection, combat, étudiant |
-| `components/AvatarView.tsx` | L'avatar d'une carte étudiante, fait d'images superposées |
+| `components/collection/CollectionItem.tsx` | Une case de la grille : la carte et sa quantité |
+| `components/cards/CardDetail.tsx` | La carte ouverte en grand, sa rareté et le nombre d'exemplaires |
+| `components/cards/CardView.tsx` | Choisit le bon modèle selon le type de la carte |
+| `components/cards/CollectionCard.tsx`, `BattleCard.tsx`, `StudentCard.tsx` | Un fichier par modèle |
+| `components/cards/cardStyles.ts` | Les styles et les props communs aux modèles |
+| `components/cards/AvatarView.tsx` | L'avatar d'une carte étudiante, fait d'images superposées |
 | `services/cardImages.ts` | Trouve une image à partir du nom donné par l'API |
 | `labels.ts` | Les noms français des raretés |
 

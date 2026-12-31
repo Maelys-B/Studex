@@ -29,9 +29,9 @@ En local, le mail arrive dans Mailpit (http://localhost:8025). Son lien pointe v
 
 | Fichier (dans `mobile/src/components/`) | Rôle |
 | --- | --- |
-| `AuthScreen.tsx` | Fond, titre et gestion du clavier des deux écrans |
-| `Message.tsx` | Encadré d'information ou d'erreur |
-| `ResendVerificationButton.tsx` | Bouton « Renvoyer le mail » et sa réponse |
+| `auth/AuthScreen.tsx` | Fond, titre et gestion du clavier des deux écrans |
+| `ui/Message.tsx` | Encadré d'information ou d'erreur |
+| `auth/ResendVerificationButton.tsx` | Bouton « Renvoyer le mail » et sa réponse |
 
 ## Pourquoi c'est fait ainsi
 

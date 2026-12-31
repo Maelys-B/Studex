@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native'
-import { CardView } from '@/components/CardView'
+import { CardView } from '@/components/cards/CardView'
 import { RARITY_LABELS } from '@/labels'
 import { fonts } from '@/theme'
 import type { OwnedCard } from '@/types'

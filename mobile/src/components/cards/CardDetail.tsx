@@ -1,6 +1,6 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { CardView } from '@/components/CardView'
+import { CardView } from '@/components/cards/CardView'
 import { RARITY_LABELS } from '@/labels'
 import { colors, fonts, rarityColors } from '@/theme'
 import type { OwnedCard } from '@/types'

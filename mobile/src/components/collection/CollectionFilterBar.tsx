@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { SelectMenu } from '@/components/SelectMenu'
-import type { SelectOption } from '@/components/SelectMenu'
+import { SelectMenu } from '@/components/ui/SelectMenu'
+import type { SelectOption } from '@/components/ui/SelectMenu'
 import { RARITY_LABELS, RARITY_LETTERS } from '@/labels'
 import { RARITY_ORDER } from '@/services/collectionFilters'
 import type { CollectionFilters, SortOrder } from '@/services/collectionFilters'

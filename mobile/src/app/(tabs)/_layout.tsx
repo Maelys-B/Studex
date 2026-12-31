@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router'
-import { ScreenBackground } from '@/components/ScreenBackground'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { colors, fonts } from '@/theme'
 
 export default function TabsLayout() {

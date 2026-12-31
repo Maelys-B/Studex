@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ScrollView, StyleSheet, Text } from 'react-native'
-import { Button } from '@/components/Button'
-import { Panel } from '@/components/Panel'
+import { Button } from '@/components/ui/Button'
+import { Panel } from '@/components/ui/Panel'
 import { useSession } from '@/context/SessionContext'
 import { colors, fonts } from '@/theme'
 

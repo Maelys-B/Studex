@@ -19,9 +19,9 @@
 
 | Fichier (dans `mobile/src/components/`) | Ce qu'il reprend |
 | --- | --- |
-| `ScreenBackground.tsx` | Fond à vagues, derrière la connexion, l'inscription et tous les onglets |
-| `AuthScreen.tsx` | Titre « Studex » avec son ombre et image du booster |
-| `Panel.tsx` | Panneau à double cadre, avec son ombre |
+| `ui/ScreenBackground.tsx` | Fond à vagues, derrière la connexion, l'inscription et tous les onglets |
+| `auth/AuthScreen.tsx` | Titre « Studex » avec son ombre et image du booster |
+| `ui/Panel.tsx` | Panneau à double cadre, avec son ombre |
 
 Les images sont des copies dans `mobile/assets/`. `background.webp` contient déjà l'assombrissement que le site ajoute en CSS, car tous les téléphones ne gèrent pas les filtres. Si le site change une de ces images, il faut refaire la copie.
 
