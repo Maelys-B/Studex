@@ -5,7 +5,7 @@
 1. `login.tsx` envoie l'email et le mot de passe à `POST /api/auth/login` (`src/services/authApi.ts`), la même route que le site.
 2. Le serveur renvoie un token valable 24 h. `src/services/tokenStorage.ts` le range dans `expo-secure-store`, chiffré par le téléphone. Le mot de passe n'est jamais gardé.
 3. `src/context/SessionContext.tsx` dit au reste de l'application si le joueur est connecté. `app/_layout.tsx` n'affiche alors que les écrans permis (`Stack.Protected`).
-4. Au lancement, le token rangé est relu puis vérifié avec `GET /api/auth/profile`, qui renvoie aussi le pseudo et les coins. L'écran de démarrage reste affiché pendant ce temps (5 secondes au plus).
+4. Au lancement, le token rangé est relu puis vérifié avec `GET /api/auth/profile`, qui renvoie aussi le pseudo. L'écran de démarrage reste affiché pendant ce temps (5 secondes au plus).
 5. « Se déconnecter », dans l'onglet Profil, efface le token du téléphone et ramène à la connexion.
 
 | Réponse du serveur au lancement | Effet |

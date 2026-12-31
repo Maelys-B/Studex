@@ -8,10 +8,18 @@ import { Rubik_900Black } from '@expo-google-fonts/rubik/900Black'
 import { useFonts } from 'expo-font'
 import { SplashScreen, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { LogoutButton } from '@/components/profile/LogoutButton'
 import { SessionProvider, useSession } from '@/context/SessionContext'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 SplashScreen.preventAutoHideAsync()
+
+const headerOptions = {
+    headerShown: true,
+    headerStyle: { backgroundColor: colors.surface },
+    headerTintColor: colors.text,
+    headerTitleStyle: { fontFamily: fonts.bold },
+}
 
 export default function RootLayout() {
     return (
@@ -23,7 +31,7 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-    const { isLoading, isLoggedIn } = useSession()
+    const { isLoading, isLoggedIn, needsCard } = useSession()
     const [fontsLoaded, fontsError] = useFonts({
         Baloo2_800ExtraBold,
         Rubik_400Regular,
@@ -42,8 +50,18 @@ function RootNavigator() {
 
     return (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-            <Stack.Protected guard={isLoggedIn}>
+            <Stack.Protected guard={isLoggedIn && needsCard}>
+                <Stack.Screen
+                    name="create-card"
+                    options={{ ...headerOptions, title: 'Crée ta carte', headerRight: () => <LogoutButton /> }}
+                />
+            </Stack.Protected>
+            <Stack.Protected guard={isLoggedIn && !needsCard}>
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                    name="edit-card"
+                    options={{ ...headerOptions, title: 'Composer ma carte', headerBackButtonDisplayMode: 'minimal' }}
+                />
             </Stack.Protected>
             <Stack.Protected guard={!isLoggedIn}>
                 <Stack.Screen name="login" />

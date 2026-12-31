@@ -20,6 +20,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Maëlys** · École absente de swot : l'inscription est refusée. Choisir entre un formulaire de demande d'ajout et une gestion des domaines par les admins.
 - **Maëlys** · Rejouer l'import de swot annule un blocage levé à la main et garde les domaines retirés de swot : à revoir quand les admins géreront la liste.
 - **Maëlys** · Aucun message « adresse confirmée » après le clic sur le lien de confirmation.
+- **Maëlys** · Lien de confirmation ignoré si un autre compte est déjà connecté dans le navigateur : `src/App.tsx` ne traite `/verifier-email` que sans session, donc l'adresse n'est pas confirmée et rien ne le signale. Traiter cette page avant le test de connexion, comme `/nouveau-mot-de-passe`, et fermer l'ancienne session avant d'ouvrir la nouvelle.
 - **Maëlys** · Masquage des contenus très signalés et pondération selon l'ancienneté du compte (règle 7, Trello #42) ; écran de modération des signalements absent.
 - **Anthonin** · Suppression de compte absente, et impossible en base : `cards.created_by` est en `ON DELETE NO ACTION` (règle 10, Trello #45).
 - *À attribuer* · Filtre de mots absent de la modification du profil (règle 6).
