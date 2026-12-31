@@ -114,3 +114,17 @@ test('le dernier onglet remplace le premier sans déconnecter le joueur', async 
     assert.equal(connections.isConnected(1), true)
     assert.deepEqual(log, ['connect 1', 'connect 1'])
 })
+
+test('déconnecte un joueur dont la session est coupée', async t => {
+    const { url, log, connections } = await start(t)
+    const lea = await open(url)
+    lea.send({ type: 'AUTH', token: 'lea' })
+    await waitFor(() => lea.received.length === 1)
+
+    connections.disconnect(1)
+    await once(lea.socket, 'close')
+    await waitFor(() => log.includes('disconnect 1'))
+
+    assert.equal(lea.received[1].type === 'ERROR' && lea.received[1].code, 'UNAUTHORIZED')
+    assert.equal(connections.isConnected(1), false)
+})

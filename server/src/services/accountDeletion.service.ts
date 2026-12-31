@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { HttpError } from '../errors/HttpError.js'
 import { prisma } from '../lib/prisma.js'
+import { connections } from '../realtime/connection.js'
 import { cardRepository } from '../repositories/card.repository.js'
 import { collectionRepository } from '../repositories/collection.repository.js'
 import { tradeRepository } from '../repositories/trade.repository.js'
@@ -38,6 +39,7 @@ export const accountDeletionService = {
 
         const now = new Date()
         await userRepository.requestDeletion(userId, now)
+        connections.disconnect(userId)
         return { deletionDate: deletionDate(now) }
     },
 
