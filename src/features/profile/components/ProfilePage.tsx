@@ -3,15 +3,17 @@ import { PageTitle } from '../../ui/components/PageTitle'
 import { MyCardPage } from '../../creation-card/components/MyCardPage'
 import { ProfileForm } from './ProfileForm'
 import { PasswordForm } from './PasswordForm'
+import { DeleteAccountForm } from './DeleteAccountForm'
 import '../assets/ProfilePage.css'
 
 type ProfilePageProps = {
     user: User,
     onUpdate: () => void,
-    onLogout: () => void
+    onLogout: () => void,
+    onDeleted: (deletionDate: string) => void
 }
 
-export function ProfilePage({ user, onUpdate, onLogout }: ProfilePageProps) {
+export function ProfilePage({ user, onUpdate, onLogout, onDeleted }: ProfilePageProps) {
     return (
         <section className="page-shell profile-page">
             <div className="page-shell__head">
@@ -32,6 +34,8 @@ export function ProfilePage({ user, onUpdate, onLogout }: ProfilePageProps) {
             <div className="profile-page__card">
                 <MyCardPage />
             </div>
+
+            <DeleteAccountForm onDeleted={onDeleted} />
         </section>
     )
 }
