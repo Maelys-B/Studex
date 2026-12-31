@@ -21,7 +21,8 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Maëlys** · Rejouer l'import de swot annule un blocage levé à la main et garde les domaines retirés de swot : à revoir quand les admins géreront la liste.
 - **Maëlys** · Aucun message « adresse confirmée » après le clic sur le lien de confirmation.
 - **Maëlys** · Masquage des contenus très signalés et pondération selon l'ancienneté du compte (règle 7, Trello #42) ; écran de modération des signalements absent.
-- **Anthonin** · Suppression de compte absente, et impossible en base : `cards.created_by` est en `ON DELETE NO ACTION` (règle 10, Trello #45).
+- *À attribuer* · Suppression de compte absente de l'application mobile, et s'y connecter annule une demande sans l'afficher.
+- *À attribuer* · `battles.log` garde l'identifiant numérique d'un joueur supprimé : à traiter avec la durée de conservation des journaux de combat (règle 10).
 - *À attribuer* · Filtre de mots absent de la modification du profil (règle 6).
 
 ## Contenu

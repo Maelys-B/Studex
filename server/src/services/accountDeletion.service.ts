@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js'
 import { connections } from '../realtime/connection.js'
 import { cardRepository } from '../repositories/card.repository.js'
 import { collectionRepository } from '../repositories/collection.repository.js'
+import { notificationRepository } from '../repositories/notification.repository.js'
 import { tradeRepository } from '../repositories/trade.repository.js'
 import { userRepository } from '../repositories/user.repository.js'
 import { computeRefunds, deletionCutoff, deletionDate } from './accountDeletionLogic.js'
@@ -20,6 +21,7 @@ async function deleteAccount(userId: number, cutoff: Date) {
             for (const [ownerId, amount] of refunds) {
                 await userRepository.addCoins(tx, ownerId, amount)
             }
+            await notificationRepository.createCardRefunds(tx, refunds)
 
             await collectionRepository.deleteCopiesOfCard(tx, card.id)
             await cardRepository.delete(tx, card.id)

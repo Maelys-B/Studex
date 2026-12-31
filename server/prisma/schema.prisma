@@ -355,6 +355,8 @@ model Notification {
   actor_id   Int?
   card_id    Int?
   rarity     Rarity?
+  // Montant remboursé, seulement pour card_refunded
+  coins      Int?
   is_read    Boolean          @default(false)
   created_at DateTime         @default(now()) @db.Timestamp(0)
 
@@ -370,6 +372,7 @@ model Notification {
 
 enum NotificationType {
   rarity_unlocked
+  card_refunded
 }
 
 model Battle {
