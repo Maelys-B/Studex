@@ -38,15 +38,17 @@ Description d'une capacité : `Inflige X dégâts. <phrase drôle>.` ou `Bloque 
 
 La rareté monte les plafonds : une carte plus rare peut infliger ou bloquer plus, avec un écart volontairement faible. Les 12 cartes de combat du seed respectent cette grille. Après un changement, vérifier avec `cd server && npm run simulate:cards`. La même grille est écrite dans `server/src/battle/cardBalance.ts` : modifier les deux ensemble.
 
-| Rareté | PV (max) | PV (max) avec 2 attaques | Valeur max, coût 1 | Valeur max, coût 2 | Valeur max, coût 3 |
-| --- | --- | --- | --- | --- | --- |
-| common | 75 | 69 | 25 | 45 | 65 |
-| uncommon | 77 | 71 | 26 | 47 | 67 |
-| rare | 80 | 74 | 27 | 49 | 70 |
-| epic | 82 | 76 | 28 | 51 | 72 |
-| legendary | 85 | 79 | 30 | 53 | 75 |
+| Rareté | PV (max) | PV (max) avec 2 attaques | PV (max) avec attaque de coût 3 + défense | Valeur max, coût 1 | Valeur max, coût 2 | Valeur max, coût 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| common | 75 | 69 | 83 | 25 | 45 | 65 |
+| uncommon | 77 | 71 | 85 | 26 | 47 | 67 |
+| rare | 80 | 74 | 88 | 27 | 49 | 70 |
+| epic | 82 | 76 | 90 | 28 | 51 | 72 |
+| legendary | 85 | 79 | 93 | 30 | 53 | 75 |
 
 Une carte dont les deux capacités sont des attaques a 6 PV de moins au maximum (décision du 2026-12-30) : à PV égaux, les profils A1 + A2 et A1 + A3 étaient en tête. La règle vaut pour toutes les cartes à deux attaques, par simplicité.
+
+Une carte avec une attaque de coût 3 et une défense, quel que soit le coût de la défense, a 8 PV de plus au maximum (décision du 2027-01-01) : c'était le profil le plus faible. C'est un plafond, pas une valeur à atteindre : mesurer la carte avant de l'utiliser en entier.
 
 Planchers pour toutes les raretés : PV au moins 60, valeur au moins 20 pour un coût de 1, 40 pour un coût de 2 et 60 pour un coût de 3.
 

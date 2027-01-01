@@ -30,6 +30,19 @@ test('une carte à deux attaques a un plafond de PV plus bas', () => {
     assert.deepEqual(gridViolations({ ...mixed, maxHp: 80 }), [])
 })
 
+test('une carte avec une attaque de coût 3 et une défense a un plafond de PV plus haut', () => {
+    const profiles = gridProfiles('rare')
+    const maxHpOf = (profile: string) => profiles.find(card => profileOf(card) === profile)?.maxHp
+
+    for (const profile of ['A3 + D1', 'A3 + D2', 'A3 + D3']) assert.equal(maxHpOf(profile), 88)
+    for (const profile of ['A1 + D3', 'A2 + D3']) assert.equal(maxHpOf(profile), 80)
+    assert.equal(maxHpOf('A2 + A3'), 74)
+
+    const heavy = profiles.find(card => profileOf(card) === 'A3 + D1')
+    assert.ok(heavy)
+    assert.deepEqual(gridViolations({ ...heavy, maxHp: 89 }), ['PV 89'])
+})
+
 test('un paquet bien plus fort gagne plus souvent', () => {
     const weak = gridProfiles('common').map(card => ({ ...card, maxHp: 30, hp: 30 }))
     assert.ok(duelPools(gridProfiles('legendary'), weak, chooseTacticalAction, 100, 1) > 0.8)

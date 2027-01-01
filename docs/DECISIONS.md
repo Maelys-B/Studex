@@ -2,6 +2,8 @@
 
 Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute, on ne réécrit pas : une décision qui change en remplace une autre par une nouvelle ligne.
 
+- 2027-01-01 · « Le merge conflict » passe à 86 PV et « Tombé dans les pommes » à 84 PV ; les deux autres cartes du même profil, déjà à l'équilibre ou au-dessus, gardent leurs PV. (Anthonin)
+- 2027-01-01 · Une carte avec une attaque de coût 3 et une défense a 8 PV de plus au maximum, plutôt que 4 ou 6 (écart moins réduit au simulateur) ou qu'une attaque de coût 3 plus forte, qui aurait aussi renforcé les cartes à deux attaques. (Anthonin)
 - 2026-12-31 · Suppression de compte : effective après 7 jours, annulée si le joueur se reconnecte avant. Laisse le temps de changer d'avis. (Anthonin)
 - 2026-12-31 · La carte étudiante d'un compte supprimé disparaît de toutes les collections, et chaque propriétaire est remboursé à la valeur de revente. Le remboursement se fait à la fin du délai, pas à la demande : si le joueur annule, personne ne perd de carte. (Anthonin)
 - 2026-12-31 · Les signalements reçus par un joueur sont effacés avec son compte. Limite acceptée : il peut se réinscrire sans historique. (Anthonin)

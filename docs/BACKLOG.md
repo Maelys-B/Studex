@@ -2,9 +2,6 @@
 
 Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello n'en est que la vue graphique. Une ligne par point, précédée de la personne qui s'en charge (d'après la carte Trello indiquée) ou de « À attribuer ». Quand une personne commence un point, elle ajoute « (en cours) » après son nom et le détaille dans son `docs/CURRENT.local.md` ; le point disparaît d'ici quand il est fusionné.
 
-## Équilibrage (phase 9)
-- **Anthonin** · Le profil « attaque 3 + défense » reste le plus faible (environ 40 % au plafond rare, mesure dans `docs/documentation/simulateur.md`) : à revoir après la bêta.
-
 ## Bêta fermée (phase 10)
 - **Anthonin** · Réglages de la file posés à vue de nez (fenêtre 100, +50 toutes les 5 s, plafond 400, bot à 25 s) : à mesurer avec les temps d'attente et écarts de MMR réels (Trello #31).
 
