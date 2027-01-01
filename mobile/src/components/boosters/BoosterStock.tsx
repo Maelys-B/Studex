@@ -1,6 +1,5 @@
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import booster from '../../../assets/booster.webp'
-import { Button } from '@/components/ui/Button'
 import { Message } from '@/components/ui/Message'
 import { colors, fonts } from '@/theme'
 import type { BoosterStatus } from '@/types'
@@ -23,16 +22,25 @@ function formatTime(ms: number): string {
 export function BoosterStock({ status, msBeforeNext, opening, onOpen }: BoosterStockProps) {
     const { stored, max, nextAt } = status
     const isEmpty = stored === 0
+    const disabled = isEmpty || opening
 
     return (
         <View style={styles.container}>
-            <Image source={booster} style={[styles.booster, isEmpty && styles.empty]} resizeMode="contain" accessible={false} />
+            <Pressable
+                style={({ pressed }) => pressed && styles.pressed}
+                onPress={onOpen}
+                disabled={disabled}
+                accessibilityRole="button"
+                accessibilityLabel="Ouvrir un booster"
+            >
+                <Image source={booster} style={[styles.booster, disabled && styles.dimmed]} resizeMode="contain" accessible={false} />
+            </Pressable>
+            {!isEmpty && <Text style={styles.hint}>{opening ? 'Ouverture…' : "Appuie sur le booster pour l'ouvrir"}</Text>}
             <View style={styles.stock}>
                 <Text style={styles.count}>{stored} / {max} disponibles</Text>
                 {nextAt !== null && <Text style={styles.timer}>Prochain dans {formatTime(msBeforeNext)}</Text>}
             </View>
             {isEmpty && <Message variant="info">Tu n'as plus de booster. Reviens à la fin du compte à rebours.</Message>}
-            <Button label={opening ? 'Ouverture…' : 'Ouvrir un booster'} onPress={onOpen} disabled={isEmpty || opening} />
         </View>
     )
 }
@@ -46,8 +54,17 @@ const styles = StyleSheet.create({
         width: 220,
         height: 330,
     },
-    empty: {
+    dimmed: {
         opacity: 0.4,
+    },
+    pressed: {
+        transform: [{ scale: 0.95 }],
+    },
+    hint: {
+        color: colors.cream,
+        fontFamily: fonts.semiBold,
+        fontSize: 16,
+        textAlign: 'center',
     },
     stock: {
         alignItems: 'center',

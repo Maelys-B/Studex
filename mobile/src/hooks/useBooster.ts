@@ -12,7 +12,6 @@ export function useBooster() {
     const [clockOffset, setClockOffset] = useState(0)
     const [now, setNow] = useState(() => Date.now())
     const [cards, setCards] = useState<Card[]>([])
-    const [index, setIndex] = useState(0)
     const [error, setError] = useState('')
     const [opening, setOpening] = useState(false)
     const openingRef = useRef(false)
@@ -59,7 +58,6 @@ export function useBooster() {
             const { collection, battle, student } = result.content
             applyStatus(result)
             setCards([...collection, battle, student])
-            setIndex(0)
             setError('')
         } catch (err) {
             await refresh()
@@ -70,28 +68,16 @@ export function useBooster() {
         }
     }
 
-    const next = () => setIndex(current => Math.min(current + 1, cards.length - 1))
-
-    const previous = () => setIndex(current => Math.max(current - 1, 0))
-
-    const close = () => {
-        setCards([])
-        setIndex(0)
-    }
+    const close = useCallback(() => setCards([]), [])
 
     return {
         status,
         msBeforeNext: status?.nextAt ? Math.max(0, status.nextAt - (now + clockOffset)) : 0,
         cards,
-        index,
-        currentCard: cards.at(index) ?? null,
-        isLast: index === cards.length - 1,
         error,
         opening,
         refresh,
         open,
-        next,
-        previous,
         close,
     }
 }

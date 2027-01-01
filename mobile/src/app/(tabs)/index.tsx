@@ -1,4 +1,5 @@
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native'
+import { BoosterReveal } from '@/components/boosters/BoosterReveal'
 import { BoosterStock } from '@/components/boosters/BoosterStock'
 import { Button } from '@/components/ui/Button'
 import { Message } from '@/components/ui/Message'
@@ -6,7 +7,9 @@ import { useBooster } from '@/hooks/useBooster'
 import { colors } from '@/theme'
 
 export default function BoostersScreen() {
-    const { status, msBeforeNext, error, opening, refresh, open } = useBooster()
+    const { status, msBeforeNext, cards, error, opening, refresh, open, close } = useBooster()
+
+    if (cards.length > 0) return <BoosterReveal cards={cards} onClose={close} />
 
     if (!status && !error) {
         return (
