@@ -76,7 +76,6 @@ export type PlayerResult = {
 export type Friend = {
     id: number
     username: string
-    online: boolean
 }
 
 export type FriendRequest = {
