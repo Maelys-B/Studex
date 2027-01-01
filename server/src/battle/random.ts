@@ -13,3 +13,9 @@ export function createRandom(seed: number): () => number {
 export function drawFirstPlayer(seed: number): PlayerIndex {
     return createRandom(seed)() < 0.5 ? 0 : 1
 }
+
+export function createBattleRandom(seed: number): () => number {
+    const random = createRandom(seed)
+    random()
+    return random
+}

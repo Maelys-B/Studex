@@ -19,6 +19,13 @@ export const GRID: Record<Rarity, Limits> = {
     legendary: { hp: 85, values: [30, 53, 75] },
 }
 
+export const DOUBLE_ATTACK_HP_PENALTY = 6
+
+export function maxHpFor(rarity: Rarity, abilities: BattleCard['abilities']): number {
+    const onlyAttacks = abilities.every(ability => ability.kind === 'attack')
+    return GRID[rarity].hp - (onlyAttacks ? DOUBLE_ATTACK_HP_PENALTY : 0)
+}
+
 export type CardScore = {
     card: BattleCard,
     games: number,
@@ -36,7 +43,7 @@ export function gridViolations(card: BattleCard): string[] {
     const limits = GRID[card.rarity]
     const violations: string[] = []
 
-    if (card.maxHp < MINIMUMS.hp || card.maxHp > limits.hp) violations.push(`PV ${card.maxHp}`)
+    if (card.maxHp < MINIMUMS.hp || card.maxHp > maxHpFor(card.rarity, card.abilities)) violations.push(`PV ${card.maxHp}`)
 
     for (const ability of card.abilities) {
         const slot = ability.cost - 1
@@ -66,8 +73,8 @@ export function gridProfiles(rarity: Rarity): BattleCard[] {
         name: `Profil ${index + 1}`,
         image: null,
         rarity,
-        maxHp: limits.hp,
-        hp: limits.hp,
+        maxHp: maxHpFor(rarity, pair),
+        hp: maxHpFor(rarity, pair),
         abilities: pair,
     }))
 }
