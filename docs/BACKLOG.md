@@ -21,7 +21,8 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Maëlys** · Aucun message « adresse confirmée » après le clic sur le lien de confirmation.
 - **Maëlys** · Lien de confirmation ignoré si un autre compte est déjà connecté dans le navigateur : `src/App.tsx` ne traite `/verifier-email` que sans session, donc l'adresse n'est pas confirmée et rien ne le signale. Traiter cette page avant le test de connexion, comme `/nouveau-mot-de-passe`, et fermer l'ancienne session avant d'ouvrir la nouvelle.
 - **Maëlys** · Masquage des contenus très signalés et pondération selon l'ancienneté du compte (règle 7, Trello #42) ; écran de modération des signalements absent.
-- **Anthonin** · Suppression de compte absente, et impossible en base : `cards.created_by` est en `ON DELETE NO ACTION` (règle 10, Trello #45).
+- *À attribuer* · Suppression de compte absente de l'application mobile, et s'y connecter annule une demande sans l'afficher.
+- *À attribuer* · `battles.log` garde l'identifiant numérique d'un joueur supprimé : à traiter avec la durée de conservation des journaux de combat (règle 10).
 - *À attribuer* · Filtre de mots absent de la modification du profil (règle 6).
 
 ## Contenu

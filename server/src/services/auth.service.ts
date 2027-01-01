@@ -107,8 +107,11 @@ export const authService = {
             )
         }
 
+        const deletionCancelled = user.deletion_requested_at !== null
+        if (deletionCancelled) await userRepository.cancelDeletion(user.id)
+
         const publicUser: PublicUser = { id: user.id, username: user.username, email: user.email, role: user.role, coins: user.coins }
-        return { token: signToken(user.id, user.token_version), user: publicUser }
+        return { token: signToken(user.id, user.token_version), user: publicUser, deletionCancelled }
     },
 
     async forgotPassword(email: string) {

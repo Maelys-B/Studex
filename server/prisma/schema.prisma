@@ -22,6 +22,9 @@ model User {
   // Augmenté à chaque réinitialisation du mot de passe : les tokens de connexion signés avec
   // une ancienne valeur sont refusés, ce qui déconnecte toutes les sessions ouvertes.
   token_version  Int       @default(0)
+  // Date de la demande de suppression du compte, vide pour un compte normal (CLAUDE.md, règle 10).
+  // Le compte est effacé à la fin du délai, sauf si le joueur se reconnecte avant.
+  deletion_requested_at DateTime? @db.Timestamp(0)
 
   card                   Card?
   collection             UserCard[]
@@ -352,6 +355,8 @@ model Notification {
   actor_id   Int?
   card_id    Int?
   rarity     Rarity?
+  // Montant remboursé, seulement pour card_refunded
+  coins      Int?
   is_read    Boolean          @default(false)
   created_at DateTime         @default(now()) @db.Timestamp(0)
 
@@ -367,6 +372,7 @@ model Notification {
 
 enum NotificationType {
   rarity_unlocked
+  card_refunded
 }
 
 model Battle {

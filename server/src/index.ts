@@ -16,7 +16,7 @@ import { deckRouter } from './routes/deck.routes.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { sessionService } from './services/session.service.js'
 import { redis } from './lib/redis.js'
-import { Connections } from './realtime/connection.js'
+import { connections } from './realtime/connection.js'
 import { startSocketServer } from './realtime/socketServer.js'
 import { RoomManager } from './battle/roomManager.js'
 import { DEFAULT_TIMINGS } from './battle/room.js'
@@ -27,8 +27,11 @@ import { createMessageHandler } from './realtime/messageHandler.js'
 import { battleService } from './services/battle.service.js'
 import { presenceService } from './services/presence.service.js'
 import { abuseService } from './services/abuse.service.js'
+import { accountDeletionService } from './services/accountDeletion.service.js'
 import type { ServerMessage } from './shared/protocol.js'
 import { parseAllowedOrigins } from './lib/allowedOrigins.js'
+
+const DELETION_CHECK_MS = 60 * 60 * 1000
 
 const app = express()
 
@@ -64,7 +67,6 @@ const server = app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`)
 })
 
-const connections = new Connections()
 const send = (userId: number, message: ServerMessage) => connections.send(userId, message)
 
 const rooms = new RoomManager(send, record => {
@@ -84,6 +86,16 @@ const queue = new MatchQueue({
 })
 queue.start()
 setInterval(() => sendQueueStatus(queue, send), QUEUE_STATUS_MS).unref()
+
+function deleteDueAccounts() {
+    accountDeletionService.deleteDueAccounts()
+        .then(count => {
+            if (count > 0) console.log(`Comptes supprimés après le délai : ${count}`)
+        })
+        .catch(err => console.error('Suppression des comptes non lancée', err))
+}
+deleteDueAccounts()
+setInterval(deleteDueAccounts, DELETION_CHECK_MS).unref()
 
 startSocketServer(server, connections, {
     authenticate: sessionService.authenticate,

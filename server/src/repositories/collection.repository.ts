@@ -24,6 +24,17 @@ export const collectionRepository = {
         })
     },
 
+    findCopiesOfCard(db: Db, cardId: number) {
+        return db.userCard.findMany({
+            where: { card_id: cardId },
+            select: { user_id: true, rarity: true, quantity: true },
+        })
+    },
+
+    deleteCopiesOfCard(db: Db, cardId: number) {
+        return db.userCard.deleteMany({ where: { card_id: cardId } })
+    },
+
     removeCopies(db: Db, userId: number, cardId: number, rarity: Rarity, count: number) {
         return db.userCard.updateMany({
             where: { user_id: userId, card_id: cardId, rarity, quantity: { gte: count } },

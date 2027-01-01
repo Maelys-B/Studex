@@ -2,6 +2,9 @@
 
 Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute, on ne réécrit pas : une décision qui change en remplace une autre par une nouvelle ligne.
 
+- 2026-12-31 · Suppression de compte : effective après 7 jours, annulée si le joueur se reconnecte avant. Laisse le temps de changer d'avis. (Anthonin)
+- 2026-12-31 · La carte étudiante d'un compte supprimé disparaît de toutes les collections, et chaque propriétaire est remboursé à la valeur de revente. Le remboursement se fait à la fin du délai, pas à la demande : si le joueur annule, personne ne perd de carte. (Anthonin)
+- 2026-12-31 · Les signalements reçus par un joueur sont effacés avec son compte. Limite acceptée : il peut se réinscrire sans historique. (Anthonin)
 - 2026-12-30 · Style de l'application mobile : une seule branche pour la base commune (polices du site), puis chaque écran est stylé dans la branche de sa feature. Les polices touchent tous les écrans, et une PR ne traite qu'un sujet. (Maëlys)
 - 2026-12-26 · Un joueur qui inonde le WebSocket est sanctionné par compte, sans bannissement automatique : 1ʳᵉ infraction 30 s sans pouvoir lancer de combat, 2ᵉ 1 min, 3ᵉ jusqu'à minuit (heure de Paris), compteur remis à zéro au bout de 7 jours. À la 3ᵉ, il est signalé à la modération, qui décide d'un éventuel ban. Un ban automatique punirait à tort un joueur victime d'un bug ou d'un jeton volé, et aucun outil pour débannir n'existe. (Anthonin)
 - 2026-12-24 · Mot de passe oublié : lien valable 1 h (il donne la main sur le compte), aucun lien pour un compte dont l'adresse n'est pas confirmée (sinon la réinitialisation contournerait la vérification étudiant), et toutes les sessions sont coupées après le changement grâce à une version inscrite dans le token. (Maëlys)

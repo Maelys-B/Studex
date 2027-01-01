@@ -31,6 +31,7 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 - [matchmaking.md](matchmaking.md) — file d'attente, MMR caché, repli sur un bot.
 - [mot-de-passe-oublie.md](mot-de-passe-oublie.md) — lien de réinitialisation par mail, sessions coupées après le changement, bouton pour afficher le mot de passe.
 - [redis.md](redis.md) — combats coupés par un redémarrage (nul, `normal_finish`), présence des amis.
+- [suppression-compte.md](suppression-compte.md) — suppression après 7 jours, annulation en se reconnectant, remboursement des propriétaires de la carte.
 - [verification-email.md](verification-email.md) — inscription avec l'adresse d'école, lien de confirmation, liste des écoles importée de swot.
 
 ### Application mobile
