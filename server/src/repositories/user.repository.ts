@@ -35,6 +35,29 @@ export const userRepository = {
         })
     },
 
+    requestDeletion(id: number, requestedAt: Date) {
+        return prisma.user.update({
+            where: { id },
+            data: { deletion_requested_at: requestedAt, token_version: { increment: 1 } },
+            select: { id: true },
+        })
+    },
+
+    cancelDeletion(id: number) {
+        return prisma.user.updateMany({
+            where: { id, deletion_requested_at: { not: null } },
+            data: { deletion_requested_at: null },
+        })
+    },
+
+    findDueForDeletion(cutoff: Date) {
+        return prisma.user.findMany({ where: { deletion_requested_at: { lte: cutoff } }, select: { id: true } })
+    },
+
+    deleteIfDue(db: Db, id: number, cutoff: Date) {
+        return db.user.deleteMany({ where: { id, deletion_requested_at: { lte: cutoff } } })
+    },
+
     findUsername(id: number) {
         return prisma.user.findUnique({ where: { id }, select: { id: true, username: true } })
     },
@@ -57,7 +80,11 @@ export const userRepository = {
 
     searchByUsernamePrefix(prefix: string, exceptUserIds: number[], limit: number) {
         return prisma.user.findMany({
-            where: { username: { startsWith: prefix.replace(/[\\%_]/g, '\\$&') }, id: { notIn: exceptUserIds } },
+            where: {
+                username: { startsWith: prefix.replace(/[\\%_]/g, '\\$&') },
+                id: { notIn: exceptUserIds },
+                deletion_requested_at: null,
+            },
             select: { id: true, username: true },
             orderBy: { username: 'asc' },
             take: limit,

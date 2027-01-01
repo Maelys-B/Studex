@@ -10,11 +10,17 @@ export const notificationRepository = {
         })
     },
 
+    createCardRefunds(db: Db, refunds: Map<number, number>) {
+        return db.notification.createMany({
+            data: [...refunds].map(([userId, coins]) => ({ user_id: userId, type: 'card_refunded' as const, coins })),
+        })
+    },
+
     findLatest(userId: number, limit: number) {
         return prisma.notification.findMany({
             where: { user_id: userId },
             select: {
-                id: true, type: true, rarity: true, is_read: true, created_at: true,
+                id: true, type: true, rarity: true, coins: true, is_read: true, created_at: true,
                 actor: { select: { id: true, username: true } },
                 card: { select: { id: true, name: true } },
             },

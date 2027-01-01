@@ -8,6 +8,11 @@ import '../assets/NotificationBell.css'
 const REFRESH_MS = 60_000
 
 function describe(notification: AppNotification): string {
+    if (notification.type === 'card_refunded') {
+        const coins = notification.coins ?? 0
+        return `Une carte étudiante de ta collection a disparu, car son créateur a supprimé son compte. Tu as reçu ${coins} coin${coins > 1 ? 's' : ''}.`
+    }
+
     const actor = notification.actor?.username ?? 'Un joueur'
     const card = notification.card?.name ?? 'ta carte'
     const rarity = notification.rarity ? RARITY_LABEL[notification.rarity].toLowerCase() : 'une nouvelle rareté'

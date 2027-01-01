@@ -97,6 +97,13 @@ export const tradeRepository = {
         })
     },
 
+    cancelAllWithCard(db: Db, cardId: number) {
+        return db.trade.updateMany({
+            where: { status: 'pending', items: { some: { card_id: cardId } } },
+            data: { status: 'cancelled' },
+        })
+    },
+
     cancelAllBetween(db: Db, userId: number, otherId: number) {
         return db.trade.updateMany({
             where: {

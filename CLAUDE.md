@@ -146,6 +146,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Évolution des cartes étudiantes + notifications | Fait |
 | Amis (recherche, demandes) | Fait (présence « En ligne » visible des amis acceptés, au chargement de la page) |
 | Échanges | Fait (routes et front présents) |
+| Suppression de compte | Fait sur le site (délai de 7 jours, annulée en se reconnectant, propriétaires de la carte remboursés et prévenus) |
 | Blocage d'un joueur | Fait (page Amis, effets sur amis, échanges, recherche, matchmaking ; pas encore depuis l'écran de combat) |
 | Signalement + e-mail aux admins | Fait (sans masquage ni écran de modération des signalements) |
 | Moteur de combat pur + tests | Fait |
@@ -177,8 +178,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Pas de limitation de débit sur l'API HTTP** : à corriger avant toute ouverture publique. Les messages WebSocket sont limités (30 par 10 s et par connexion, coupure au triple) et les récidivistes sont sanctionnés par compte, voir `docs/documentation/limitation-debit-websocket.md`.
 - **Un seul serveur** : la file de matchmaking et les salles de combat sont en mémoire ; Redis garde seulement la liste des combats en cours (enregistrés en nul au redémarrage) et la présence, deux clés vidées au démarrage. Plusieurs serveurs demanderont la file dans Redis avec un verrou (infra 3). Voir `docs/documentation/redis.md`.
 - **Blocage de joueur** : fait depuis la page Amis, pas encore depuis l'écran de résultat d'un combat (règle 7 : partout où un joueur en voit un autre). Voir `docs/documentation/blocage.md`. Voir `docs/documentation/blocage.md`.
-- **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).
-- **Suppression de compte** : exigée (règle 10), absente du code.
+- **Suppression de compte** : faite sur le site (règle 10, voir `docs/documentation/suppression-compte.md`). Restent l'application mobile et la durée de conservation des journaux de combat, qui gardent l'identifiant numérique du joueur.
 - **Vérification par e-mail d'école** : faite (règle 9, voir `docs/documentation/verification-email.md`). Manquent le secours par carte étudiante vérifiée à la main (élèves sans adresse d'école reconnue, académies bloquées) et la revérification annuelle.
 - **Filtre de mots** : appliqué au pseudo à l'inscription et à la carte étudiante, pas à la modification du profil (règle 6). Le message d'un signalement n'est pas filtré, par choix : seuls les admins le lisent.
 - **Tests non lancés** : `boosterLogic.test.ts` et `evolutionLogic.test.ts` manquent dans le script `test`.

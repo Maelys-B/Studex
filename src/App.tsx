@@ -17,6 +17,8 @@ import { fetchMyCard } from './features/creation-card/services/cardApi'
 import { ProfilePage } from './features/profile/components/ProfilePage'
 import type { User } from './features/auth/types'
 import { DealIn } from './features/ui/components/DealIn'
+import { Notice } from './features/ui/components/Notice'
+import { DeleteAccountForm } from './features/profile/components/DeleteAccountForm'
 import { battleSocket } from './features/battle/services/battleSocket'
 import { BattlePage } from './features/battle/components/BattlePage'
 import { BattleProvider } from './features/battle/components/BattleProvider'
@@ -29,6 +31,7 @@ function App() {
   const [authPage, setAuthPage] = useState<'login' | 'register' | 'forgot'>('register')
   const [user, setUser] = useState<User | null>(null)
   const [hasCard, setHasCard] = useState<boolean | null>(null)
+  const [notice, setNotice] = useState('')
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -58,6 +61,11 @@ function App() {
     battleSocket.stop()
   }
 
+  const onLogin = (deletionCancelled: boolean) => {
+    setNotice(deletionCancelled ? 'La suppression de ton compte est annulée. Bon retour !' : '')
+    setIsLoggedIn(true)
+  }
+
   const updateCoins = (coins: number) => {
     setUser(current => current && { ...current, coins })
   }
@@ -76,6 +84,13 @@ function App() {
   const goToLogin = () => {
     navigate('/', { replace: true })
     setAuthPage('login')
+  }
+
+  const onAccountDeleted = (deletionDate: string) => {
+    const date = new Date(deletionDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    logout()
+    goToLogin()
+    setNotice(`Ton compte sera supprimé le ${date}. Reconnecte-toi avant cette date pour annuler.`)
   }
 
   const onPasswordReset = () => {
@@ -103,7 +118,8 @@ function App() {
           <VerifyEmailPage onVerified={onEmailVerified} onGoToLogin={goToLogin} />
         ) : authPage === 'login' ? (
           <LoginForm
-            onLogin={() => setIsLoggedIn(true)}
+            notice={notice}
+            onLogin={onLogin}
             onGoToRegister={() => setAuthPage('register')}
             onForgotPassword={() => setAuthPage('forgot')}
           />
@@ -118,9 +134,12 @@ function App() {
 
   if (hasCard === null) return <p>Chargement...</p>
 
+  const noticeBanner = notice && <Notice message={notice} onClose={() => setNotice('')} />
+
   if (!hasCard) {
     return (
       <div>
+        {noticeBanner}
         <nav className="app-nav">
           <span />
           <button className="app-nav__logout" onClick={logout} aria-label="Se déconnecter">
@@ -136,12 +155,16 @@ function App() {
             navigate('/')
           }}
         />
+        <div className="page-shell delete-account">
+          <DeleteAccountForm onDeleted={onAccountDeleted} />
+        </div>
       </div>
     )
   }
 
   return (
     <BattleProvider>
+      {noticeBanner}
       <AppNav isAdmin={isAdmin} coins={user?.coins} />
 
       <DealIn key={pathname}>
@@ -150,7 +173,7 @@ function App() {
           <Route path="/collection" element={<CollectionPage onCoinsChange={updateCoins} />} />
           <Route path="/admin" element={isAdmin ? <AdminPage /> : <Navigate to="/" replace />} />
           <Route path="/friends" element={<FriendsPage onBalanceChange={reloadProfile} />} />
-          <Route path="/profile" element={user && <ProfilePage user={user} onUpdate={reloadProfile} onLogout={logout} />} />
+          <Route path="/profile" element={user && <ProfilePage user={user} onUpdate={reloadProfile} onLogout={logout} onDeleted={onAccountDeleted} />} />
           <Route path='/battle' element={<BattlePage />} />
           <Route path="/deck" element={<DeckPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

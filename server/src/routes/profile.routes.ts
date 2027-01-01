@@ -7,3 +7,4 @@ profileRouter.use(verifyToken)
 
 profileRouter.patch('/', profileController.update)
 profileRouter.patch('/password', profileController.changePassword)
+profileRouter.delete('/', profileController.requestDeletion)
