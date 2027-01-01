@@ -20,10 +20,15 @@ export const GRID: Record<Rarity, Limits> = {
 }
 
 export const DOUBLE_ATTACK_HP_PENALTY = 6
+export const HEAVY_ATTACK_DEFENSE_HP_BONUS = 8
 
 export function maxHpFor(rarity: Rarity, abilities: BattleCard['abilities']): number {
     const onlyAttacks = abilities.every(ability => ability.kind === 'attack')
-    return GRID[rarity].hp - (onlyAttacks ? DOUBLE_ATTACK_HP_PENALTY : 0)
+    if (onlyAttacks) return GRID[rarity].hp - DOUBLE_ATTACK_HP_PENALTY
+
+    const hasHeavyAttack = abilities.some(ability => ability.kind === 'attack' && ability.cost === 3)
+    const hasDefense = abilities.some(ability => ability.kind === 'defense')
+    return GRID[rarity].hp + (hasHeavyAttack && hasDefense ? HEAVY_ATTACK_DEFENSE_HP_BONUS : 0)
 }
 
 export type CardScore = {

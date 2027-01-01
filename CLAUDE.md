@@ -104,7 +104,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - La rareté est portée **par exemplaire** (une carte peut exister en plusieurs raretés dans la collection).
 - Monnaie : les « coins ». Revente d'une carte : commune 1, peu commune 2, rare 6, épique 15, légendaire 60.
 - Cartes de combat conçues par l'équipe, qui peut se faire aider d'une IA pour le texte, les stats et les images (voir `.claude/skills/carte/SKILL.md`, commande `/carte`). Décision du 2026-12-09 : une IA propose, un membre de l'équipe relit et valide chaque carte (texte, stats, image) avant son entrée dans le jeu. Jamais d'images de memes existants, de logos ou de marques réelles, jamais de meme sur une personne précise sans son accord.
-- Équilibrage des cartes de combat (resserré le 2026-12-27) : la rareté monte les plafonds de PV et de valeur des capacités avec un écart faible, grille dans `.claude/skills/carte/SKILL.md`. Depuis le 2026-12-30, une carte à deux attaques a 6 PV de moins au maximum. Vérifier avec `npm run simulate:cards`.
+- Équilibrage des cartes de combat (resserré le 2026-12-27) : la rareté monte les plafonds de PV et de valeur des capacités avec un écart faible, grille dans `.claude/skills/carte/SKILL.md`. Depuis le 2026-12-30, une carte à deux attaques a 6 PV de moins au maximum. Depuis le 2027-01-01, une carte avec une attaque de coût 3 et une défense a 8 PV de plus au maximum. Vérifier avec `npm run simulate:cards`.
 
 ### Carte étudiante et évolution
 
