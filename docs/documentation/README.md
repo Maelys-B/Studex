@@ -40,4 +40,6 @@ Ce dossier contient la documentation par sujet rédigée par les IA et l'équipe
 - [mobile/navigation.md](mobile/navigation.md) — écrans, onglets et rôle des dossiers.
 - [mobile/connexion.md](mobile/connexion.md) — connexion, inscription, token rangé sur le téléphone, écrans réservés aux joueurs connectés.
 - [mobile/collection.md](mobile/collection.md) — grille des cartes du joueur, images partagées avec le site.
+- [mobile/boosters.md](mobile/boosters.md) — stock, ouverture et découverte des cartes.
+- [mobile/profil.md](mobile/profil.md) — carte étudiante du joueur, son statut et son compte.
 - [mobile/style.md](mobile/style.md) — couleurs et polices communes.

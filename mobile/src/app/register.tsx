@@ -46,7 +46,7 @@ export default function RegisterScreen() {
                         Un lien de confirmation vient de partir à <Text style={styles.strong}>{registeredEmail}</Text>.
                     </Message>
                     <Text style={styles.hint}>
-                        Clique dessus dans les 24 h pour activer ton compte. Pense à regarder dans les indésirables.
+                        Clique dessus dans les 24 h pour activer ton compte, puis reviens ici te connecter. Pense à regarder dans les indésirables.
                     </Text>
                     <ResendVerificationButton email={registeredEmail} />
                     <Button label="Aller à la connexion" onPress={goToLogin} />

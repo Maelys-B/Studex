@@ -2,7 +2,6 @@ import { errorMessage, request, requestWithToken, toRecord } from '@/services/ap
 
 export type User = {
     username: string
-    coins: number
 }
 
 export class AuthError extends Error {
@@ -28,11 +27,11 @@ async function postAuth(route: string, data: object): Promise<Record<string, unk
 }
 
 function toUser(value: unknown): User {
-    const { username, coins } = toRecord(value)
-    if (typeof username !== 'string' || typeof coins !== 'number') {
+    const { username } = toRecord(value)
+    if (typeof username !== 'string') {
         throw new Error('Erreur serveur')
     }
-    return { username, coins }
+    return { username }
 }
 
 export async function login(email: string, password: string): Promise<{ token: string, user: User }> {

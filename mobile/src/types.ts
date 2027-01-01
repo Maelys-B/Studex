@@ -34,7 +34,33 @@ export type Card = {
     rarity: Rarity
 }
 
+export type CardStatus = 'pending' | 'approved' | 'rejected'
+
+export type Talent = 'striker' | 'guardian' | 'energizer'
+
+export type MyCard = Card & {
+    status: CardStatus
+    talent: Talent | null
+}
+
 export type OwnedCard = Card & {
     quantity: number
     obtained_at: string
+}
+
+export type BoosterStatus = {
+    stored: number
+    max: number
+    serverNow: number
+    nextAt: number | null
+}
+
+export type BoosterContent = {
+    collection: [Card, Card, Card]
+    battle: Card
+    student: Card
+}
+
+export type OpenedBooster = BoosterStatus & {
+    content: BoosterContent
 }
