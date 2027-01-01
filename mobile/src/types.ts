@@ -47,3 +47,20 @@ export type OwnedCard = Card & {
     quantity: number
     obtained_at: string
 }
+
+export type BoosterStatus = {
+    stored: number
+    max: number
+    serverNow: number
+    nextAt: number | null
+}
+
+export type BoosterContent = {
+    collection: [Card, Card, Card]
+    battle: Card
+    student: Card
+}
+
+export type OpenedBooster = BoosterStatus & {
+    content: BoosterContent
+}
