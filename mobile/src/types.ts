@@ -64,3 +64,23 @@ export type BoosterContent = {
 export type OpenedBooster = BoosterStatus & {
     content: BoosterContent
 }
+
+export type Relation = 'none' | 'sent' | 'received' | 'friends'
+
+export type PlayerResult = {
+    id: number
+    username: string
+    relation: Relation
+}
+
+export type Friend = {
+    id: number
+    username: string
+    online: boolean
+}
+
+export type FriendRequest = {
+    id: number
+    userId: number
+    username: string
+}
