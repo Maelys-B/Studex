@@ -4,10 +4,11 @@ import { colors, fonts } from '@/theme'
 
 type PlayerRowProps = {
     username: string
+    aside?: ReactNode
     children?: ReactNode
 }
 
-export function PlayerRow({ username, children }: PlayerRowProps) {
+export function PlayerRow({ username, aside, children }: PlayerRowProps) {
     return (
         <View style={styles.row}>
             <View style={styles.player}>
@@ -15,6 +16,7 @@ export function PlayerRow({ username, children }: PlayerRowProps) {
                     <Text style={styles.initial}>{username.charAt(0).toUpperCase()}</Text>
                 </View>
                 <Text style={styles.username} numberOfLines={1}>{username}</Text>
+                {aside}
             </View>
             {children}
         </View>
