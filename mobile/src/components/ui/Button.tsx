@@ -5,18 +5,19 @@ type ButtonProps = {
     label: string
     onPress: () => void
     variant?: 'primary' | 'secondary' | 'link'
+    compact?: boolean
     disabled?: boolean
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', compact = false, disabled = false }: ButtonProps) {
     return (
         <Pressable
-            style={({ pressed }) => [styles.button, styles[variant], (pressed || disabled) && styles.dimmed]}
+            style={({ pressed }) => [styles.button, styles[variant], compact && styles.compact, (pressed || disabled) && styles.dimmed]}
             onPress={onPress}
             disabled={disabled}
             accessibilityRole="button"
         >
-            <Text style={[styles.label, variant !== 'primary' && styles.lightLabel, variant === 'link' && styles.linkLabel]}>{label}</Text>
+            <Text style={[styles.label, variant !== 'primary' && styles.lightLabel, variant === 'link' && styles.linkLabel, compact && styles.compactLabel]}>{label}</Text>
         </Pressable>
     )
 }
@@ -45,6 +46,11 @@ const styles = StyleSheet.create({
         minHeight: 44,
         paddingHorizontal: 0,
     },
+    compact: {
+        minHeight: 44,
+        paddingHorizontal: 12,
+        borderWidth: 1,
+    },
     dimmed: {
         opacity: 0.6,
     },
@@ -62,5 +68,8 @@ const styles = StyleSheet.create({
         fontSize: 14,
         textDecorationLine: 'underline',
         textDecorationColor: colors.accent,
+    },
+    compactLabel: {
+        fontSize: 14,
     },
 })
