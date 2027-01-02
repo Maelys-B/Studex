@@ -2,7 +2,7 @@
 
 ## Ce que ça fait
 
-Le dossier `mobile/` contient l'application Studex pour téléphone, faite avec Expo (React Native) et TypeScript strict. Elle a quatre onglets : Boosters, Collection, Amis (écran provisoire) et Profil.
+Le dossier `mobile/` contient l'application Studex pour téléphone, faite avec Expo (React Native) et TypeScript strict. Elle a quatre onglets : Boosters, Collection, Amis et Profil.
 
 ## Lancer l'application
 

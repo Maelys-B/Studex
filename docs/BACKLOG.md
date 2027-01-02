@@ -14,6 +14,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Anthonin** · Une carte revendue ou échangée reste affichée dans le deck : le combat est refusé, mais la page `/deck` ne le signale pas.
 - **Anthonin** · L'ordre des cartes du deck n'est pas stocké (pas de colonne de position) : confort d'affichage seulement.
 - **Anthonin** · Le champ `decks.name` ne sert à rien tant qu'il n'y a qu'un deck par joueur.
+- *À attribuer* · Présence depuis l'application mobile : un joueur sur téléphone n'apparaît jamais « En ligne », même sur le site. Piste : l'application envoie un signal régulier (`POST /api/presence`) gardé 60 s dans Redis, puis affiche « En ligne ». Ne pas ouvrir le WebSocket du site depuis le téléphone : il couperait la session du site, même en plein combat.
 
 ## Sécurité et RGPD
 - **Maëlys** · Secours de la vérification étudiant : carte étudiante vérifiée à la main, image supprimée dès la validation (règle 9, Trello #46).
@@ -23,6 +24,7 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Maëlys** · Lien de confirmation ignoré si un autre compte est déjà connecté dans le navigateur : `src/App.tsx` ne traite `/verifier-email` que sans session, donc l'adresse n'est pas confirmée et rien ne le signale. Traiter cette page avant le test de connexion, comme `/nouveau-mot-de-passe`, et fermer l'ancienne session avant d'ouvrir la nouvelle.
 - **Maëlys** · Masquage des contenus très signalés et pondération selon l'ancienneté du compte (règle 7, Trello #42) ; écran de modération des signalements absent.
 - **Anthonin** · Suppression de compte absente, et impossible en base : `cards.created_by` est en `ON DELETE NO ACTION` (règle 10, Trello #45).
+- *À attribuer* · Bloquer et signaler un joueur depuis l'application mobile (règle 7) : reporté le 2027-01-02, les deux n'existent que sur le site. Les routes `/api/blocks` et de signalement existent déjà.
 - *À attribuer* · Filtre de mots absent de la modification du profil (règle 6).
 
 ## Contenu

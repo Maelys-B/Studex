@@ -155,7 +155,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Sauvegarde des combats (résultat, graine, journal) | Fait (`battles`) |
 | Constitution du deck (5 cartes) | Fait (page `/deck`, `GET` et `PUT /api/deck`, deck revalidé à chaque combat) |
 | Matchmaking joueur contre joueur et MMR | Fait (recherche non bloquante, appariement sur le MMR, mise en place de 30 s, repli sur un bot après 25 s, nombre de joueurs en recherche affiché) |
-| Application mobile (Expo) | En cours (inscription, connexion, collection avec recherche et filtres, profil, création et modification de la carte, ouverture de boosters en place ; amis à faire ; signalement et changement de pseudo ou de mot de passe absents, seulement sur le site) |
+| Application mobile (Expo) | En cours (inscription, connexion, collection avec recherche et filtres, profil, création et modification de la carte, ouverture de boosters, amis en place ; blocage, signalement, échanges et changement de pseudo ou de mot de passe absents, seulement sur le site) |
 | Combat entre amis par invitation | À faire |
 | CORS limité aux adresses autorisées | Fait (`APP_URL` et `CORS_ORIGINS` dans `server/.env`) |
 | Limitation de débit WebSocket + sanctions par compte | Fait (30 messages par 10 s et par connexion ; 1ʳᵉ infraction 30 s sans lancer de combat, 2ᵉ 1 min, 3ᵉ jusqu'à minuit, remise à zéro au bout de 7 jours ; pas de ban automatique ; la 3ᵉ est listée dans la section « Abus de messages WebSocket » de la page Modération) |
