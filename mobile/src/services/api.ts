@@ -42,3 +42,15 @@ export function errorMessage(json: unknown): string {
     const { error } = toRecord(json)
     return typeof error === 'string' ? error : 'Erreur serveur'
 }
+
+export async function sendJson(path: string, method: string, token: string, data: object) {
+    const { status, json } = await requestWithToken(path, token, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    })
+    if (status < 200 || status >= 300) {
+        throw new Error(errorMessage(json))
+    }
+    return toRecord(json)
+}

@@ -1,4 +1,4 @@
-import { errorMessage, requestWithToken, toRecord } from '@/services/api'
+import { errorMessage, requestWithToken, sendJson, toRecord } from '@/services/api'
 import type { CardForm } from '@/services/cardForm'
 import type { CardStatus, MyCard, Talent } from '@/types'
 
@@ -9,18 +9,6 @@ export async function fetchMyCard(token: string): Promise<MyCard | null> {
         throw new Error(errorMessage(json))
     }
     return { position_collection: 0, description: null, image: null, hp: null, ...toRecord(json) } as MyCard
-}
-
-async function sendJson(path: string, method: string, token: string, data: object) {
-    const { status, json } = await requestWithToken(path, token, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-    })
-    if (status < 200 || status >= 300) {
-        throw new Error(errorMessage(json))
-    }
-    return toRecord(json)
 }
 
 function toCardBody({ firstName, lastName, subtitle, color, avatar }: CardForm) {
