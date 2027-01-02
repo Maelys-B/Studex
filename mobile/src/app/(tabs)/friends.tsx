@@ -10,7 +10,7 @@ import { usePlayerSearch } from '@/hooks/usePlayerSearch'
 import { colors } from '@/theme'
 
 export default function FriendsScreen() {
-    const { friends, requests, error, busy, refresh, accept, reject } = useFriends()
+    const { friends, requests, error, busy, refresh, accept, reject, remove } = useFriends()
     const search = usePlayerSearch()
     const [refreshing, setRefreshing] = useState(false)
 
@@ -20,7 +20,7 @@ export default function FriendsScreen() {
         setRefreshing(false)
     }
 
-    const answer = async (action: Promise<void>) => {
+    const thenReloadSearch = async (action: Promise<void>) => {
         await action
         await search.reload()
     }
@@ -64,10 +64,14 @@ export default function FriendsScreen() {
                     <RequestList
                         requests={requests}
                         disabled={busy}
-                        onAccept={requestId => answer(accept(requestId))}
-                        onReject={requestId => answer(reject(requestId))}
+                        onAccept={requestId => thenReloadSearch(accept(requestId))}
+                        onReject={requestId => thenReloadSearch(reject(requestId))}
                     />
-                    <FriendList friends={friends} />
+                    <FriendList
+                        friends={friends}
+                        disabled={busy}
+                        onRemove={userId => thenReloadSearch(remove(userId))}
+                    />
                 </>
             )}
         </ScrollView>
