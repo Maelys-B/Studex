@@ -1,7 +1,7 @@
 import type { BattleSnapshot, ErrorCode, ServerMessage, StudentCardView } from '../shared/protocol.js'
 import type { Action, ActionResult, BattleState, PlayerIndex, PlayerSetup, PlayerView } from '../shared/type.js'
 import { applyAction, createBattle, forfeit, getPlayerView } from './engine.js'
-import { createRandom, drawFirstPlayer } from './random.js'
+import { createBattleRandom, drawFirstPlayer } from './random.js'
 import { INTRO_MS, TURN_MS } from '../shared/protocol.js'
 
 export type Timings = {
@@ -67,7 +67,7 @@ export class Room {
     constructor(players: [Participant, Participant], options: RoomOptions) {
         this.players = players
         this.options = options
-        this.random = createRandom(options.seed)
+        this.random = createBattleRandom(options.seed)
         this.introDone = options.timings.introMs <= 0
         this.state = createBattle([players[0].setup, players[1].setup], drawFirstPlayer(options.seed))
     }

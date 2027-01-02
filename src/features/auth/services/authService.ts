@@ -42,8 +42,10 @@ export async function register(data: RegisterData): Promise<RegisterResult> {
     return { email: String(json.email), school: String(json.school) }
 }
 
-export async function login(data: LoginData): Promise<User> {
-    return saveSession(await postAuth('login', data))
+export async function login(data: LoginData): Promise<{ deletionCancelled: boolean }> {
+    const json = await postAuth('login', data)
+    saveSession(json)
+    return { deletionCancelled: json.deletionCancelled === true }
 }
 
 export async function verifyEmail(token: string): Promise<User> {

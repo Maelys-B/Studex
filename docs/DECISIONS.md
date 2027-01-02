@@ -2,6 +2,11 @@
 
 Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute, on ne réécrit pas : une décision qui change en remplace une autre par une nouvelle ligne.
 
+- 2027-01-01 · « Le merge conflict » passe à 86 PV et « Tombé dans les pommes » à 84 PV ; les deux autres cartes du même profil, déjà à l'équilibre ou au-dessus, gardent leurs PV. (Anthonin)
+- 2027-01-01 · Une carte avec une attaque de coût 3 et une défense a 8 PV de plus au maximum, plutôt que 4 ou 6 (écart moins réduit au simulateur) ou qu'une attaque de coût 3 plus forte, qui aurait aussi renforcé les cartes à deux attaques. (Anthonin)
+- 2026-12-31 · Suppression de compte : effective après 7 jours, annulée si le joueur se reconnecte avant. Laisse le temps de changer d'avis. (Anthonin)
+- 2026-12-31 · La carte étudiante d'un compte supprimé disparaît de toutes les collections, et chaque propriétaire est remboursé à la valeur de revente. Le remboursement se fait à la fin du délai, pas à la demande : si le joueur annule, personne ne perd de carte. (Anthonin)
+- 2026-12-31 · Les signalements reçus par un joueur sont effacés avec son compte. Limite acceptée : il peut se réinscrire sans historique. (Anthonin)
 - 2026-12-30 · Style de l'application mobile : une seule branche pour la base commune (polices du site), puis chaque écran est stylé dans la branche de sa feature. Les polices touchent tous les écrans, et une PR ne traite qu'un sujet. (Maëlys)
 - 2026-12-26 · Un joueur qui inonde le WebSocket est sanctionné par compte, sans bannissement automatique : 1ʳᵉ infraction 30 s sans pouvoir lancer de combat, 2ᵉ 1 min, 3ᵉ jusqu'à minuit (heure de Paris), compteur remis à zéro au bout de 7 jours. À la 3ᵉ, il est signalé à la modération, qui décide d'un éventuel ban. Un ban automatique punirait à tort un joueur victime d'un bug ou d'un jeton volé, et aucun outil pour débannir n'existe. (Anthonin)
 - 2026-12-24 · Mot de passe oublié : lien valable 1 h (il donne la main sur le compte), aucun lien pour un compte dont l'adresse n'est pas confirmée (sinon la réinitialisation contournerait la vérification étudiant), et toutes les sessions sont coupées après le changement grâce à une version inscrite dans le token. (Maëlys)
@@ -36,6 +41,10 @@ Une ligne par décision prise par l'équipe, la plus récente en haut. On ajoute
 - 2026-12-19 · La formule de puissance de deck n'est pas tranchée : le matchmaking apparie sur le seul MMR. Ne pas figer une formule avant d'en connaître l'usage.
 - 2026-12-17 · Refonte complète de la mise en page du combat annulée ; seuls la place des profils et l'affichage de l'énergie sont gardés. Ne pas la relancer sans accord de l'équipe.
 - 2026-12-16 · Un seul deck par joueur. API minimale, pas de notion de deck actif.
+- 2026-12-30 · Le matchmaking garde le seul MMR, sans puissance de deck : il y aura peu de joueurs à la bêta et le MMR monte avec un deck fort. À revoir si les débutants se plaignent (protection sur les 20 premiers combats classés).
+- 2026-12-30 · Un abandon contre un bot est enregistré avec `normal_finish = false`, hors statistiques, plutôt que de ne pas l'enregistrer : le journal reste disponible.
+- 2026-12-30 · Écart de force Stratège / Vétéran accepté (73 % mesurés pour 76 % attendus), plutôt qu'un réglage du Vétéran : les combats contre un bot ne changent pas le MMR.
+- 2026-12-30 · Une carte à deux attaques a 6 PV de moins au maximum, plutôt qu'une attaque de coût 1 affaiblie (résultats irréguliers au simulateur) ou qu'un écart laissé tel quel.
 - 2026-12-27 · Grille d'équilibrage resserrée (légendaire 85 PV et 75 au coût 3, au lieu de 95 et 85), plutôt qu'une légendaire valant 2 KO : mesuré avec le simulateur, l'écart diminue aussi quand un deck n'a qu'une légendaire.
 - 2026-12-09 · Images de cartes générées par IA acceptées si un membre de l'équipe les valide, via une compétence et non une API payante. Budget nul.
 - 2026-12-07 · La carte étudiante utilise un avatar composé dans l'application, pas de photo. Raison non notée dans le journal.

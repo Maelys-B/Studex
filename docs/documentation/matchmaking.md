@@ -233,9 +233,9 @@ alors que le serveur, lui, garde la salle ouverte et attend sa reconnexion.
 
 ## Points ouverts
 
-- **Puissance de deck : toujours pas calculée.** L'appariement se fait sur le seul MMR. La formule
-  (somme PV + valeurs, pondération par l'efficacité, ou points de rareté) reste à trancher ; rien
-  n'est stocké tant qu'elle n'est pas fixée.
+- **Puissance de deck : non calculée, par choix** (2026-12-30). L'appariement se fait sur le seul
+  MMR : il y aura peu de joueurs à la bêta, filtrer davantage allongerait l'attente, et le MMR monte
+  avec un deck fort. À revoir si les débutants se plaignent.
 - **Réglages non mesurés** : fenêtre de départ (100), pas (+50 / 5 s), plafond (400), délai du bot
   (25 s) et chrono de mise en place (30 s) sont posés à vue de nez, faute de joueurs. À revoir en
   bêta fermée avec le temps d'attente et l'écart de MMR réels.
@@ -250,6 +250,5 @@ alors que le serveur, lui, garde la salle ouverte et attend sa reconnexion.
   (`redis.md`).
 - **Combat entre amis par invitation** : pas commencé. Il passera par le même `PendingMatches`
   avec `ranked = false`.
-- **Les paliers de bot restent mal calibrés** (écart Stratège / Vétéran trop faible, voir
-  `combat.md`) : le repli vise le MMR du joueur, mais la force réelle du palier n'est pas garantie
-  tant que l'équilibrage de la phase 9 n'est pas fait.
+- **Le MMR des bots est approximatif** : les paliers sont dans l'ordre, mais les écarts mesurés ne
+  suivent pas exactement l'attente Elo (voir `combat.md`). Accepté le 2026-12-30.

@@ -27,6 +27,13 @@ export class Connections {
         return true
     }
 
+    disconnect(userId: number) {
+        const socket = this.sockets.get(userId)
+        if (!socket) return
+        sendMessage(socket, { type: 'ERROR', code: 'UNAUTHORIZED', message: 'Veuillez vous reconnecter' })
+        socket.close()
+    }
+
     send(userId: number, message: ServerMessage) {
         const socket = this.sockets.get(userId)
         if (socket) {
@@ -38,3 +45,5 @@ export class Connections {
         return this.sockets.has(userId)
     }
 }
+
+export const connections = new Connections()

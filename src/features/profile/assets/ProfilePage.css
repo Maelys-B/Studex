@@ -63,6 +63,11 @@
     cursor: default;
 }
 
+.profile-form__text {
+    margin: 0;
+    line-height: 1.45;
+}
+
 .profile-form__error {
     margin: 0;
     padding: 6px 14px;
@@ -76,6 +81,11 @@
 .profile-form__submit {
     align-self: flex-end;
     margin-top: auto;
+}
+
+/* Joueur sans carte : le formulaire est seul sous la création de carte */
+.delete-account {
+    min-height: 0;
 }
 
 .profile-page__card {

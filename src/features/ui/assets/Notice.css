@@ -1,0 +1,49 @@
+.notice {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 14px 12px 18px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--navy);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    translate: -50% 0;
+}
+
+.notice__message {
+    margin: 0;
+}
+
+.notice__close {
+    display: flex;
+    flex-shrink: 0;
+    padding: 6px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.notice__close:hover {
+    background: var(--accent);
+    color: var(--ink-deep);
+}
+
+.notice__close svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}

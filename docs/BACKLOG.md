@@ -2,10 +2,6 @@
 
 Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello n'en est que la vue graphique. Une ligne par point, précédée de la personne qui s'en charge (d'après la carte Trello indiquée) ou de « À attribuer ». Quand une personne commence un point, elle ajoute « (en cours) » après son nom et le détaille dans son `docs/CURRENT.local.md` ; le point disparaît d'ici quand il est fusionné.
 
-## Équilibrage (phase 9)
-- **Anthonin** · Les combats contre un bot abandonnés par des scripts d'essai sont en base (`battles`) : les exclure des statistiques d'équilibrage.
-- **Anthonin** · Formule de puissance de deck non tranchée : le matchmaking apparie sur le seul MMR. À reprendre si des decks d'écart évident se croisent à MMR égal.
-
 ## Bêta fermée (phase 10)
 - **Anthonin** · Réglages de la file posés à vue de nez (fenêtre 100, +50 toutes les 5 s, plafond 400, bot à 25 s) : à mesurer avec les temps d'attente et écarts de MMR réels (Trello #31).
 
@@ -23,8 +19,9 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 - **Maëlys** · Aucun message « adresse confirmée » après le clic sur le lien de confirmation.
 - **Maëlys** · Lien de confirmation ignoré si un autre compte est déjà connecté dans le navigateur : `src/App.tsx` ne traite `/verifier-email` que sans session, donc l'adresse n'est pas confirmée et rien ne le signale. Traiter cette page avant le test de connexion, comme `/nouveau-mot-de-passe`, et fermer l'ancienne session avant d'ouvrir la nouvelle.
 - **Maëlys** · Masquage des contenus très signalés et pondération selon l'ancienneté du compte (règle 7, Trello #42) ; écran de modération des signalements absent.
-- **Anthonin** · Suppression de compte absente, et impossible en base : `cards.created_by` est en `ON DELETE NO ACTION` (règle 10, Trello #45).
 - *À attribuer* · Bloquer et signaler un joueur depuis l'application mobile (règle 7) : reporté le 2027-01-02, les deux n'existent que sur le site. Les routes `/api/blocks` et de signalement existent déjà.
+- *À attribuer* · Suppression de compte absente de l'application mobile, et s'y connecter annule une demande sans l'afficher.
+- *À attribuer* · `battles.log` garde l'identifiant numérique d'un joueur supprimé : à traiter avec la durée de conservation des journaux de combat (règle 10).
 - *À attribuer* · Filtre de mots absent de la modification du profil (règle 6).
 
 ## Contenu

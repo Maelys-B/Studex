@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
+import { accountDeletionService } from '../services/accountDeletion.service.js'
 import { profileService } from '../services/profile.service.js'
 import { PASSWORD_REGEX, PASSWORD_RULES_MESSAGE } from '../services/authValidation.js'
 
@@ -24,5 +25,13 @@ export const profileController = {
 
         await profileService.changePassword(res.locals.userId, oldPassword, newPassword)
         res.json({ message: 'Changement effectué' })
+    },
+
+    async requestDeletion(req: Request, res: Response) {
+        const { password } = req.body ?? {}
+
+        if (typeof password !== 'string' || !password) throw new HttpError(400, 'Mot de passe requis')
+
+        res.json(await accountDeletionService.request(res.locals.userId, password))
     },
 }

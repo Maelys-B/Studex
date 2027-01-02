@@ -231,6 +231,13 @@ prend environ 5 minutes.
 Après le resserrement de la grille (mêmes réglages, 12 cartes), les paliers tiennent : Apprenti contre
 Novice 83,3 %, Stratège contre Apprenti 73,9 %, Vétéran contre Stratège 72,7 %.
 
+Mesure du 2026-12-30, après les changements de PV (mêmes réglages, marge d'environ ±1,5 point) :
+Apprenti contre Novice 83,9 %, Stratège contre Apprenti 74,0 %, Vétéran contre Stratège 73,1 %.
+
+**Écart accepté** : le Vétéran reste environ 3 points sous les 76 % attendus. Un combat contre un bot
+ne change pas le MMR, qui sert seulement à choisir le bot proposé, et les quatre paliers sont dans
+l'ordre. Régler le Vétéran, qui sert aussi à mesurer les cartes, obligerait à refaire ces mesures.
+
 ### Économiser son énergie
 
 La tactique et la notée ne dépensent plus en bouclier l'énergie qui servira à une attaque de la carte
@@ -264,7 +271,7 @@ Lancer un combat se fait en quatre temps.
 
 ### Pourquoi une temporisation côté serveur
 
-Le tirage au sort n'est pas une décision du client : le premier joueur vient de `drawFirstPlayer`, côté serveur, et la pièce ne fait que montrer le résultat. Le client ne pourrait pas non plus décider quand la partie commence sans devenir maître du rythme, ce qu'interdit la règle 3 de la section 5 de `CLAUDE.md`.
+Le tirage au sort n'est pas une décision du client : le premier joueur vient de `drawFirstPlayer`, côté serveur, et la pièce ne fait que montrer le résultat. Ce tirage utilise la première valeur de la graine : le hasard du reste du combat (choix des bots) vient de `createBattleRandom`, qui saute cette valeur pour ne pas dépendre du résultat du tirage. Le client ne pourrait pas non plus décider quand la partie commence sans devenir maître du rythme, ce qu'interdit la règle 3 de la section 5 de `CLAUDE.md`.
 
 La salle attend donc `introMs` (5 s) avant de lancer le premier tour : elle envoie l'état initial, laisse passer l'intro, puis démarre le chrono. Sans cette attente, un bot qui joue en premier attaquait pendant que les cartes se posaient encore à l'écran, ce qui donnait l'impression que les cartes étaient posées deux fois.
 
@@ -285,10 +292,8 @@ L'alternative écartée était un message « prêt » envoyé par le client : el
 
 ## Points ouverts
 
-- **Puissance du deck : non calculée.** Le matchmaking de la phase 7 apparie sur le seul MMR, la
-  formule n'a donc pas été tranchée. Trois pistes étudiées : somme des PV + somme des valeurs de
-  capacités ; pondération par l'efficacité (valeur / coût) ; points de rareté. Tant que la formule
-  n'est pas fixée, aucun champ n'est stocké. Voir [matchmaking.md](matchmaking.md).
+- **Puissance du deck : non calculée, par choix** (2026-12-30). Le matchmaking apparie sur le seul
+  MMR et aucun champ n'est stocké. Voir [matchmaking.md](matchmaking.md).
 - **Le champ `name` du deck ne sert à rien** tant qu'il n'y a qu'un deck. Il est conservé avec
   la valeur par défaut `Mon deck` pour éviter une migration quand les decks multiples arriveront.
 - **Une carte revendue reste dans le deck** jusqu'au prochain enregistrement. Le combat est bien

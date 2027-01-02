@@ -4,12 +4,13 @@ import {ResendVerificationButton} from './ResendVerificationButton'
 import {PasswordInput} from '../../ui/components/PasswordInput'
 
 type LoginFormProps = {
-    onLogin: () => void,
+    notice: string,
+    onLogin: (deletionCancelled: boolean) => void,
     onGoToRegister: () => void,
     onForgotPassword: () => void,
 }
 
-export function LoginForm({onLogin, onGoToRegister, onForgotPassword }: LoginFormProps) {
+export function LoginForm({notice, onLogin, onGoToRegister, onForgotPassword }: LoginFormProps) {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
@@ -21,8 +22,8 @@ export function LoginForm({onLogin, onGoToRegister, onForgotPassword }: LoginFor
         setNotVerified(false)
 
         try {
-            await login({email, password})
-            onLogin()
+            const { deletionCancelled } = await login({email, password})
+            onLogin(deletionCancelled)
         } catch (err) {
             if (err instanceof Error) {
                 setError(err.message)
@@ -37,6 +38,8 @@ export function LoginForm({onLogin, onGoToRegister, onForgotPassword }: LoginFor
                 <svg className="holo-panel__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10" /></svg>
                 <span>Connexion</span>
             </h2>
+
+            {notice && <p className="auth-form__info" role="status">{notice}</p>}
 
             <div className="auth-form__field">
                 <label htmlFor="login-email">Email</label>

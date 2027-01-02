@@ -104,7 +104,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - La rareté est portée **par exemplaire** (une carte peut exister en plusieurs raretés dans la collection).
 - Monnaie : les « coins ». Revente d'une carte : commune 1, peu commune 2, rare 6, épique 15, légendaire 60.
 - Cartes de combat conçues par l'équipe, qui peut se faire aider d'une IA pour le texte, les stats et les images (voir `.claude/skills/carte/SKILL.md`, commande `/carte`). Décision du 2026-12-09 : une IA propose, un membre de l'équipe relit et valide chaque carte (texte, stats, image) avant son entrée dans le jeu. Jamais d'images de memes existants, de logos ou de marques réelles, jamais de meme sur une personne précise sans son accord.
-- Équilibrage des cartes de combat (resserré le 2026-12-27) : la rareté monte les plafonds de PV et de valeur des capacités avec un écart faible, grille dans `.claude/skills/carte/SKILL.md`. Vérifier avec `npm run simulate:cards`.
+- Équilibrage des cartes de combat (resserré le 2026-12-27) : la rareté monte les plafonds de PV et de valeur des capacités avec un écart faible, grille dans `.claude/skills/carte/SKILL.md`. Depuis le 2026-12-30, une carte à deux attaques a 6 PV de moins au maximum. Depuis le 2027-01-01, une carte avec une attaque de coût 3 et une défense a 8 PV de plus au maximum. Vérifier avec `npm run simulate:cards`.
 
 ### Carte étudiante et évolution
 
@@ -146,6 +146,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 | Évolution des cartes étudiantes + notifications | Fait |
 | Amis (recherche, demandes) | Fait (présence « En ligne » visible des amis acceptés, au chargement de la page) |
 | Échanges | Fait (routes et front présents) |
+| Suppression de compte | Fait sur le site (délai de 7 jours, annulée en se reconnectant, propriétaires de la carte remboursés et prévenus) |
 | Blocage d'un joueur | Fait (page Amis, effets sur amis, échanges, recherche, matchmaking ; pas encore depuis l'écran de combat) |
 | Signalement + e-mail aux admins | Fait (sans masquage ni écran de modération des signalements) |
 | Moteur de combat pur + tests | Fait |
@@ -177,8 +178,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Pas de limitation de débit sur l'API HTTP** : à corriger avant toute ouverture publique. Les messages WebSocket sont limités (30 par 10 s et par connexion, coupure au triple) et les récidivistes sont sanctionnés par compte, voir `docs/documentation/limitation-debit-websocket.md`.
 - **Un seul serveur** : la file de matchmaking et les salles de combat sont en mémoire ; Redis garde seulement la liste des combats en cours (enregistrés en nul au redémarrage) et la présence, deux clés vidées au démarrage. Plusieurs serveurs demanderont la file dans Redis avec un verrou (infra 3). Voir `docs/documentation/redis.md`.
 - **Blocage de joueur** : fait depuis la page Amis, pas encore depuis l'écran de résultat d'un combat (règle 7 : partout où un joueur en voit un autre). Voir `docs/documentation/blocage.md`. Voir `docs/documentation/blocage.md`.
-- **Suppression de compte impossible en base** : `cards.created_by` est en `ON DELETE NO ACTION`, donc un joueur qui a créé sa carte étudiante ne peut pas être supprimé. Bloque la règle 10 (RGPD).
-- **Suppression de compte** : exigée (règle 10), absente du code.
+- **Suppression de compte** : faite sur le site (règle 10, voir `docs/documentation/suppression-compte.md`). Restent l'application mobile et la durée de conservation des journaux de combat, qui gardent l'identifiant numérique du joueur.
 - **Vérification par e-mail d'école** : faite (règle 9, voir `docs/documentation/verification-email.md`). Manquent le secours par carte étudiante vérifiée à la main (élèves sans adresse d'école reconnue, académies bloquées) et la revérification annuelle.
 - **Filtre de mots** : appliqué au pseudo à l'inscription et à la carte étudiante, pas à la modification du profil (règle 6). Le message d'un signalement n'est pas filtré, par choix : seuls les admins le lisent.
 - **Tests non lancés** : `boosterLogic.test.ts` et `evolutionLogic.test.ts` manquent dans le script `test`.
@@ -186,7 +186,7 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Carte « Stack Overflow à la rescousse »** (id 16) : son nom et son image montrent le logo d'un site réel, ce que la section 6 interdit (« aucun logo ou visuel protégé »). À renommer et à redessiner avec un forum générique.
 - **Comptes de test** : `server/Dockerfile` lance `db:seed:dev` à chaque démarrage, à retirer pour la production.
 - **WAMP** est encore décrit dans `server/README.md` ; la voie officielle est Docker.
-- Points de règles encore ouverts : formule de puissance de deck pour le matchmaking (toujours pas tranchée au 2026-12-19 : le matchmaking apparie sur le seul MMR), stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.
+- Points de règles encore ouverts : stats exactes des premières cartes de combat, sort du bouclier lors d'un échange de carte, qui peut faire évoluer une carte, rôle du champ « rôle » de la carte, abonnement limité aux cosmétiques ou non.
 
 ## 10. Suivi du travail
 
