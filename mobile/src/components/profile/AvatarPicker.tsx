@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { countAvatarImages } from '@/services/cardImages'
+import { countAvatarImages } from '@/utils/cardImages'
 import { colors, fonts } from '@/theme'
 import type { Avatar } from '@/types'
 

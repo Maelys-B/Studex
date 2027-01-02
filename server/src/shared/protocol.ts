@@ -1,4 +1,5 @@
-import type { Action, BattleEvent, PlayerView, Rarity } from './type.js'
+import type { Avatar, Rarity } from './card.js'
+import type { Action, BattleEvent, PlayerView } from './type.js'
 
 export const TURN_MS = 30000
 export const LINEUP_MS = 30000
@@ -38,7 +39,7 @@ export type StudentCardView = {
     name: string,
     subtitle: string,
     color: string,
-    avatar: { pose: number, skin: string, hair: number, eyes: number, mouth: number, outfit: number },
+    avatar: Avatar,
     rarity: Rarity
 }
 

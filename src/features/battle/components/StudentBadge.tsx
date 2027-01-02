@@ -1,6 +1,6 @@
 import type { Talent } from '@shared/talent'
 import type { StudentCardView } from '@shared/protocol'
-import { CardView } from '../../boosters/components/CardView'
+import { CardView } from '../../cards/components/CardView'
 import { TALENTS } from '../../creation-card/assets/talent'
 
 type StudentBadgeProps = {

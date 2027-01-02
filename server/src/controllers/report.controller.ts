@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express'
 import type { ReportReason } from '../generated/prisma/client.js'
 import { HttpError } from '../errors/HttpError.js'
-import { reportService } from '../services/report.service.js'
+import { reportService } from '../services/moderation/report.service.js'
 
 const MESSAGE_MAX_LENGTH = 500
 

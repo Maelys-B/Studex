@@ -1,12 +1,12 @@
 import { useBooster } from '../hooks/useBooster'
-import { RARITY_COLORS } from './rarityColors'
-import { CardView } from './CardView'
-import { CollectionCardView } from './CollectionCardView'
-import { BattleCardView } from './BattleCardView'
+import { RARITY_COLORS } from '../../cards/components/rarityColors'
+import { CardView } from '../../cards/components/CardView'
+import { CollectionCardView } from '../../cards/components/CollectionCardView'
+import { BattleCardView } from '../../cards/components/BattleCardView'
 import { BoosterPack } from './BoosterPack'
 import { useState } from 'react'
 import type { AnimationEvent } from 'react'
-import type { Card } from '../types'
+import type { Card } from '../../cards/types'
 
 type Direction = 'next' | 'previous'
 

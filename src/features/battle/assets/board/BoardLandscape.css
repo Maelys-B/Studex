@@ -1,0 +1,92 @@
+@media (min-width: 1024px) and (orientation: landscape) {
+    .board {
+        --u: calc((100dvh - 100px) / 90);
+        --active-w: calc(var(--u) * 12);
+        --active-card-w: calc(var(--u) * 12);
+        --bench-w: calc(var(--u) * 8.5);
+        --hand-w: calc(var(--u) * 14);
+        --back-w: calc(var(--u) * 5);
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        grid-template-areas:
+            "opponent-hand"
+            "field"
+            "hand";
+        gap: 8px;
+        padding: 16px 28px 0;
+    }
+
+    .board__turn,
+    .board__buttons {
+        position: absolute;
+        z-index: 5;
+        grid-area: auto;
+        width: 260px;
+    }
+
+    .board__turn {
+        top: 16px;
+        right: 28px;
+    }
+
+    .board__buttons {
+        bottom: 16px;
+        right: 28px;
+    }
+
+    .field {
+        width: min(100%, calc(100vw - 600px));
+        min-width: 560px;
+        padding: 18px 8%;
+    }
+
+    .board__hand {
+        margin-bottom: calc(var(--hand-w) * -0.49);
+    }
+
+    .board__hand .fighter {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .board__hand .fighter:hover,
+    .board__hand .fighter:focus-visible {
+        z-index: 2;
+        transform: translateY(calc(var(--hand-w) * -0.45)) scale(1.06);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .field__center {
+        margin: 0 -3.5%;
+    }
+
+    .panel__stats {
+        flex-direction: column;
+        font-size: 0.95rem;
+    }
+
+    .board__turn-count {
+        font-size: 1rem;
+    }
+
+    .board__status {
+        font-size: 0.85rem;
+    }
+
+    .student__card {
+        width: 64px;
+    }
+
+    .student__card .card {
+        --card-width: 64px;
+        border-width: 3px;
+    }
+
+    .board__action {
+        padding: 12px 18px;
+        font-size: 1rem;
+    }
+
+    .zoom__content {
+        width: min(100%, 900px);
+    }
+}

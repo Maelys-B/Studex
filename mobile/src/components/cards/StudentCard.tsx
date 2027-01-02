@@ -2,7 +2,7 @@ import { Image, StyleSheet, Text, View } from 'react-native'
 import { AvatarView } from '@/components/cards/AvatarView'
 import { cardStyles } from '@/components/cards/cardStyles'
 import type { CardProps } from '@/components/cards/cardStyles'
-import { getCardImage } from '@/services/cardImages'
+import { getCardImage } from '@/utils/cardImages'
 import { fonts, rarityColors } from '@/theme'
 import type { Card } from '@/types'
 

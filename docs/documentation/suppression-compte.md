@@ -60,9 +60,9 @@ Joueur passe à 1009 coins et Ami à 560, chacun avec une notification. Au déma
 
 ## Fichiers concernés
 
-- `server/src/services/accountDeletionLogic.ts` : délai et calcul des remboursements, testés dans `accountDeletionLogic.test.ts`.
-- `server/src/services/accountDeletion.service.ts` : demande et suppression définitive.
-- `server/src/services/auth.service.ts` (`login`) : annulation.
+- `server/src/services/account/accountDeletionLogic.ts` : délai et calcul des remboursements, testés dans `accountDeletionLogic.test.ts`.
+- `server/src/services/account/accountDeletion.service.ts` : demande et suppression définitive.
+- `server/src/services/auth/auth.service.ts` (`login`) : annulation.
 - `server/src/realtime/connection.ts` (`disconnect`) : coupure du WebSocket.
 - `server/src/index.ts` : vérification régulière.
 - `src/features/profile/components/DeleteAccountForm.tsx`, `src/features/ui/components/Notice.tsx` : formulaire et message.

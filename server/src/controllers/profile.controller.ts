@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
-import { accountDeletionService } from '../services/accountDeletion.service.js'
-import { profileService } from '../services/profile.service.js'
-import { PASSWORD_REGEX, PASSWORD_RULES_MESSAGE } from '../services/authValidation.js'
+import { accountDeletionService } from '../services/account/accountDeletion.service.js'
+import { profileService } from '../services/account/profile.service.js'
+import { PASSWORD_REGEX, PASSWORD_RULES_MESSAGE } from '../services/auth/authValidation.js'
 
 export const profileController = {
     async update(req: Request, res: Response) {

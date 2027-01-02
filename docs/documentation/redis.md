@@ -52,10 +52,10 @@ La file de matchmaking reste en mémoire (`MatchQueue`, voir `matchmaking.md`). 
 - `docker-compose.yaml` : service `redis` (port limité à `127.0.0.1`, healthcheck, volume), `REDIS_URL` du service `server`.
 - `server/.env.example` : `REDIS_URL` pour lancer l'API hors Docker.
 - `server/src/lib/redis.ts` : le client, arrêt au démarrage si `REDIS_URL` manque.
-- `server/src/services/interruptedBattleLogic.ts` : logique pure (entrée Redis ↔ combat, combat coupé → nul), avec `interruptedBattleLogic.test.ts`.
+- `server/src/services/battle/interruptedBattleLogic.ts` : logique pure (entrée Redis ↔ combat, combat coupé → nul), avec `interruptedBattleLogic.test.ts`.
 - `server/src/repositories/activeBattle.repository.ts` et `presence.repository.ts` : les requêtes Redis.
-- `server/src/services/battle.service.ts` : `trackBattle`, `untrackBattle`, `closeInterruptedBattles`.
-- `server/src/services/presence.service.ts`, `presenceLogic.ts` (avec `presenceLogic.test.ts`) et `friend.service.ts` (`listFriends`).
+- `server/src/services/battle/battle.service.ts` : `trackBattle`, `untrackBattle`, `closeInterruptedBattles`.
+- `server/src/services/social/presence.service.ts`, `presenceLogic.ts` (avec `presenceLogic.test.ts`) et `friend.service.ts` (`listFriends`).
 - `server/src/battle/roomManager.ts` : paramètre `onStart`.
 - `server/src/index.ts` : connexion, nettoyage au démarrage, branchements.
 - `server/prisma/migrations/20261223163322_add_battle_normal_finish/` : colonne `battles.normal_finish`.

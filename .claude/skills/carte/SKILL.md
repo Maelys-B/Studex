@@ -134,7 +134,7 @@ INSERT INTO card_attacks (card_id, slot, name, kind, energy_cost, damage, descri
 
 Ce SQL est rejouable (`npm run db:seed` peut le relancer sans créer de doublon). L'`id` d'une même carte peut différer d'une base à l'autre : ne jamais l'écrire en dur ailleurs.
 
-L'image va dans `src/features/boosters/assets/cards_collection/` (collection) ou `src/features/boosters/assets/cards_battle/` (combat), au format `.webp`.
+L'image va dans `src/features/cards/assets/cards_collection/` (collection) ou `src/features/cards/assets/cards_battle/` (combat), au format `.webp`.
 
 4. **Liste de validation** pour l'humain : texte relu, rien ne désigne une personne réelle, image sans logo ni texte parasite, stats dans la grille, filtre de mots passé.
 
@@ -143,7 +143,7 @@ L'image va dans `src/features/boosters/assets/cards_collection/` (collection) ou
 Avant d'insérer, passer le nom et les descriptions dans le filtre du projet, depuis `server/` :
 
 ```bash
-npx tsx -e "import { containsForbiddenWord } from './src/services/wordFilter.ts'; console.log(containsForbiddenWord('TEXTE'))"
+npx tsx -e "import { containsForbiddenWord } from './src/services/moderation/wordFilter.ts'; console.log(containsForbiddenWord('TEXTE'))"
 ```
 
 `false` est attendu.

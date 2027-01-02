@@ -165,8 +165,8 @@ message entre joueurs, aucun moyen de choisir qui on affronte, donc rien à prof
   automatique, annulation), avec `pendingMatches.test.ts`.
 - `server/src/battle/setup.ts` : type `Fighter` et `toParticipant` (deck + cartes de départ →
   participant de combat).
-- `server/src/services/mmrLogic.ts` : Elo pur, avec `mmrLogic.test.ts`.
-- `server/src/services/battle.service.ts` : `loadPlayer` / `loadBot` / `loadBotForMmr`, et
+- `server/src/services/battle/mmrLogic.ts` : Elo pur, avec `mmrLogic.test.ts`.
+- `server/src/services/battle/battle.service.ts` : `loadPlayer` / `loadBot` / `loadBotForMmr`, et
   application du MMR après un combat classé.
 - `server/src/repositories/user.repository.ts` : `findForBattle`, `findRating`, `updateRating`.
 - `server/src/realtime/messageHandler.ts` : `JOIN_QUEUE`, `LEAVE_QUEUE`, `PLAY_BOT`, `SET_LINEUP`.

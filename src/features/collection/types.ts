@@ -1,4 +1,4 @@
-import type { Card, Rarity } from '../boosters/types'
+import type { Card, Rarity } from '../cards/types'
 
 export type OwnedKey = `${number}-${Rarity}`
 

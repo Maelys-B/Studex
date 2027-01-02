@@ -3,7 +3,7 @@ import type { ErrorCode, ServerMessage } from '../shared/protocol.js'
 import type { Action, PlayerIndex } from '../shared/type.js'
 import { DEFAULT_TIMINGS, Room, type BattleRecord, type CreateRoom, type Timings } from './room.js'
 import { BattleError } from '../errors/BattleError.js'
-import { toActiveBattle, type ActiveBattle } from '../services/interruptedBattleLogic.js'
+import { toActiveBattle, type ActiveBattle } from '../services/battle/interruptedBattleLogic.js'
 
 
 const MAX_SEED = 2 ** 31

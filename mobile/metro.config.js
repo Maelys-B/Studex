@@ -6,7 +6,7 @@ const features = path.resolve(__dirname, '../src/features')
 
 config.watchFolders = [
     ...config.watchFolders,
-    path.join(features, 'boosters/assets'),
+    path.join(features, 'cards/assets'),
     path.join(features, 'creation-card/assets'),
 ]
 

@@ -29,10 +29,10 @@ La personne bloquée n'est pas prévenue. Seule la personne qui bloque peut leve
 ## Fichiers concernés
 
 - `server/prisma/schema.prisma` (modèle `Block`) et la migration `20261221000000_add_blocks` (contrainte `CHECK` : on ne se bloque pas soi-même).
-- `server/src/services/blockLogic.ts` (+ test) : qui ne voit plus qui (`hiddenUserIds`, `isBlockedBetween`).
-- `server/src/repositories/block.repository.ts`, `services/block.service.ts`, `controllers/block.controller.ts`, `routes/block.routes.ts` : routes `/api/blocks`.
+- `server/src/services/social/blockLogic.ts` (+ test) : qui ne voit plus qui (`hiddenUserIds`, `isBlockedBetween`).
+- `server/src/repositories/block.repository.ts`, `services/social/block.service.ts`, `controllers/block.controller.ts`, `routes/block.routes.ts` : routes `/api/blocks`.
 - `server/src/repositories/friendship.repository.ts` (`deleteAnyBetween`) et `trade.repository.ts` (`cancelAllBetween`) : nettoyage au moment du blocage.
-- `server/src/services/friend.service.ts` : recherche filtrée, demande refusée.
+- `server/src/services/social/friend.service.ts` : recherche filtrée, demande refusée.
 - `server/src/battle/queueLogic.ts` (champ `avoid`), `matchQueue.ts`, `realtime/messageHandler.ts` : exclusion au matchmaking.
 - `server/db/dev-seed.sql` : efface les blocages des comptes de test à chaque démarrage.
 - `src/features/friends/` : `RowMenu` (menu « ⋯ » qui regroupe Retirer, Signaler et Bloquer), appels `fetchBlocked`, `blockUser`, `unblockUser`, section « Joueurs bloqués ».

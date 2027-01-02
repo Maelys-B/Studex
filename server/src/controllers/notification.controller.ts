@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
-import { notificationService } from '../services/notification.service.js'
+import { notificationService } from '../services/social/notification.service.js'
 
 export const notificationController = {
     async list(_req: Request, res: Response) {

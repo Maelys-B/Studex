@@ -65,7 +65,7 @@ Résultat du premier import (swot 0.3.1) : 29 892 domaines, dont 26 148 accepté
 
 Le script `server/scripts/import-swot.ts` lit un dossier swot cloné et **génère** `server/db/school-domains.sql`, qui est commité. Ce fichier n'est pas écrit à la main et ne doit pas être modifié à la main.
 
-- La logique pure (chemin → domaine, détection des académies, nom de l'école coupé à 150 caractères, échappement SQL, choix de qui est bloqué) est dans `server/src/services/swotImportLogic.ts`, testée par `swotImportLogic.test.ts`. Le script ne fait que lire les fichiers et écrire le SQL.
+- La logique pure (chemin → domaine, détection des académies, nom de l'école coupé à 150 caractères, échappement SQL, choix de qui est bloqué) est dans `server/src/services/auth/swotImportLogic.ts`, testée par `swotImportLogic.test.ts`. Le script ne fait que lire les fichiers et écrire le SQL.
 - Chaque domaine est validé par la même fonction que les adresses saisies à l'inscription (`emailDomain`) ; un domaine invalide est ignoré.
 - Le fichier est trié par domaine, en `INSERT` de 1 000 lignes, avec `ON DUPLICATE KEY UPDATE` : le rejouer met à jour les noms et les blocages sans créer de doublon.
 - Dans le fichier, la troisième valeur de chaque ligne est `blocked` : `0` accepté, `1` bloqué. Chercher `, 1),` pour ne voir que les bloqués.
@@ -93,13 +93,13 @@ Relire le diff de `server/db/school-domains.sql` (écoles ajoutées, bloquées),
 
 - `server/prisma/schema.prisma` : `User.email_verified`, modèles `EmailVerification` et `SchoolDomain`.
 - Migrations `20261222000000_add_email_verification` (colonne, tables, contrainte `CHECK` sur le format du domaine) et `20261223000000_add_school_domain_blocked`.
-- `server/src/services/emailVerificationLogic.ts` (+ test) : domaine d'une adresse, domaines candidats, choix de l'école (`pickSchool`), hachage du jeton, expiration, délai de renvoi.
-- `server/src/services/swotImportLogic.ts` (+ test) et `server/scripts/import-swot.ts` : import de swot.
+- `server/src/services/auth/emailVerificationLogic.ts` (+ test) : domaine d'une adresse, domaines candidats, choix de l'école (`pickSchool`), hachage du jeton, expiration, délai de renvoi.
+- `server/src/services/auth/swotImportLogic.ts` (+ test) et `server/scripts/import-swot.ts` : import de swot.
 - `server/src/repositories/schoolDomain.repository.ts`, `emailVerification.repository.ts`, `user.repository.ts` (`findVerificationStatus`, `markEmailVerified`).
-- `server/src/services/auth.service.ts` : inscription, confirmation, renvoi, connexion refusée.
-- `server/src/services/verificationMail.ts` : texte du mail et lien (`APP_URL` dans `server/.env`).
+- `server/src/services/auth/auth.service.ts` : inscription, confirmation, renvoi, connexion refusée.
+- `server/src/services/mail/verificationMail.ts` : texte du mail et lien (`APP_URL` dans `server/.env`).
 - `server/src/controllers/auth.controller.ts`, `routes/auth.routes.ts` : routes `verify-email` et `resend-verification`.
-- `server/src/controllers/profile.controller.ts`, `services/profile.service.ts` (`updateUsername`) : l'adresse ne se modifie plus.
+- `server/src/controllers/profile.controller.ts`, `services/account/profile.service.ts` (`updateUsername`) : l'adresse ne se modifie plus.
 - `src/features/auth/` : `services/authService.ts` (`AuthError`, `register`, `verifyEmail`, `resendVerification`), `components/RegisterForm.tsx`, `LoginForm.tsx`, `VerifyEmailPage.tsx`, `ResendVerificationButton.tsx`, styles `auth-form__info` et `auth-form__hint` dans `assets/AuthPage.css`.
 - `src/App.tsx` : affiche `VerifyEmailPage` sur `/verifier-email` quand personne n'est connecté.
 - `src/features/profile/` : adresse en lecture seule dans `ProfileForm.tsx`.

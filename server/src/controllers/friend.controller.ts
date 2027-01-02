@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
-import { friendService } from '../services/friend.service.js'
+import { friendService } from '../services/social/friend.service.js'
 
 const SEARCH_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ._'-]*$/u
 

@@ -8,7 +8,7 @@ import {
     schoolNameFromFile,
     sqlString,
     type ImportedDomain,
-} from '../src/services/swotImportLogic.js'
+} from '../src/services/auth/swotImportLogic.js'
 
 const SPECIAL_FILES = new Set(['abused.txt', 'stoplist.txt', 'tlds.txt'])
 const BATCH_SIZE = 1000

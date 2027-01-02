@@ -2,9 +2,9 @@ import type { MatchQueue } from '../battle/matchQueue.js'
 import type { PendingMatches } from '../battle/pendingMatches.js'
 import type { RoomManager } from '../battle/roomManager.js'
 import { BattleError } from '../errors/BattleError.js'
-import { battleService } from '../services/battle.service.js'
-import { blockService } from '../services/block.service.js'
-import { abuseService } from '../services/abuse.service.js'
+import { battleService } from '../services/battle/battle.service.js'
+import { blockService } from '../services/social/block.service.js'
+import { abuseService } from '../services/moderation/abuse.service.js'
 import type { ClientMessage, ServerMessage } from '../shared/protocol.js'
 
 type Send = (userId: number, message: ServerMessage) => void

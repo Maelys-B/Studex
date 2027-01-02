@@ -2,8 +2,8 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SelectMenu } from '@/components/ui/SelectMenu'
 import type { SelectOption } from '@/components/ui/SelectMenu'
 import { RARITY_LABELS, RARITY_LETTERS } from '@/labels'
-import { RARITY_ORDER } from '@/services/collectionFilters'
-import type { CollectionFilters, SortOrder } from '@/services/collectionFilters'
+import { RARITY_ORDER } from '@/utils/collectionFilters'
+import type { CollectionFilters, SortOrder } from '@/utils/collectionFilters'
 import { colors, fonts, rarityColors } from '@/theme'
 
 const TYPE_OPTIONS: SelectOption<CollectionFilters['type']>[] = [

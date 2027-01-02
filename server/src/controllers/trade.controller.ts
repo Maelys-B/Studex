@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
-import { tradeService } from '../services/trade.service.js'
-import { validateOffer } from '../services/tradeLogic.js'
+import { tradeService } from '../services/social/trade.service.js'
+import { validateOffer } from '../services/social/tradeLogic.js'
 
 function parseTradeId(req: Request) {
     const tradeId = Number(req.params.id)

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { SimulatorCard } from '@shared/simulator'
-import { BattleCardView } from '../../features/boosters/components/BattleCardView'
-import type { Card } from '../../features/boosters/types'
+import { BattleCardView } from '../../features/cards/components/BattleCardView'
+import type { Card } from '../../features/cards/types'
 import { RARITY_LABELS } from '../format'
 
 function toGameCard(card: SimulatorCard, hp: number): Card {

@@ -1,4 +1,4 @@
-import type { Rarity } from '../../boosters/types'
+import type { Rarity } from '../../cards/types'
 import type { EvolutionResult, OwnedCard } from '../types'
 
 const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` })

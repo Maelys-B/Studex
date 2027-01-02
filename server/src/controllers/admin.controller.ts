@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
-import { adminService } from '../services/admin.service.js'
+import { adminService } from '../services/moderation/admin.service.js'
 
 export const adminController = {
     async listPendingCards(_req: Request, res: Response) {

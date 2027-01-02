@@ -1,7 +1,7 @@
 import { Image, StyleSheet, Text, View } from 'react-native'
 import { cardStyles } from '@/components/cards/cardStyles'
 import type { CardProps } from '@/components/cards/cardStyles'
-import { getCardImage } from '@/services/cardImages'
+import { getCardImage } from '@/utils/cardImages'
 import { fonts, rarityColors } from '@/theme'
 
 export function CollectionCard({ card, width, large }: CardProps) {

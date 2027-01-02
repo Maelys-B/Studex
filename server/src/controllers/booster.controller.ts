@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express'
-import { boosterService } from '../services/booster.service.js'
+import { boosterService } from '../services/cards/booster.service.js'
 
 export const boosterController = {
     async getStatus(_req: Request, res: Response) {

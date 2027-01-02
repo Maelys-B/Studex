@@ -1,5 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
-import { getTalentImage } from '@/services/cardImages'
+import { getTalentImage } from '@/utils/cardImages'
 import { colors, fonts } from '@/theme'
 import type { Talent } from '@/types'
 

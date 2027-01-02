@@ -1,0 +1,88 @@
+.fighter {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px;
+    border: 2px solid var(--frame, rgba(255, 190, 150, 0.3));
+    border-radius: 10px;
+    background: rgba(14, 23, 48, 0.9);
+    color: inherit;
+    font: inherit;
+    font-size: 0.7rem;
+    text-align: left;
+}
+
+button.fighter {
+    cursor: pointer;
+}
+
+button.fighter:active {
+    transform: scale(0.97);
+}
+
+.fighter--active {
+    width: var(--active-card-w);
+}
+
+.fighter--active .fighter__art {
+    aspect-ratio: 4 / 5;
+}
+
+.fighter--small {
+    width: min(27vw, 10dvh);
+}
+
+.fighter--small .fighter__art {
+    aspect-ratio: 1 / 1;
+}
+
+.fighter--active .fighter__hp-text {
+    font-size: 0.65rem;
+}
+
+.fighter--zoom {
+    width: 100%;
+    padding: 8px;
+    gap: 6px;
+    font-size: 1rem;
+}
+
+.fighter__art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--night-dark);
+}
+
+.fighter__name {
+    font-weight: 700;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.fighter__hp {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(253, 244, 238, 0.15);
+}
+
+.fighter__hp-bar {
+    display: block;
+    height: 100%;
+    background: #2ecc71;
+    transform-origin: left center;
+    transition: transform 0.3s ease;
+}
+
+.fighter__hp-text {
+    opacity: 0.85;
+}
+
+.fighter--small .fighter__hp-text {
+    display: none;
+}

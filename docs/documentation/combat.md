@@ -76,10 +76,10 @@ vérifiée par une requête, pas par la clé étrangère.
 **Back**
 - `server/src/shared/deck.ts` : `DECK_SIZE`, `validateDeck`, `validateLineup` (partagé avec le front).
 - `server/src/repositories/deck.repository.ts` : lecture et remplacement du deck.
-- `server/src/services/deck.service.ts` : règles d'enregistrement, transaction.
+- `server/src/services/battle/deck.service.ts` : règles d'enregistrement, transaction.
 - `server/src/controllers/deck.controller.ts`, `server/src/routes/deck.routes.ts` : `GET` et `PUT /api/deck`.
 - `server/src/battle/setup.ts` : `buildSetup` (réserve déterministe), `randomDeck` (deck du bot).
-- `server/src/services/battle.service.ts` : charge le deck enregistré et le revalide avant le combat.
+- `server/src/services/battle/battle.service.ts` : charge le deck enregistré et le revalide avant le combat.
 - `server/src/repositories/card.repository.ts` : `findOwnedTypes` pour la vérification de possession.
 
 **Front**

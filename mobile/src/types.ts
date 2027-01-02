@@ -1,42 +1,10 @@
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
+import type { BoosterContent, BoosterStatus } from '@shared/booster'
+import type { Card, CardStatus } from '@shared/card'
+import type { Talent } from '@shared/talent'
 
-export type CardKind = 'collection' | 'battle' | 'student'
-
-export type Avatar = {
-    pose: number
-    skin: string
-    hair: number
-    eyes: number
-    mouth: number
-    outfit: number
-}
-
-export type Attack = {
-    name: string
-    kind: 'attack' | 'defense'
-    cost: number
-    damage: number
-    description: string | null
-}
-
-export type Card = {
-    id: number
-    name: string
-    position_collection: number
-    subtitle: string | null
-    description: string | null
-    image: string | null
-    hp: number | null
-    attacks?: Attack[]
-    color: string | null
-    avatar: Avatar | null
-    type: CardKind
-    rarity: Rarity
-}
-
-export type CardStatus = 'pending' | 'approved' | 'rejected'
-
-export type Talent = 'striker' | 'guardian' | 'energizer'
+export type { BoosterContent, BoosterStatus } from '@shared/booster'
+export type { Attack, Avatar, Card, CardKind, CardStatus, Rarity } from '@shared/card'
+export type { Talent } from '@shared/talent'
 
 export type MyCard = Card & {
     status: CardStatus
@@ -46,19 +14,6 @@ export type MyCard = Card & {
 export type OwnedCard = Card & {
     quantity: number
     obtained_at: string
-}
-
-export type BoosterStatus = {
-    stored: number
-    max: number
-    serverNow: number
-    nextAt: number | null
-}
-
-export type BoosterContent = {
-    collection: [Card, Card, Card]
-    battle: Card
-    student: Card
 }
 
 export type OpenedBooster = BoosterStatus & {

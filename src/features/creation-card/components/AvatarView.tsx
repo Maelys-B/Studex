@@ -1,4 +1,4 @@
-import type { Avatar } from '../../boosters/types'
+import type { Avatar } from '../../cards/types'
 import { POSES, getAvatarPart, getPoseProp } from '../assets/avatarParts'
 import '../assets/AvatarView.css'
 

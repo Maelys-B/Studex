@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
-import { deckService } from '../services/deck.service.js'
+import { deckService } from '../services/battle/deck.service.js'
 
 export const deckController = {
     async get(_req: Request, res: Response) {

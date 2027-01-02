@@ -1,0 +1,42 @@
+.timer {
+    position: relative;
+    align-self: center;
+    overflow: hidden;
+    padding: 4px 16px;
+    border: 1px solid rgba(255, 190, 150, 0.7);
+    border-radius: 999px;
+    background: var(--night-dark);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.timer__bar {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 190, 150, 0.3);
+    transform-origin: left center;
+    transition: transform 0.25s linear;
+}
+
+.timer--urgent {
+    border-color: #e74c3c;
+    box-shadow: 0 0 12px rgba(231, 76, 60, 0.7);
+}
+
+.timer--urgent .timer__bar {
+    background: rgba(231, 76, 60, 0.4);
+}
+
+.timer__text {
+    position: relative;
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.board__warning {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(231, 76, 60, 0.25);
+    text-align: center;
+}

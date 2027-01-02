@@ -40,11 +40,11 @@ Un token signé avant cette fonctionnalité, sans version, compte comme la versi
 ## Fichiers concernés
 
 - `server/prisma/schema.prisma` : `User.token_version`, modèle `PasswordReset` ; migration `20261224000000_add_password_resets`.
-- `server/src/services/passwordResetLogic.ts` (+ test) : expiration, délai entre deux demandes, `isTokenCurrent`.
+- `server/src/services/auth/passwordResetLogic.ts` (+ test) : expiration, délai entre deux demandes, `isTokenCurrent`.
 - `server/src/repositories/passwordReset.repository.ts`, `user.repository.ts` (`findTokenVersion`, `resetPassword`, `markEmailVerified` renvoie aussi la version).
-- `server/src/services/auth.service.ts` (`forgotPassword`, `resetPassword`), `passwordResetMail.ts` (texte du mail, `APP_URL`).
+- `server/src/services/auth/auth.service.ts` (`forgotPassword`, `resetPassword`), `passwordResetMail.ts` (texte du mail, `APP_URL`).
 - `server/src/controllers/auth.controller.ts`, `routes/auth.routes.ts` : routes `forgot-password` et `reset-password`.
-- `server/src/lib/token.ts` (`signToken`, `readToken` avec la version), `services/session.service.ts`, `middleware/verifyToken.ts`, `index.ts`.
+- `server/src/lib/token.ts` (`signToken`, `readToken` avec la version), `services/auth/session.service.ts`, `middleware/verifyToken.ts`, `index.ts`.
 - `server/src/realtime/socketServer.ts` : l'authentification devient asynchrone ; les messages d'une connexion sont traités un par un, dans l'ordre d'arrivée, et une erreur sur un message ne bloque pas les suivants.
 - `src/features/auth/` : `services/authService.ts` (`forgotPassword`, `resetPassword`), `components/LoginForm.tsx`, `ForgotPasswordForm.tsx`, `ResetPasswordPage.tsx`, style `auth-form__forgot`.
 - `src/App.tsx` : page `/nouveau-mot-de-passe`, état `forgot` de l'écran de connexion.
