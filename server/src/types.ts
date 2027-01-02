@@ -1,51 +1,5 @@
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
-
-export type CardKind = 'collection' | 'battle' | 'student'
-
-export type CardStatus = 'pending' | 'approved' | 'rejected'
-
-export type AttackKind = 'attack' | 'defense'
-
-export type Attack = {
-    name: string,
-    kind: AttackKind,
-    cost: number,
-    damage: number,
-    description: string | null
-}
-
-export type Card = {
-    readonly id: number,
-    name: string,
-    position_collection: number,
-    subtitle?: string,
-    description?: string,
-    image?: string,
-    hp?: number,
-    attacks?: Attack[],
-    color?: string,
-    avatar?: Avatar,
-    rarity: Rarity,
-    type: CardKind,
-}
-
-export type BoosterContent = {
-    collection: [Card, Card, Card],
-    battle: Card,
-    student: Card
-}
-
-export type BoosterState = {
-    stored: number,
-    lastGainedAt: number,
-}
-
-export type BoosterStatus = {
-    stored: number,
-    max: number,
-    serverNow: number,
-    nextAt: number | null
-}
+export type { Attack, AttackKind, Avatar, Card, CardKind, CardStatus, Rarity } from './shared/card.js'
+export type { BoosterContent, BoosterState, BoosterStatus } from './shared/booster.js'
 
 export type PublicUser = {
     id: number,
@@ -54,13 +8,3 @@ export type PublicUser = {
     role: 'user' | 'admin',
     coins: number,
 }
-
-export type Avatar = {
-    pose: number,
-    skin: string,
-    hair: number,
-    eyes: number,
-    mouth: number,
-    outfit: number
-}
-

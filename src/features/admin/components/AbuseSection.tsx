@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { fetchAbuses } from '../service/adminApi'
-import type { AbuseKind, AbuseRow } from '../service/adminApi'
+import { fetchAbuses } from '../services/adminApi'
+import type { AbuseKind, AbuseRow } from '../services/adminApi'
 
 type AbuseSectionInfo = {
     kind: AbuseKind,

@@ -21,7 +21,7 @@ Au-dessus de la grille : recherche par nom (sans tenir compte des accents ni des
 
 | Fichier (dans `mobile/src/`) | Rôle |
 | --- | --- |
-| `services/collectionFilters.ts` | Calcule les cartes à afficher, sans rien dessiner |
+| `utils/collectionFilters.ts` | Calcule les cartes à afficher, sans rien dessiner |
 | `components/collection/CollectionFilterBar.tsx` | La recherche, les deux menus (type et tri) et les boutons de rareté |
 | `components/ui/SelectMenu.tsx` | Un menu qui s'ouvre pour choisir une seule valeur |
 
@@ -37,7 +37,7 @@ Tout se fait dans l'application, sans appel au serveur : la liste complète est 
 | `components/cards/CollectionCard.tsx`, `BattleCard.tsx`, `StudentCard.tsx` | Un fichier par modèle |
 | `components/cards/cardStyles.ts` | Les styles et les props communs aux modèles |
 | `components/cards/AvatarView.tsx` | L'avatar d'une carte étudiante, fait d'images superposées |
-| `services/cardImages.ts` | Trouve une image à partir du nom donné par l'API |
+| `utils/cardImages.ts` | Trouve une image à partir du nom donné par l'API |
 | `labels.ts` | Les noms français des raretés |
 
 Les tailles d'une carte sont calculées à partir de sa largeur : le même composant sert en petit dans la grille et en grand dans le détail. Comme sur le site, la description et les attaques n'apparaissent pas dans la grille.
@@ -52,7 +52,7 @@ Toucher une carte l'ouvre en grand par-dessus la grille, avec sa rareté et le n
 
 ## Les images
 
-L'API donne seulement le nom d'une image (`battle_20.webp`). Les fichiers restent dans le dossier du site (`src/features/boosters/assets` et `src/features/creation-card/assets`) : `metro.config.js` permet à Expo de les lire. Une nouvelle carte ne s'ajoute donc qu'une fois, sans liste à compléter.
+L'API donne seulement le nom d'une image (`battle_20.webp`). Les fichiers restent dans le dossier du site (`src/features/cards/assets` et `src/features/creation-card/assets`) : `metro.config.js` permet à Expo de les lire. Une nouvelle carte ne s'ajoute donc qu'une fois, sans liste à compléter.
 
 Les images sont incluses dans l'application au moment où elle est construite. Une nouvelle carte demande donc une nouvelle version de l'application ; d'ici là, elle s'affiche sans son dessin. Si un dossier d'images du site est déplacé, il faut corriger `metro.config.js` et `cardImages.ts`.
 

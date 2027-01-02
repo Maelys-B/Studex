@@ -27,11 +27,11 @@ La carte reste visible en haut et change à chaque choix ; elle rétrécit quand
 
 | Fichier (dans `mobile/src/`) | Rôle |
 | --- | --- |
-| `services/cardForm.ts` | Les valeurs de départ et le passage du formulaire à la carte |
+| `utils/cardForm.ts` | Les valeurs de départ et le passage du formulaire à la carte |
 | `components/profile/AvatarPicker.tsx` | Pose, tenue, bouche, yeux et cheveux, dans l'ordre du site |
 | `components/profile/TalentPicker.tsx` | Le choix du talent |
 | `components/ui/ColorPicker.tsx` | La palette : carré de couleurs, barre de teintes et valeurs R, V, B |
-| `services/colorConversion.ts` | Conversions entre code couleur, RVB et teinte |
+| `utils/colorConversion.ts` | Conversions entre code couleur, RVB et teinte |
 
 ## Enregistrer
 

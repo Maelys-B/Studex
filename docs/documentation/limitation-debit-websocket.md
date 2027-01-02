@@ -57,8 +57,8 @@ La limite ci-dessus protège le serveur, mais elle est par connexion : un script
 - `server/src/realtime/socketServer.ts` : constantes `RATE_LIMIT` et `RATE_WINDOW_MS`, un `RateLimiter` par connexion.
 - `server/src/realtime/socketServer.test.ts` : test du flood avec un vrai serveur.
 - `server/src/shared/protocol.ts` : code d'erreur `RATE_LIMITED` et message `BLOCKED`.
-- `server/src/services/abusePenaltyLogic.ts` (+ test) : durée de chaque sanction, minuit à Paris.
-- `server/src/services/abuse.service.ts` : enregistre une infraction et applique le blocage.
+- `server/src/services/moderation/abusePenaltyLogic.ts` (+ test) : durée de chaque sanction, minuit à Paris.
+- `server/src/services/moderation/abuse.service.ts` : enregistre une infraction et applique le blocage.
 - `server/src/repositories/abuseState.repository.ts` : compteurs et blocages dans Redis.
 - `server/src/realtime/messageHandler.ts` : refuse `JOIN_QUEUE` et `PLAY_BOT` pendant un blocage.
 - `server/src/shared/countdown.ts` (+ test) : écrit un temps restant en `0:27` ou `8:00:15` ; partagé avec le front par l'alias `@shared`.
@@ -66,8 +66,8 @@ La limite ci-dessus protège le serveur, mais elle est par connexion : un script
 - `src/features/battle/services/toastErrors.ts` : liste des codes d'erreur affichés dans le pop-up.
 - `server/prisma/schema.prisma` et la migration `20261226000000_add_abuse_reports` : table `abuse_reports`.
 - `server/src/repositories/abuseReport.repository.ts` : écrit un signalement, résume par joueur.
-- `server/src/services/admin.service.ts`, `controllers/admin.controller.ts`, `routes/admin.routes.ts` : route `GET /api/admin/abuses`.
-- `src/features/admin/components/AbuseSection.tsx`, `AdminPage.tsx`, `service/adminApi.ts` : sections de la page Modération.
+- `server/src/services/moderation/admin.service.ts`, `controllers/admin.controller.ts`, `routes/admin.routes.ts` : route `GET /api/admin/abuses`.
+- `src/features/admin/components/AbuseSection.tsx`, `AdminPage.tsx`, `services/adminApi.ts` : sections de la page Modération.
 
 ## Ce qui a changé
 

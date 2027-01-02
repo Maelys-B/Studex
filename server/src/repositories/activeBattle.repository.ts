@@ -1,5 +1,5 @@
 import { redis } from '../lib/redis.js'
-import type { ActiveBattle } from '../services/interruptedBattleLogic.js'
+import type { ActiveBattle } from '../services/battle/interruptedBattleLogic.js'
 
 const KEY = 'battles:active'
 

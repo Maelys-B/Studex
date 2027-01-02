@@ -1,0 +1,246 @@
+.board {
+    --active-w: min(26vw, 11dvh);
+    --active-card-w: min(38vw, 13dvh);
+    --bench-w: min(20vw, 8dvh);
+    --hand-w: min(20vw, 9dvh);
+    --back-w: min(9vw, 6dvh);
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-content: space-between;
+    grid-template-areas:
+        "opponent-hand turn"
+        "field field"
+        "hand buttons";
+    gap: 6px;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none;
+    isolation: isolate;
+    background: var(--night-dark);
+}
+
+.board::before,
+.result::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(rgba(14, 23, 48, 0.3), rgba(14, 23, 48, 0.3)),
+        url('../../../ui/assets/background.webp') center / cover no-repeat;
+    filter: saturate(0.75) brightness(0.9);
+}
+
+.panel {
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 190, 150, 0.7);
+    border-radius: 18px;
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.board__panel--opponent,
+.board__panel--me {
+    flex: none;
+    width: fit-content;
+    max-width: min(260px, 24vw);
+    padding: 5px 8px;
+    border-radius: 12px;
+}
+
+
+
+.panel__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+}
+
+.board__turn {
+    grid-area: turn;
+    align-self: start;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: min(100%, 240px);
+}
+
+.board__turn-count,
+.board__status {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.board__status {
+    font-weight: 400;
+    font-size: 0.75rem;
+}
+
+.board__opponent-hand {
+    grid-area: opponent-hand;
+    display: flex;
+    justify-content: center;
+    box-sizing: content-box;
+    height: calc(var(--back-w) * 1.4);
+    padding-top: 4px;
+}
+
+.card-back {
+    flex: none;
+    width: var(--back-w);
+    aspect-ratio: 540 / 728;
+    margin: 0 -8px;
+    background: url('../card-back.webp') center / contain no-repeat;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+    transform-origin: top center;
+}
+
+.card-back:nth-child(odd) {
+    transform: rotate(-3deg);
+}
+
+.card-back:nth-child(even) {
+    transform: translateY(3px) rotate(3deg);
+}
+
+.field {
+    grid-area: field;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 4px;
+    width: min(100%, 720px);
+    min-height: 0;
+    margin: 0 auto;
+    padding: 16px 6%;
+}
+
+.field::before,
+.field::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.field::before {
+    background: rgba(255, 190, 150, 0.8);
+    clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+}
+
+.field::after {
+    background: linear-gradient(180deg, rgba(35, 55, 100, 0.94), rgba(19, 31, 61, 0.94));
+    box-shadow: inset 0 0 40px rgba(14, 23, 48, 0.55);
+    clip-path: polygon(calc(8% + 3px) 2px, calc(92% - 3px) 2px, calc(100% - 3px) calc(100% - 2px), 3px calc(100% - 2px));
+}
+
+.field__half {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.field__active,
+.field__bench {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.field__center {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 0;
+    border-top: 2px solid rgba(255, 190, 150, 0.75);
+    margin: 0 -1%;
+}
+
+.field__center .fx-banner {
+    position: absolute;
+    z-index: 4;
+}
+
+.slot {
+    display: flex;
+    aspect-ratio: 5 / 7;
+    border: 2px solid rgba(255, 190, 150, 0.45);
+    border-radius: 12px;
+    background: rgba(14, 23, 48, 0.35);
+}
+
+.slot--active {
+    width: var(--active-w);
+}
+
+.slot--bench {
+    width: var(--bench-w);
+}
+
+.slot .fighter {
+    width: 100%;
+    height: 100%;
+}
+
+.slot .fighter__art,
+.board__hand .fighter__art {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+}
+
+.board__hand {
+    grid-area: hand;
+    display: flex;
+    justify-content: center;
+    box-sizing: content-box;
+    height: calc(var(--hand-w) * 1.4);
+    padding: 8px 0 12px;
+}
+
+.board__hand .fighter {
+    width: var(--hand-w);
+    aspect-ratio: 5 / 7;
+    margin: 0 -8px;
+    transform-origin: bottom center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.board__hand .fighter:first-child {
+    transform: rotate(-8deg) translateY(6px);
+}
+
+.board__hand .fighter:last-child {
+    transform: rotate(8deg) translateY(6px);
+}
+
+.board__hand .fighter:only-child {
+    transform: none;
+}
+
+.board__buttons {
+    grid-area: buttons;
+    align-self: end;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: min(100%, 220px);
+}

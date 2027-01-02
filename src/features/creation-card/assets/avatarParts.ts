@@ -1,4 +1,4 @@
-import type { Avatar } from '../../boosters/types'
+import type { Avatar } from '../../cards/types'
 
 export const POSES = [
     { id: 'standing', label: 'Debout',     head: { x: 0, y: 0, rotate: 0 } },

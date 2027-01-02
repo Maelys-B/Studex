@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { RARITY_LABEL } from '../../boosters/components/rarityColors'
+import { RARITY_LABEL } from '../../cards/components/rarityColors'
 import { fetchNotifications, markAllNotificationsRead } from '../services/notificationsApi'
 import type { AppNotification } from '../types'
 import '../assets/NotificationBell.css'

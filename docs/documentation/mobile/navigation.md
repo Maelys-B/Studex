@@ -17,7 +17,7 @@ La navigation utilise Expo Router : chaque fichier de `mobile/src/app/` est un �
 | `(tabs)/friends.tsx` | Amis : recherche, demandes reçues et liste d'amis |
 | `(tabs)/profile.tsx` | Profil : sa carte et son statut, pseudo et déconnexion |
 
-Le code qui n'est pas un écran reste hors de `app/` : `src/components/`, `src/services/` (appels à l'API), `src/context/` (état partagé par toute l'application), `src/hooks/` (logique d'un écran) et `src/theme.ts` (couleurs reprises du site). L'alias `@/` désigne `mobile/src/`.
+Le code qui n'est pas un écran reste hors de `app/` : `src/components/`, `src/services/` (appels à l'API et stockage du token), `src/utils/` (fonctions qui calculent ou préparent des données, sans appel à l'API), `src/context/` (état partagé par toute l'application), `src/hooks/` (logique d'un écran) et `src/theme.ts` (couleurs reprises du site). L'alias `@/` désigne `mobile/src/`, et `@shared/` désigne `server/src/shared/` : on n'en importe que des types (`import type`), comme le fait `src/types.ts`.
 
 Les composants sont rangés par sujet dans `src/components/` :
 

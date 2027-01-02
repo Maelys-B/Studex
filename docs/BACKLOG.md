@@ -31,7 +31,6 @@ Points ouverts vérifiés dans le code. Ce fichier fait foi ; le tableau Trello 
 ## Dette technique
 - *À attribuer* · Changer son mot de passe depuis le profil ne coupe pas les autres sessions : seule la réinitialisation augmente `users.token_version`.
 - *À attribuer* · Healthcheck du serveur trop court (`start_period: 30s` dans `docker-compose.yaml`) : avec l'import des écoles, le premier démarrage dépasse parfois 55 s, le serveur passe « unhealthy » et le front ne démarre pas (`docker compose up -d web` le relance). Passer à 120 s.
-- *À attribuer* · `boosterLogic.test.ts` et `evolutionLogic.test.ts` existent mais ne sont pas dans le script `test` de `server/package.json`.
 - *À attribuer* · `any` encore présent dans `studentCardValidation.ts` (`validateStudentCard`) et `tradeLogic.ts` (`validateSide`, `validateOffer`).
 - *À attribuer* · `server/Dockerfile` lance `db:seed:dev` à chaque démarrage : à retirer pour la production.
 - *À attribuer* · Migration vers Prisma 8 (sortie le 2026-12-22) : refonte complète (`prisma generate` remplacé par `prisma contract emit`), et MySQL/MariaDB seulement en early access (`@prisma/orm-mysql` `8.0.1-ea.0`). À reprendre quand le paquet MySQL sortira en version stable. Ne pas lancer `npm audit fix --force` : il installe le CLI 8 seul et casse le projet. En attendant, `overrides` dans `server/package.json` force des versions corrigées de `effect` et `mysql2` sous Prisma 7 : à retirer lors de la migration.

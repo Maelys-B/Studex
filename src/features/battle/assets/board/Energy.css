@@ -1,0 +1,60 @@
+/*
+ * L'énergie en billes, contre la carte active. C'est une réserve commune qui
+ * monte de +1 par tour sans plafond : on affiche jusqu'à huit billes puis
+ * « +N », plutôt qu'une rangée qui déborderait. L'ancrage se fait sur
+ * `--active-card-w`, donc la colonne reste collée à la carte à toute taille.
+ */
+
+.energy {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.energy--me {
+    right: calc(100% + 14px);
+    bottom: 0;
+}
+
+.energy--opponent {
+    left: calc(100% + 14px);
+    top: 0;
+    flex-direction: column-reverse;
+}
+
+.energy__orb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #fff6e8, var(--accent) 48%, var(--accent-dark));
+    box-shadow: 0 0 10px rgba(255, 190, 150, 0.7);
+}
+
+.energy__orb--empty {
+    border: 2px solid rgba(255, 190, 150, 0.35);
+    background: var(--night-dark);
+    box-shadow: none;
+}
+
+.energy__more {
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+/* Les mêmes billes servent de coût sur les capacités : on compare d'un coup d'œil. */
+
+.cost {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.cost__orb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #fff6e8, var(--accent) 48%, var(--accent-dark));
+}

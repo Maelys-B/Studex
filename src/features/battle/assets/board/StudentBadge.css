@@ -1,0 +1,38 @@
+.student {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.student__card {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+}
+
+.student__card .card {
+    --card-width: 44px;
+    border-width: 2px;
+}
+
+.student__bot {
+    font-size: 1.8rem;
+}
+
+.student__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.student__talent {
+    font-size: 0.8em;
+    color: var(--accent-light);
+}

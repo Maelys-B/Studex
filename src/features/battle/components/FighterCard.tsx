@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { BattleCard } from '@shared/type'
-import { getCardImage } from '../../boosters/assets/cardImages'
-import { RARITY_COLORS } from '../../boosters/components/rarityColors'
+import { getCardImage } from '../../cards/assets/cardImages'
+import { RARITY_COLORS } from '../../cards/components/rarityColors'
 import type { CardEffect } from '../services/battleEffects'
 
 type FighterCardProps = {

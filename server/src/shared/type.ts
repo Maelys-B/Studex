@@ -1,8 +1,9 @@
+import type { Rarity } from './card.js'
 import type { Talent } from './talent.js'
 
-export type PlayerIndex = 0 | 1
+export type { Rarity } from './card.js'
 
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
+export type PlayerIndex = 0 | 1
 
 export type Ability = {
     name: string,

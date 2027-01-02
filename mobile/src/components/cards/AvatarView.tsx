@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View } from 'react-native'
-import { getAvatarImage } from '@/services/cardImages'
+import { getAvatarImage } from '@/utils/cardImages'
 import type { Avatar } from '@/types'
 
 const POSES = ['standing', 'coffee', 'computer']

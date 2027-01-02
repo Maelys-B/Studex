@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express'
-import { sessionService } from '../services/session.service.js'
+import { sessionService } from '../services/auth/session.service.js'
 
 const verifyToken = async (req: Request, res: Response, next: NextFunction) => {
   const token = req.headers.authorization?.split(' ')[1];

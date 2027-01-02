@@ -1,0 +1,39 @@
+.board--entering {
+    animation: board-in 0.35s ease both;
+}
+
+@keyframes board-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.result__buttons:hover .board__action--primary:not(:hover) {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+
+/*
+ * Un seul bouton doit paraître actif à la fois : dès qu'un bouton du groupe
+ * est survolé, les autres perdent leur mise en avant. Sans ça, le bouton
+ * principal restait allumé pendant qu'on survolait son voisin.
+ */
+
+.board__buttons:hover .board__action--primary:not(:hover),
+.result__buttons:hover .board__action--primary:not(:hover) {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.board__action--danger:hover:not(:disabled) {
+    border-color: #e5484d;
+    background: #e5484d;
+    color: #fff;
+}

@@ -1,4 +1,4 @@
-import type { Card } from '../boosters/types'
+import type { Card } from '../cards/types'
 
 export type Deck = {
     size: number,

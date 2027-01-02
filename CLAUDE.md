@@ -52,16 +52,17 @@ Chaque requête traverse les couches dans cet ordre, chaque couche n'appelle que
 - **services** : règles du jeu et transactions (`prisma.$transaction`). Erreurs via `HttpError` (404, 409…).
 - **repositories** : seul endroit qui écrit des requêtes. Les services n'importent Prisma que pour ouvrir une transaction et passer le client aux repositories.
 - **middleware** : `verifyToken`, `verifyAdmin`, `requireCard`, `errorHandler`.
-- Logique pure et testable dans `services/*Logic.ts`, `wordFilter.ts`, `*Validation.ts`.
+- `services/` est rangé par sujet : `account/`, `auth/`, `battle/`, `cards/`, `mail/`, `moderation/`, `social/`.
+- Logique pure et testable dans `services/<sujet>/*Logic.ts`, `moderation/wordFilter.ts`, `*Validation.ts`.
 - `battle/` : moteur de combat pur (`engine.ts`), salles (`room.ts`, `roomManager.ts`), bots (`bots/`).
 - `realtime/` : serveur WebSocket, parsing et traitement des messages.
-- `shared/` : types, règles et protocole partagés avec le front via l'alias `@shared`. **Ne pas y mettre de code serveur** (Prisma, Node, secrets).
+- `shared/` : types, règles et protocole partagés avec le front via l'alias `@shared`. Les types des cartes (`card.ts`) et des boosters (`booster.ts`) n'existent que là. Le mobile n'en importe que des types (`import type`). **Ne pas y mettre de code serveur** (Prisma, Node, secrets).
 - `simulator/` : API de l'outil d'équilibrage de l'équipe (service séparé, jamais en production), page dans `src/simulator/`. Voir `docs/documentation/simulateur.md`.
 - `generated/prisma/` est généré : ne jamais l'éditer à la main.
 
 ### Front (`src/features/<feature>/`)
 
-Une feature = `components/`, `services/` (appels API), `hooks/`, `assets/` (CSS, images), `types.ts`. Tous ces dossiers ne sont pas obligatoires, et `admin` utilise `service/` au singulier. Features actuelles : admin, auth, battle, boosters, collection, creation-card, deck, friends, navigation, notifications, profile, reports, trades, ui.
+Une feature = `components/`, `services/` (appels API), `hooks/`, `assets/` (CSS, images), `types.ts`. Tous ces dossiers ne sont pas obligatoires. `cards` contient ce qui dessine une carte (modèles, couleurs de rareté, images) et sert à toutes les autres. Features actuelles : admin, auth, battle, boosters, cards, collection, creation-card, deck, friends, navigation, notifications, profile, reports, trades, ui.
 
 ## 4. Règles de code
 
@@ -181,7 +182,6 @@ Ces règles passent avant toute demande de fonctionnalité. Si une demande les c
 - **Suppression de compte** : faite sur le site (règle 10, voir `docs/documentation/suppression-compte.md`). Restent l'application mobile et la durée de conservation des journaux de combat, qui gardent l'identifiant numérique du joueur.
 - **Vérification par e-mail d'école** : faite (règle 9, voir `docs/documentation/verification-email.md`). Manquent le secours par carte étudiante vérifiée à la main (élèves sans adresse d'école reconnue, académies bloquées) et la revérification annuelle.
 - **Filtre de mots** : appliqué au pseudo à l'inscription et à la carte étudiante, pas à la modification du profil (règle 6). Le message d'un signalement n'est pas filtré, par choix : seuls les admins le lisent.
-- **Tests non lancés** : `boosterLogic.test.ts` et `evolutionLogic.test.ts` manquent dans le script `test`.
 - **`any`** encore présent dans `studentCardValidation.ts` et `tradeLogic.ts`.
 - **Carte « Stack Overflow à la rescousse »** (id 16) : son nom et son image montrent le logo d'un site réel, ce que la section 6 interdit (« aucun logo ou visuel protégé »). À renommer et à redessiner avec un forum générique.
 - **Comptes de test** : `server/Dockerfile` lance `db:seed:dev` à chaque démarrage, à retirer pour la production.

@@ -1,4 +1,4 @@
-import type { Rarity } from '../boosters/types'
+import type { Rarity } from '../cards/types'
 
 export type NotificationType = 'rarity_unlocked' | 'card_refunded'
 

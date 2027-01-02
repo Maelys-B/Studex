@@ -1,5 +1,5 @@
 import { errorMessage, requestWithToken, sendJson, toRecord } from '@/services/api'
-import type { CardForm } from '@/services/cardForm'
+import type { CardForm } from '@/utils/cardForm'
 import type { CardStatus, MyCard, Talent } from '@/types'
 
 export async function fetchMyCard(token: string): Promise<MyCard | null> {

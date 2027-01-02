@@ -8,7 +8,7 @@ import { CollectionItem } from '@/components/collection/CollectionItem'
 import { Message } from '@/components/ui/Message'
 import { useSession } from '@/context/SessionContext'
 import { fetchCollection } from '@/services/collectionApi'
-import { DEFAULT_FILTERS, filterCards } from '@/services/collectionFilters'
+import { DEFAULT_FILTERS, filterCards } from '@/utils/collectionFilters'
 import { colors } from '@/theme'
 import type { OwnedCard } from '@/types'
 

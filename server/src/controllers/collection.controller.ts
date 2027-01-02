@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
-import { isRarity } from '../services/boosterLogic.js'
-import { collectionService } from '../services/collection.service.js'
-import { evolutionService } from '../services/evolution.service.js'
+import { isRarity } from '../services/cards/boosterLogic.js'
+import { collectionService } from '../services/cards/collection.service.js'
+import { evolutionService } from '../services/cards/evolution.service.js'
 
 export const collectionController = {
     async list(_req: Request, res: Response) {

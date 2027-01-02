@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
-import { CardView } from '../../boosters/components/CardView'
-import { CardTilt } from '../../boosters/components/CardTilt'
-import { RARITY_COLORS, RARITY_LABEL } from '../../boosters/components/rarityColors'
-import type { Rarity } from '../../boosters/types'
+import { CardView } from '../../cards/components/CardView'
+import { CardTilt } from '../../cards/components/CardTilt'
+import { RARITY_COLORS, RARITY_LABEL } from '../../cards/components/rarityColors'
+import type { Rarity } from '../../cards/types'
 import type { OwnedCard } from '../types'
 import '../assets/EvolutionModal.css'
 

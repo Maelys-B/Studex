@@ -4,8 +4,8 @@ import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TextInput, Vi
 import type { GestureResponderEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button } from '@/components/ui/Button'
-import { hexToRgb, hsvToRgb, rgbToHex, rgbToHsv } from '@/services/colorConversion'
-import type { Hsv, Rgb } from '@/services/colorConversion'
+import { hexToRgb, hsvToRgb, rgbToHex, rgbToHsv } from '@/utils/colorConversion'
+import type { Hsv, Rgb } from '@/utils/colorConversion'
 import { colors, fonts } from '@/theme'
 
 const HUE_GRADIENT = 'linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)'

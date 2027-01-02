@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import { HttpError } from '../errors/HttpError.js'
-import { blockService } from '../services/block.service.js'
+import { blockService } from '../services/social/block.service.js'
 
 export const blockController = {
     async list(_req: Request, res: Response) {

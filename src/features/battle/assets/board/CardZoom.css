@@ -1,0 +1,100 @@
+.board__action,
+.zoom__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 190, 150, 0.7);
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+    color: var(--cream);
+    font: inherit;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: var(--hover-transition);
+}
+
+.board__action:hover:not(:disabled),
+.zoom__close:hover {
+    border-color: var(--accent-dark);
+    background: var(--accent);
+    color: var(--ink-deep);
+}
+
+.board__action--primary {
+    border-color: var(--accent-dark);
+    background: var(--accent);
+    color: var(--ink-deep);
+}
+
+.board__action--primary:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--navy-dark);
+    color: var(--accent);
+}
+
+.board__action:disabled,
+.zoom__ability:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.75);
+    animation: zoom-fade 0.15s ease-out;
+}
+
+.zoom__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    width: min(100%, 640px);
+}
+
+.zoom__card {
+    transform: translateX(-4%);
+    animation: zoom-in 0.2s ease-out;
+}
+
+.zoom__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.zoom__ability {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px;
+    border: 1px solid rgba(255, 190, 150, 0.4);
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.zoom__ability:not(:disabled):hover {
+    border-color: var(--accent);
+    background: var(--navy-dark);
+    color: inherit;
+}
+
+@keyframes zoom-fade {
+    from { opacity: 0; }
+}
+
+@keyframes zoom-in {
+    from { transform: translateX(-4%) scale(0.8); }
+}
